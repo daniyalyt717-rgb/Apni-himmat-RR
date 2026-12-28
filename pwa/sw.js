@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apni-himmat-rr-v3';
+const CACHE_NAME = 'apni-himmat-rr-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './assets/img_hero_ai_masterclass.jpg',
   './assets/img_hiring_banner.jpg',
-  './assets/img_onboarding_mission.jpg'
+  './assets/img_onboarding_mission.jpg',
+  './assets/upi-qr-code.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -270,6 +270,7 @@
   <!-- Hidden global file pickers for optional photo/logo upload ("+" icons) -->
   <input id="founderPhotoInput" type="file" accept="image/*" class="hidden" aria-label="Upload Optional Photo" />
   <input id="appLogoInput" type="file" accept="image/*" class="hidden" aria-label="Upload App Logo" />
+  <input id="paymentProofInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Submit Payment Screenshot" />
 
   <!-- Animated Startup Splash Screen (~2.3s) -->
   <div id="splashScreen" class="splash-overlay safe-top safe-bottom" role="status" aria-label="Loading">
@@ -321,6 +322,17 @@ const FIREBASE_CONFIG = {
 
 const WHATSAPP_APPROVAL_URL =
   'https://wa.me/917361904475?text=Hello%20Ragib%20Rehan%2C%20I%20want%20to%20apply%20as%20a%20Teacher%20on%20Apni%20Himmat%20RR.';
+
+const WHATSAPP_SUPPORT_URL =
+  'https://wa.me/917361904475?text=Hello%20Ragib%20Rehan%2C%20I%20need%20help%20and%20support%20regarding%20the%20Apni%20Himmat%20RR%20app.';
+
+const OFFICIAL_UPI_ID = '7361904475@ybl';
+const UPI_QR_IMAGE = './assets/upi-qr-code.jpg';
+
+function buildPaymentWhatsAppUrl(courseTitle, priceText) {
+  const msg = `Hello Ragib Rehan, I have paid for the course [${courseTitle}] (${priceText}) via UPI (${OFFICIAL_UPI_ID}). I am attaching my payment screenshot for verification.`;
+  return `https://wa.me/917361904475?text=${encodeURIComponent(msg)}`;
+}
 
 async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
   if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.storageBucket) return null;
@@ -621,7 +633,32 @@ const I18N = {
     aboutBrandLine: 'About, Mission & Brand Settings',
     demoAccountSavedNote: 'Every new account starts as a Student by default.',
     courseVideoReady: 'Video Lesson Ready',
-    noVideoLinked: 'Lesson Guide'
+    noVideoLinked: 'Lesson Guide',
+    buyNow: 'Buy Now',
+    freeLabel: 'Free',
+    paymentTitle: 'Course Payment & Enrollment',
+    paymentSubtitle: 'Pay securely via UPI and verify directly on WhatsApp',
+    orderSummary: 'Selected Course',
+    supportedApps: 'Supported UPI Apps',
+    scanQrTitle: 'Scan & Pay with Any UPI App',
+    officialUpiLabel: 'Official UPI ID',
+    copyUpi: 'Copy UPI ID',
+    copiedText: 'Copied!',
+    trustNoteTitle: 'Safe Manual Verification',
+    trustNoteBody: 'After completing your UPI payment, simply upload and share your payment screenshot on WhatsApp. Your payment is safely verified and your course is unlocked personally—zero fraud or confusion.',
+    uploadProofTitle: 'Submit Payment Screenshot',
+    uploadProofSub: 'Tap to choose from gallery or take a photo',
+    changeScreenshot: 'Change Photo',
+    removeScreenshot: 'Remove',
+    proofSavedBadge: 'Screenshot saved for verification',
+    sendWaVerification: 'Send Verification on WhatsApp',
+    saveProofOnly: 'Save Proof Record',
+    proofSavedToast: 'Payment verification saved! Send your screenshot on WhatsApp.',
+    recentSubmissionNote: 'Verification saved locally (Pending Admin Review).',
+    freeCourseNote: 'This course is currently free for students. Enroll instantly below.',
+    helpSupportTitle: 'Need Help or Found an Issue?',
+    helpSupportBody: 'Facing any doubt, login glitch, or course question? Message directly on WhatsApp for quick student support.',
+    helpSupportBtn: 'Help & Support on WhatsApp'
   },
   hi: {
     dir: 'ltr',
@@ -757,7 +794,32 @@ const I18N = {
     aboutBrandLine: 'परिचय, उद्देश्य और ब्रांड सेटिंग्स',
     demoAccountSavedNote: 'प्रत्येक नया खाता डिफ़ॉल्ट रूप से छात्र के रूप में शुरू होता है।',
     courseVideoReady: 'वीडियो पाठ उपलब्ध',
-    noVideoLinked: 'पाठ मार्गदर्शिका'
+    noVideoLinked: 'पाठ मार्गदर्शिका',
+    buyNow: 'अभी खरीदें',
+    freeLabel: 'निःशुल्क',
+    paymentTitle: 'कोर्स भुगतान और नामांकन',
+    paymentSubtitle: 'यूपीआई द्वारा सुरक्षित भुगतान करें और व्हाट्सएप पर सत्यापन करें',
+    orderSummary: 'चयनित कोर्स',
+    supportedApps: 'समर्थित भुगतान ऐप',
+    scanQrTitle: 'किसी भी यूपीआई ऐप से स्कैन करें',
+    officialUpiLabel: 'आधिकारिक यूपीआई आईडी',
+    copyUpi: 'आईडी कॉपी करें',
+    copiedText: 'कॉपी हो गया!',
+    trustNoteTitle: 'सुरक्षित मैनुअल सत्यापन',
+    trustNoteBody: 'भुगतान पूरा करने के बाद अपना स्क्रीनशॉट व्हाट्सएप पर भेजें। आपका भुगतान सुरक्षित रूप से सत्यापित करके कोर्स अनलॉक कर दिया जाएगा।',
+    uploadProofTitle: 'भुगतान स्क्रीनशॉट जमा करें',
+    uploadProofSub: 'गैलरी से चुनें या कैमरे से फ़ोटो लें',
+    changeScreenshot: 'फ़ोटो बदलें',
+    removeScreenshot: 'हटाएं',
+    proofSavedBadge: 'सत्यापन हेतु स्क्रीनशॉट सहेजा गया',
+    sendWaVerification: 'व्हाट्सएप पर सत्यापन भेजें',
+    saveProofOnly: 'प्रमाण रिकॉर्ड सहेजें',
+    proofSavedToast: 'भुगतान प्रमाण सहेजा गया! अब व्हाट्सएप पर स्क्रीनशॉट भेजें।',
+    recentSubmissionNote: 'सत्यापन स्थानीय रूप से सहेजा गया (समीक्षा लंबित)।',
+    freeCourseNote: 'यह कोर्स छात्रों के लिए निःशुल्क है। नीचे से तुरंत नामांकन करें।',
+    helpSupportTitle: 'मदद चाहिए या कोई समस्या है?',
+    helpSupportBody: 'किसी भी शंका या तकनीकी समस्या के लिए सीधे व्हाट्सएप पर संदेश भेजें।',
+    helpSupportBtn: 'व्हाट्सएप पर सहायता और समर्थन'
   },
   ur: {
     dir: 'rtl',
@@ -893,7 +955,32 @@ const I18N = {
     aboutBrandLine: 'تعارف، مشن اور برانڈ ترتیبات',
     demoAccountSavedNote: 'ہر نیا صارف بطور طالب علم اکاؤنٹ شروع کرتا ہے۔',
     courseVideoReady: 'ویڈیو سبق دستیاب',
-    noVideoLinked: 'سبق کی رہنمائی'
+    noVideoLinked: 'سبق کی رہنمائی',
+    buyNow: 'ابھی خریدیں',
+    freeLabel: 'مفت',
+    paymentTitle: 'کورس ادائیگی اور داخلہ',
+    paymentSubtitle: 'یو پی آئی کے ذریعے محفوظ ادائیگی کریں اور واٹس ایپ پر تصدیق کریں',
+    orderSummary: 'منتخب کورس',
+    supportedApps: 'تائید شدہ ادائیگی ایپس',
+    scanQrTitle: 'کسی بھی یو پی آئی ایپ سے اسکین کریں',
+    officialUpiLabel: 'سرکاری یو پی آئی آئی ڈی',
+    copyUpi: 'آئی ڈی کاپی کریں',
+    copiedText: 'کاپی ہو گیا!',
+    trustNoteTitle: 'محفوظ دستی تصدیق',
+    trustNoteBody: 'ادائیگی مکمل کرنے کے بعد اپنا اسکرین شاٹ واٹس ایپ پر بھیجیں۔ آپ کی ادائیگی محفوظ طریقے سے تصدیق کر کے کورس کھول دیا جائے گا۔',
+    uploadProofTitle: 'ادائیگی کا اسکرین شاٹ اپ لوڈ کریں',
+    uploadProofSub: 'گیلری سے منتخب کریں یا کیمرے سے تصویر لیں',
+    changeScreenshot: 'تصویر بدلیں',
+    removeScreenshot: 'ہٹائیں',
+    proofSavedBadge: 'تصدیق کے لیے اسکرین شاٹ محفوظ ہو گیا',
+    sendWaVerification: 'واٹس ایپ پر تصدیق بھیجیں',
+    saveProofOnly: 'ثبوت محفوظ کریں',
+    proofSavedToast: 'ادائیگی کا ثبوت محفوظ ہو گیا! اب واٹس ایپ پر اسکرین شاٹ بھیجیں۔',
+    recentSubmissionNote: 'تصدیق مقامی طور پر محفوظ ہے (منظوری زیرِ التواء)۔',
+    freeCourseNote: 'یہ کورس طلباء کے لیے مفت ہے۔ نیچے سے فوراً داخلہ لیں۔',
+    helpSupportTitle: 'مدد درکار ہے یا کوئی مسئلہ ہے؟',
+    helpSupportBody: 'کسی بھی سوال یا تکنیکی مسئلے کے لیے براہِ راست واٹس ایپ پر رابطہ کریں۔',
+    helpSupportBtn: 'واٹس ایپ پر مدد اور سپورٹ'
   },
   ar: {
     dir: 'rtl',
@@ -1029,7 +1116,32 @@ const I18N = {
     aboutBrandLine: 'حول التطبيق والرسالة وإعدادات الهوية',
     demoAccountSavedNote: 'يبدأ كل حساب جديد بدور طالب افتراضياً.',
     courseVideoReady: 'درس فيديو جاهز',
-    noVideoLinked: 'دليل الدرس'
+    noVideoLinked: 'دليل الدرس',
+    buyNow: 'اشترِ الآن',
+    freeLabel: 'مجاني',
+    paymentTitle: 'دفع الدورة والتسجيل',
+    paymentSubtitle: 'ادفع بأمان وتحقق مباشرة عبر واتساب',
+    orderSummary: 'الدورة المختارة',
+    supportedApps: 'تطبيقات الدفع المدعومة',
+    scanQrTitle: 'امسح الرمز للدفع بأي تطبيق متوافق',
+    officialUpiLabel: 'معرّف الدفع الرسمي',
+    copyUpi: 'نسخ المعرّف',
+    copiedText: 'تم النسخ!',
+    trustNoteTitle: 'تحقق يدوي آمن',
+    trustNoteBody: 'بعد إتمام الدفع شارك لقطة الشاشة على واتساب ليتم التحقق بأمان وتفعيل الدورة فوراً دون أي ارتباك.',
+    uploadProofTitle: 'إرسال لقطة شاشة الدفع',
+    uploadProofSub: 'اختر صورة من المعرض أو التقطها بالكاميرا',
+    changeScreenshot: 'تغيير الصورة',
+    removeScreenshot: 'إزالة',
+    proofSavedBadge: 'تم حفظ لقطة الشاشة للتحقق',
+    sendWaVerification: 'إرسال التحقق عبر واتساب',
+    saveProofOnly: 'حفظ سجل الإثبات',
+    proofSavedToast: 'تم حفظ إثبات الدفع! أرسل الصورة الآن عبر واتساب.',
+    recentSubmissionNote: 'تم حفظ التحقق محلياً (قيد المراجعة).',
+    freeCourseNote: 'هذه الدورة مجانية حالياً. يمكنك التسجيل مباشرة أدناه.',
+    helpSupportTitle: 'هل تحتاج مساعدة أو تواجه مشكلة؟',
+    helpSupportBody: 'لأي استفسار أو مشكلة تقنية راسلنا مباشرة عبر واتساب للدعم السريع.',
+    helpSupportBtn: 'المساعدة والدعم عبر واتساب'
   }
 };
 
@@ -1070,7 +1182,8 @@ const DEFAULT_COURSES = [
     teacher: 'Ragib Rehan',
     level: 'All Levels',
     duration: '8 Tracks',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 199,
+    priceLabel: '₹199',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: './assets/img_hero_ai_masterclass.jpg',
@@ -1093,7 +1206,8 @@ const DEFAULT_COURSES = [
     teacher: 'Ragib Rehan',
     level: 'Beginner',
     duration: '10 Lessons',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 99,
+    priceLabel: '₹99',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: '',
@@ -1113,7 +1227,8 @@ const DEFAULT_COURSES = [
     teacher: 'Faculty Team',
     level: 'Beginner to Intermediate',
     duration: '12 Lessons',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 99,
+    priceLabel: '₹99',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: '',
@@ -1135,7 +1250,8 @@ const DEFAULT_COURSES = [
     teacher: 'Faculty Team',
     level: 'Beginner',
     duration: '8 Lessons',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 399,
+    priceLabel: '₹399',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: '',
@@ -1155,7 +1271,8 @@ const DEFAULT_COURSES = [
     teacher: 'Faculty Team',
     level: 'All Levels',
     duration: '7 Lessons',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 99,
+    priceLabel: '₹99',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: '',
@@ -1175,7 +1292,8 @@ const DEFAULT_COURSES = [
     teacher: 'Faculty Team',
     level: 'All Levels',
     duration: '14 Lessons',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 0,
+    priceLabel: 'Free',
     youtubeVideoId: '',
     youtubeUrl: '',
     thumbnailUrl: '',
@@ -1215,11 +1333,21 @@ const DEFAULT_STATE = () => ({
   ],
   teacherApps: [],
   approvedTeacherKeys: [], // Emails or User IDs manually granted via WhatsApp approval or approved from queue
+  paymentSubmissions: [],  // Saved UPI payment screenshot verifications (ready for Admin Dashboard later)
   qa: {},
   auditLogs: [
-    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v3 initialized.' }
+    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v4 initialized.' }
   ],
 });
+
+const DEMO_PRICE_MAP = {
+  course_thumbnails: { priceAmount: 99, priceLabel: '₹99' },
+  course_ai_flagship: { priceAmount: 199, priceLabel: '₹199' },
+  course_video_editing: { priceAmount: 399, priceLabel: '₹399' },
+  course_hindi_core: { priceAmount: 99, priceLabel: '₹99' },
+  course_urdu_adab: { priceAmount: 99, priceLabel: '₹99' },
+  course_english_fluency: { priceAmount: 0, priceLabel: 'Free' },
+};
 
 function loadState() {
   try {
@@ -1228,19 +1356,26 @@ function loadState() {
     const parsed = JSON.parse(raw);
     const base = DEFAULT_STATE();
     const mergedBrand = { ...base.brand, ...(parsed.brand || {}) };
+    const hydratedCourses = (parsed.courses && parsed.courses.length ? parsed.courses : base.courses).map(c => {
+      if (typeof c.priceAmount === 'number') return c;
+      const mapped = DEMO_PRICE_MAP[c.id];
+      if (mapped) return { ...c, ...mapped };
+      return { ...c, priceAmount: 99, priceLabel: c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : '₹99' };
+    });
     return {
       ...base,
       ...parsed,
       brand: mergedBrand,
       showAuthModalPage: false,
       categories: parsed.categories && parsed.categories.length ? parsed.categories : base.categories,
-      courses: parsed.courses && parsed.courses.length ? parsed.courses : base.courses,
+      courses: hydratedCourses,
       enrollments: parsed.enrollments || base.enrollments,
       bookmarks: parsed.bookmarks || base.bookmarks,
       notifications: parsed.notifications || base.notifications,
       announcements: parsed.announcements || base.announcements,
       teacherApps: parsed.teacherApps || [],
       approvedTeacherKeys: parsed.approvedTeacherKeys || [],
+      paymentSubmissions: parsed.paymentSubmissions || [],
       qa: parsed.qa || {},
       auditLogs: parsed.auditLogs || base.auditLogs,
     };
@@ -1302,8 +1437,34 @@ let myLearningTab = 0;
 let adminTab = 0;
 let ytPreviewId = '';
 let activeVideoModal = null; // { title, desc, videoId, priceLabel }
+let activePaymentCourseId = null;
+let prevRouteBeforePayment = 'learn';
+let paymentProofDraft = null; // { dataUrl, fileName }
+let upiCopiedFlag = false;
 let deferredInstallPrompt = null;
 let firebaseAuthInstance = null;
+
+function coursePriceText(c) {
+  if (!c) return '₹99';
+  if (c.priceAmount === 0 || String(c.priceLabel || '').toLowerCase() === 'free') {
+    return t().freeLabel;
+  }
+  if (typeof c.priceAmount === 'number' && c.priceAmount > 0) {
+    return `₹${c.priceAmount}`;
+  }
+  return c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : '₹99';
+}
+
+function coursePriceNumericText(c) {
+  if (!c) return '₹99';
+  if (c.priceAmount === 0 || String(c.priceLabel || '').toLowerCase() === 'free') return 'Free';
+  if (typeof c.priceAmount === 'number' && c.priceAmount > 0) return `₹${c.priceAmount}`;
+  return c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : '₹99';
+}
+
+function isCourseFree(c) {
+  return Boolean(c && (c.priceAmount === 0 || String(c.priceLabel || '').toLowerCase() === 'free'));
+}
 
 function t() { return I18N[state.lang] || I18N.en; }
 function appDisplayName() {
@@ -1551,6 +1712,12 @@ document.getElementById('appLogoInput').addEventListener('change', async (e) => 
   } catch (err) {
     toast(err.message || t().errReadImage, true);
   }
+});
+
+document.getElementById('paymentProofInput').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  handlePaymentProofSelected(file);
 });
 
 /* ============================================================================
@@ -1812,6 +1979,8 @@ function courseCardHtml(c, options = {}) {
   const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
   const catName = localizedCatNameById(c.categoryId, c.categoryName);
   const showTeacherControls = Boolean(options.showTeacherControls);
+  const priceTxt = coursePriceText(c);
+  const freeCourse = isCourseFree(c);
 
   return `
     <div class="app-card glow-card rounded-2xl overflow-hidden flex flex-col">
@@ -1827,7 +1996,7 @@ function courseCardHtml(c, options = {}) {
           </div>
           <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-black/65 border border-gold/45 text-[10px] font-bold text-gold backdrop-blur-sm truncate">${esc(catName)}</span>
-            ${ytId ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/90 text-navy text-[9px] font-extrabold uppercase">${esc(tr.courseVideoReady)}</span>` : ''}
+            <span class="px-2.5 py-0.5 rounded-full ${freeCourse ? 'bg-emerald-500 text-navy' : 'bg-gold text-navy'} text-[11px] font-extrabold shadow">${esc(priceTxt)}</span>
           </div>
         </div>` : ''}
 
@@ -1849,16 +2018,20 @@ function courseCardHtml(c, options = {}) {
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
-          <span class="px-2.5 py-1 rounded-lg bg-gold/10 border border-gold/30 text-[10px] font-bold text-gold truncate">
-            ${esc(c.priceLabel || tr.pricingLabel)}
-          </span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+          <div class="flex items-center gap-1.5">
+            <span class="px-3 py-1 rounded-xl ${freeCourse ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border-emerald-500/40' : 'bg-gold/15 text-gold border-gold/45'} border text-sm font-extrabold tracking-tight">
+              ${esc(priceTxt)}
+            </span>
+          </div>
           <div class="flex items-center gap-1.5 shrink-0">
             ${showTeacherControls ? `
-              <button onclick="deleteCourse('${esc(c.id)}')" class="px-3 py-1.5 rounded-xl bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold">${esc(tr.deleteBtn)}</button>` : ''}
+              <button onclick="deleteCourse('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold">${esc(tr.deleteBtn)}</button>` : ''}
             ${ytId ? `
-              <button onclick="openVideoModal('${esc(c.id)}')" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md">▶ ${esc(tr.watchVideo)}</button>` : `
-              <button onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="px-3.5 py-1.5 rounded-xl bg-royal-emerald hover:bg-teal-600 text-white text-xs font-bold shadow-md">${esc(tr.open)}</button>`}
+              <button onclick="openVideoModal('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold shadow">▶</button>` : ''}
+            <button onclick="openPaymentPage('${esc(c.id)}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold to-amber-400 hover:brightness-105 text-navy text-xs font-extrabold shadow-lg active:scale-95 transition">
+              ${esc(tr.buyNow)}
+            </button>
           </div>
         </div>
       </div>
@@ -2175,19 +2348,22 @@ function renderCourseDetail() {
           <div class="p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gold/15 text-gold border border-gold/40">${esc(c.priceLabel || tr.pricingLabel)}</span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-gold text-navy shadow">${esc(coursePriceText(c))}</span>
             </div>
             <h2 class="text-lg font-serif font-bold">${esc(c.title)}</h2>
             <p class="text-xs text-slate-300">${esc(c.teacher)} • ${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
             <p class="text-xs text-slate-300 leading-relaxed pt-1">${esc(c.desc)}</p>
-            <button onclick="openVideoModal('${esc(c.id)}')" class="w-full h-11 mt-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg">▶ ${esc(tr.watchVideo)}</button>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button onclick="openVideoModal('${esc(c.id)}')" class="h-11 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg">▶ ${esc(tr.watchVideo)}</button>
+              <button onclick="openPaymentPage('${esc(c.id)}')" class="h-11 rounded-xl bg-gradient-to-r from-gold to-amber-400 text-navy font-extrabold text-xs shadow-lg">${esc(tr.buyNow)} • ${esc(coursePriceText(c))}</button>
+            </div>
           </div>
         </div>` : `
         <div class="glow-card glow-gold rounded-3xl overflow-hidden bg-navy text-white">
           <div class="p-5 flex flex-col justify-between min-h-[190px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="text-[10px] font-bold text-gold px-2.5 py-0.5 rounded-full bg-white/10 border border-gold/35">${esc(c.priceLabel || tr.pricingLabel)}</span>
+              <span class="text-xs font-extrabold text-navy px-3 py-0.5 rounded-full bg-gold shadow">${esc(coursePriceText(c))}</span>
             </div>
             <div class="my-3">
               <h2 class="text-lg font-serif font-bold leading-snug">${lesson ? esc(lesson.title) : esc(c.title)}</h2>
@@ -2206,8 +2382,8 @@ function renderCourseDetail() {
         </div>`}
 
       ${!enr ? `
-        <button onclick="enrollCourse('${esc(c.id)}')" class="w-full h-12 rounded-2xl bg-royal-emerald text-white font-extrabold text-sm shadow-lg">
-          ${esc(tr.enrollFree)}
+        <button onclick="openPaymentPage('${esc(c.id)}')" class="w-full h-12 rounded-2xl bg-gradient-to-r from-gold to-amber-400 text-navy font-extrabold text-sm shadow-lg active:scale-[0.99] transition">
+          ${esc(tr.buyNow)} • ${esc(coursePriceText(c))}
         </button>` : `
         <div class="glow-card glow-emerald p-3.5 rounded-2xl flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-emerald-500 dark:text-emerald-300">${enr.pct}% ${enr.cert ? `• ${esc(tr.completed)}` : ''}</span>
@@ -2695,6 +2871,276 @@ function renderFounderAbout() {
           <strong>${esc(appDisplayName())}</strong> ${esc(tr.aboutMissionText)}
         </p>
       </div>
+
+      <!-- Student Help & Support WhatsApp Card -->
+      <div class="glow-card glow-emerald p-5 rounded-2xl space-y-3 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#25D366]/15 border border-[#25D366]/45 flex items-center justify-center text-2xl">
+          💬
+        </div>
+        <h3 class="text-base font-bold">${esc(tr.helpSupportTitle)}</h3>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.helpSupportBody)}</p>
+        <a href="${WHATSAPP_SUPPORT_URL}" target="_blank" rel="noopener noreferrer"
+           class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-sm flex items-center justify-center gap-2.5 glow-whatsapp transition active:scale-[0.99]">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+          </svg>
+          <span>${esc(tr.helpSupportBtn)}</span>
+        </a>
+        <p class="text-[11px] font-mono text-emerald-500 dark:text-emerald-300">+91 7361904475</p>
+      </div>
+    </div>`;
+}
+
+/* ============================================================================
+ * 13B. PROFESSIONAL UPI & QR CODE PAYMENT SCREEN (with Proof Upload + WhatsApp)
+ * ============================================================================ */
+function openPaymentPage(courseId) {
+  if (!state.courses.some(c => c.id === courseId)) return;
+  prevRouteBeforePayment = route === 'payment' ? prevRouteBeforePayment : route;
+  activePaymentCourseId = courseId;
+  paymentProofDraft = null;
+  upiCopiedFlag = false;
+  route = 'payment';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function copyUpiId() {
+  const done = () => {
+    upiCopiedFlag = true;
+    render();
+    toast(t().copiedText);
+    clearTimeout(window.__upiCopyTimer);
+    window.__upiCopyTimer = setTimeout(() => {
+      upiCopiedFlag = false;
+      if (route === 'payment') render();
+    }, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(OFFICIAL_UPI_ID).then(done).catch(() => fallbackCopy(OFFICIAL_UPI_ID, done));
+  } else {
+    fallbackCopy(OFFICIAL_UPI_ID, done);
+  }
+}
+
+function fallbackCopy(text, onDone) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    onDone();
+  } catch {
+    toast(OFFICIAL_UPI_ID);
+  }
+}
+
+function triggerPaymentProofPicker() {
+  const input = document.getElementById('paymentProofInput');
+  if (!input) return;
+  input.value = '';
+  input.click();
+}
+
+async function handlePaymentProofSelected(file) {
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageFile(file, 720, 0.82);
+    paymentProofDraft = { dataUrl, fileName: file.name || 'payment-proof.jpg' };
+    render();
+    toast(t().proofSavedBadge);
+  } catch (err) {
+    toast(err.message || t().errReadImage, true);
+  }
+}
+
+function savePaymentVerificationRecord(courseId, silent = false) {
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return null;
+  const rec = {
+    id: genId('PAY'),
+    courseId: c.id,
+    courseTitle: c.title,
+    priceLabel: coursePriceNumericText(c),
+    upiId: OFFICIAL_UPI_ID,
+    userUid: state.sessionUser?.uid || 'GUEST',
+    userName: state.sessionUser?.name || t().guestName,
+    userEmail: state.sessionUser?.email || '',
+    screenshotName: paymentProofDraft?.fileName || '',
+    screenshotDataUrl: paymentProofDraft?.dataUrl || '',
+    status: 'PENDING_VERIFICATION',
+    createdAt: new Date().toISOString()
+  };
+  if (!state.paymentSubmissions) state.paymentSubmissions = [];
+  state.paymentSubmissions.unshift(rec);
+  addAudit('PAYMENT_SUBMITTED', `${rec.courseTitle} (${rec.priceLabel}) • ${rec.userName}`);
+  saveState();
+  syncDocToFirestore('paymentVerifications', rec.id, {
+    ...rec,
+    screenshotDataUrl: rec.screenshotDataUrl ? '[uploaded]' : ''
+  });
+  if (!silent) {
+    render();
+    toast(t().proofSavedToast);
+  }
+  return rec;
+}
+
+function renderPaymentScreen() {
+  const tr = t();
+  const c = state.courses.find(x => x.id === activePaymentCourseId) || state.courses[0];
+  if (!c) return renderCourses();
+  const priceDisplay = coursePriceText(c);
+  const priceWa = coursePriceNumericText(c);
+  const freeCourse = isCourseFree(c);
+  const waHref = buildPaymentWhatsAppUrl(c.title, priceWa);
+  const catName = localizedCatNameById(c.categoryId, c.categoryName);
+  const ytId = extractYouTubeId(c.youtubeVideoId);
+  const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
+  const existingProofs = (state.paymentSubmissions || []).filter(p => p.courseId === c.id);
+
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('${esc(prevRouteBeforePayment || 'learn')}')" class="text-sm font-bold text-gold">← ${esc(tr.back)}</button>
+
+      <!-- Header -->
+      <div class="glow-card glow-gold rounded-3xl p-5 text-white space-y-2"
+           style="background: radial-gradient(circle at 18% 20%, rgba(212,175,55,0.22), transparent 48%), linear-gradient(145deg, #0B1120 0%, #06373A 100%);">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold">${esc(tr.orderSummary)}</span>
+        <h2 class="text-xl font-serif font-bold leading-snug">${esc(tr.paymentTitle)}</h2>
+        <p class="text-xs text-slate-200">${esc(tr.paymentSubtitle)}</p>
+      </div>
+
+      <!-- Selected Course Summary Card -->
+      <div class="glow-card p-4 rounded-2xl flex items-center gap-3.5">
+        ${thumb ? `<img src="${esc(thumb)}" alt="${esc(c.title)}" class="w-20 h-14 rounded-xl object-cover shrink-0 border border-gold/30" />` : logoImg('w-14 h-14', 'rounded-xl')}
+        <div class="flex-1 min-w-0">
+          <p class="text-[10px] font-bold text-gold uppercase truncate">${esc(catName)}</p>
+          <h3 class="text-sm font-bold leading-snug line-clamp-2">${esc(c.title)}</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(c.teacher)}</p>
+        </div>
+        <div class="text-right shrink-0">
+          <span class="inline-flex px-3 py-1.5 rounded-xl ${freeCourse ? 'bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/40' : 'bg-gold text-navy'} text-base font-extrabold shadow">
+            ${esc(priceDisplay)}
+          </span>
+        </div>
+      </div>
+
+      ${freeCourse ? `
+        <div class="glow-card glow-emerald p-5 rounded-2xl text-center space-y-3">
+          <div class="text-3xl">🎉</div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.freeCourseNote)}</p>
+          <button onclick="enrollCourse('${esc(c.id)}');navigate('course',{courseId:'${esc(c.id)}'});"
+            class="w-full h-12 rounded-2xl bg-royal-emerald hover:bg-teal-600 text-white font-extrabold text-sm shadow-lg">
+            ${esc(tr.enrollFree)}
+          </button>
+        </div>` : `
+        <!-- Supported Payment Apps Badges (PhonePe, Google Pay, Paytm) -->
+        <div class="glow-card p-4 rounded-2xl space-y-2.5">
+          <p class="text-[11px] font-bold text-center text-slate-500 dark:text-slate-400 uppercase tracking-wider">${esc(tr.supportedApps)}</p>
+          <div class="grid grid-cols-3 gap-2">
+            <!-- PhonePe -->
+            <div class="p-2.5 rounded-xl bg-white dark:bg-navy border border-[#5f259f]/45 flex items-center justify-center gap-1.5 shadow-sm">
+              <span class="w-6 h-6 rounded-full bg-[#5f259f] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">P</span>
+              <span class="text-[11px] font-extrabold text-[#5f259f] dark:text-[#c79bff]">PhonePe</span>
+            </div>
+            <!-- Google Pay -->
+            <div class="p-2.5 rounded-xl bg-white dark:bg-navy border border-sky-500/45 flex items-center justify-center gap-1.5 shadow-sm">
+              <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#4285F4] via-[#34A853] to-[#FBBC05] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">G</span>
+              <span class="text-[11px] font-extrabold text-slate-800 dark:text-sky-300">GPay</span>
+            </div>
+            <!-- Paytm -->
+            <div class="p-2.5 rounded-xl bg-white dark:bg-navy border border-[#00baf2]/50 flex items-center justify-center gap-1.5 shadow-sm">
+              <span class="w-6 h-6 rounded-full bg-[#002970] text-[#00baf2] text-[10px] font-extrabold flex items-center justify-center shrink-0">₹</span>
+              <span class="text-[11px] font-extrabold text-[#002970] dark:text-[#38d3ff]">Paytm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Code + Official UPI ID Card -->
+        <div class="glow-card glow-gold p-5 rounded-3xl space-y-4 text-center">
+          <div class="space-y-1">
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-[10px] font-extrabold uppercase tracking-wider">
+              ${esc(tr.scanQrTitle)}
+            </span>
+            <p class="text-xs text-slate-500 dark:text-slate-300">${esc(founderDisplayName())} • ${esc(priceDisplay)}</p>
+          </div>
+
+          <div class="mx-auto w-56 max-w-[78%] p-3 rounded-2xl bg-white border-2 border-gold/60 shadow-2xl">
+            <img src="${UPI_QR_IMAGE}" alt="UPI QR Code ${OFFICIAL_UPI_ID}" class="w-full h-auto rounded-lg object-contain" />
+          </div>
+
+          <!-- Official UPI ID + One-Tap Copy Button -->
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-navy border border-gold/45 flex items-center justify-between gap-2 text-start">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(tr.officialUpiLabel)}</p>
+              <p class="text-sm font-mono font-extrabold text-slate-900 dark:text-gold truncate">${OFFICIAL_UPI_ID}</p>
+            </div>
+            <button type="button" onclick="copyUpiId()"
+              class="min-h-[42px] px-3.5 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 ${upiCopiedFlag ? 'bg-emerald-500 text-navy shadow-md' : 'bg-gold text-navy shadow-md'}">
+              ${upiCopiedFlag ? `✓ ${esc(tr.copiedText)}` : esc(tr.copyUpi)}
+            </button>
+          </div>
+        </div>
+
+        <!-- Reassuring Trust Notice -->
+        <div class="glow-card glow-emerald p-4 rounded-2xl flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-500 dark:text-emerald-300 text-lg shrink-0">🛡️</div>
+          <div class="min-w-0">
+            <h4 class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300 uppercase tracking-wide">${esc(tr.trustNoteTitle)}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">${esc(tr.trustNoteBody)}</p>
+          </div>
+        </div>
+
+        <!-- Payment Proof Upload (Camera / Gallery) + Live Thumbnail Preview -->
+        <div class="glow-card p-4 rounded-2xl space-y-3">
+          <h4 class="text-sm font-bold text-gold">${esc(tr.uploadProofTitle)}</h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.uploadProofSub)}</p>
+
+          ${paymentProofDraft ? `
+            <div class="rounded-2xl overflow-hidden border border-emerald-500/50 bg-navy relative">
+              <img src="${paymentProofDraft.dataUrl}" alt="Payment Screenshot Preview" class="w-full max-h-64 object-contain bg-black" />
+              <div class="p-3 bg-navy-surface flex items-center justify-between gap-2 text-white">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-emerald-400">✓ ${esc(tr.proofSavedBadge)}</p>
+                  <p class="text-[10px] text-slate-300 truncate">${esc(paymentProofDraft.fileName)}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="triggerPaymentProofPicker()" class="px-2.5 py-1.5 rounded-lg bg-gold/20 border border-gold/45 text-gold text-[10px] font-bold">${esc(tr.changeScreenshot)}</button>
+                  <button type="button" onclick="paymentProofDraft=null;render();" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 border border-red-500/45 text-red-400 text-[10px] font-bold">${esc(tr.removeScreenshot)}</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="savePaymentVerificationRecord('${esc(c.id)}')"
+              class="w-full h-11 rounded-xl bg-royal-emerald hover:bg-teal-600 text-white font-bold text-xs shadow">
+              ${esc(tr.saveProofOnly)}
+            </button>` : `
+            <button type="button" onclick="triggerPaymentProofPicker()"
+              class="w-full py-6 px-4 rounded-2xl border-2 border-dashed border-gold/50 bg-gold/5 hover:bg-gold/10 flex flex-col items-center justify-center gap-2 transition active:scale-[0.99]">
+              <span class="text-3xl">📸</span>
+              <span class="text-xs font-extrabold text-gold">${esc(tr.uploadProofTitle)}</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">${esc(tr.uploadProofSub)}</span>
+            </button>`}
+
+          <!-- Prominent Green WhatsApp Verification Button -->
+          <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+             onclick="savePaymentVerificationRecord('${esc(c.id)}', true);"
+             class="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-sm flex items-center justify-center gap-2.5 glow-whatsapp transition active:scale-[0.99]">
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+            </svg>
+            <span>${esc(tr.sendWaVerification)}</span>
+          </a>
+
+          ${existingProofs.length ? `
+            <p class="text-[11px] text-center font-semibold text-emerald-500 dark:text-emerald-300">
+              ✓ ${esc(tr.recentSubmissionNote)} (#${esc(existingProofs[0].id)})
+            </p>` : ''}
+        </div>`}
     </div>`;
 }
 
@@ -2983,7 +3429,8 @@ async function createYouTubeCourse(form) {
     teacher: state.sessionUser?.name || founderDisplayName(),
     level: 'All Levels',
     duration: 'Video Lesson',
-    priceLabel: 'Coming Soon / Admin Managed',
+    priceAmount: 99,
+    priceLabel: '₹99',
     youtubeUrl: ytUrl,
     youtubeVideoId: videoId,
     thumbnailUrl: ytThumbUrl(videoId),
@@ -3093,6 +3540,7 @@ function render() {
     route === 'become_teacher' ? renderBecomeTeacher() :
     route === 'teacher' ? renderTeacher() :
     route === 'admin' ? renderAdmin() :
+    route === 'payment' ? renderPaymentScreen() :
     route === 'founder' ? renderFounderAbout() :
     renderProfile();
 
@@ -3133,7 +3581,7 @@ function render() {
       <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 safe-bottom ${state.darkMode ? 'glass-dark border-white/10' : 'glass-light border-slate-200/80'} border-t">
         <div class="grid grid-cols-5 px-1 pt-1.5">
           ${navItems.map(([id, icon, lbl]) => {
-            const active = route === id || (id==='home' && route==='ai') || (id==='learn' && route==='course') || (id==='profile' && ['become_teacher','teacher','admin'].includes(route));
+            const active = route === id || (id==='home' && route==='ai') || (id==='learn' && (route==='course' || route==='payment')) || (id==='profile' && ['become_teacher','teacher','admin'].includes(route));
             return `
               <button onclick="navigate('${id}')" class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'text-gold' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-lg leading-none ${active ? 'drop-shadow-[0_0_8px_rgba(212,175,55,0.75)]' : ''}">${icon}</span>
