@@ -1,11 +1,12 @@
-const CACHE_NAME = 'apni-himmat-rr-v1';
+const CACHE_NAME = 'apni-himmat-rr-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icons/favicon.png',
+  './icons/logo-official.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/founder-ragib-rehan.jpg',
   './assets/img_hero_ai_masterclass.jpg',
   './assets/img_hiring_banner.jpg',
   './assets/img_onboarding_mission.jpg'
@@ -13,15 +14,17 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 

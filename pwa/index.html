@@ -2,17 +2,18 @@
 <html lang="en" dir="ltr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Apni Himmat RR — Rehan Foundation</title>
-  <meta name="description" content="Learn With Purpose. Grow With Confidence. Halal-approved education, AI Mastering Class, and teacher recruitment founded by Ragib Rehan — Rehan Foundation." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Apni Himmat RR — Ragib Rehan</title>
+  <meta name="description" content="Apni Himmat RR (अपनी हिम्मत आरआर) — Ragib Rehan (रागिब रेहान). Learn With Purpose. Grow With Confidence. Halal-approved education, AI Mastering Class, and teacher recruitment." />
   <meta name="theme-color" content="#0B1120" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Apni Himmat RR" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
 
   <!-- Tailwind CSS CDN (ready-to-deploy without build step for Netlify / GitHub Pages) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -51,64 +52,182 @@
       --brand-accent: #D4AF37;
       --brand-navy: #0B1120;
     }
-    html, body {
+
+    /* Single document scroller for Android mobile browsers */
+    html {
       margin: 0;
       padding: 0;
-      min-height: 100dvh;
-      max-width: 100vw;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+      height: auto;
+      min-height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
+    body {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: clip;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     .safe-top { padding-top: max(env(safe-area-inset-top), 0px); }
     .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .gold-ring { border: 1.5px solid rgba(212, 175, 55, 0.55); }
-    .glass-dark { background: rgba(19, 28, 49, 0.88); backdrop-filter: blur(14px); }
-    .glass-light { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px); }
+    .main-scroll-pad { padding-bottom: calc(96px + env(safe-area-inset-bottom, 12px)); }
+
+    .h-scroll-row {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+    .h-scroll-row::-webkit-scrollbar { display: none; }
+
+    .glass-dark { background: rgba(11, 17, 32, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .glass-light { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     body.lang-ur { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', serif; line-height: 1.9; }
     body.lang-ar { font-family: 'Noto Naskh Arabic', 'Plus Jakarta Sans', serif; line-height: 1.7; }
+
+    .touch-target { min-width: 44px; min-height: 44px; }
+
+    /* Smooth screen transition */
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .fade-in { animation: fadeSlide 0.25s ease-out; }
-    .touch-target { min-width: 44px; min-height: 44px; }
+    .fade-in { animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Sleek animated splash screen effects */
+    @keyframes logoFloat {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.035) translateY(-4px); }
+    }
+    @keyframes glowPulseBlueRed {
+      0%, 100% {
+        box-shadow: 0 0 28px rgba(59, 130, 246, 0.55), 0 0 58px rgba(239, 68, 68, 0.38), 0 0 90px rgba(212, 175, 55, 0.16);
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(59, 130, 246, 0.85), 0 0 82px rgba(239, 68, 68, 0.65), 0 0 115px rgba(212, 175, 55, 0.32);
+      }
+    }
+    @keyframes lightSweep {
+      0% { transform: translateX(-160%) rotate(22deg); opacity: 0; }
+      25% { opacity: 0.75; }
+      65% { opacity: 0.55; }
+      100% { transform: translateX(220%) rotate(22deg); opacity: 0; }
+    }
+    @keyframes textReveal {
+      0% { opacity: 0; transform: translateY(14px); letter-spacing: 0.08em; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.02em; }
+    }
+    @keyframes barFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 24% 38%, rgba(37, 99, 235, 0.28), transparent 46%),
+        radial-gradient(circle at 76% 40%, rgba(220, 38, 38, 0.25), transparent 46%),
+        radial-gradient(circle at 50% 80%, rgba(212, 175, 55, 0.12), transparent 50%),
+        linear-gradient(180deg, #060913 0%, #0B1120 55%, #071923 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .splash-overlay.exit {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .splash-logo-frame {
+      position: relative;
+      overflow: hidden;
+      animation: logoFloat 2.4s ease-in-out infinite, glowPulseBlueRed 2.1s ease-in-out infinite;
+    }
+    .splash-logo-frame::after {
+      content: '';
+      position: absolute;
+      inset: -40% 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      animation: lightSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .splash-title { animation: textReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+    .splash-hindi { animation: textReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
+    .splash-by { animation: textReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
+    .splash-bar-fill { animation: barFill 2.25s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+
+    /* Card micro-interaction */
+    .app-card {
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .app-card:active { transform: scale(0.99); }
   </style>
 </head>
 <body class="bg-ivory text-slate-900 dark:bg-navy dark:text-slate-100 font-sans antialiased selection:bg-gold selection:text-navy">
 
-  <!-- Hidden global file pickers for direct gallery/camera photo upload ("+" icons) -->
-  <input id="founderPhotoInput" type="file" accept="image/*" class="hidden" aria-label="Upload Founder Photo" />
+  <!-- Hidden global file pickers for optional photo/logo upload ("+" icons) -->
+  <input id="founderPhotoInput" type="file" accept="image/*" class="hidden" aria-label="Upload Optional Photo" />
   <input id="appLogoInput" type="file" accept="image/*" class="hidden" aria-label="Upload App Logo" />
 
-  <!-- Root App Mount -->
-  <div id="app" class="min-h-[100dvh] w-full flex flex-col"></div>
+  <!-- Animated Startup Splash Screen (~2.35s) -->
+  <div id="splashScreen" class="splash-overlay safe-top safe-bottom" role="status" aria-label="Loading Apni Himmat RR">
+    <div class="flex flex-col items-center px-6 text-center max-w-sm">
+      <div class="splash-logo-frame w-40 h-40 rounded-[32px] border-2 border-white/25 bg-navy">
+        <img id="splashLogoImg" src="./icons/logo-official.png" alt="Apni Himmat RR Logo" class="w-full h-full object-cover" />
+      </div>
+
+      <h1 class="splash-title mt-7 text-3xl font-serif font-bold text-white drop-shadow-md">
+        Apni Himmat RR
+      </h1>
+      <p class="splash-hindi mt-1.5 text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-gold to-rose-400">
+        अपनी हिम्मत आरआर
+      </p>
+      <div class="splash-by mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-gold/40 text-xs font-semibold text-gold tracking-wide">
+        <span>Ragib Rehan</span>
+        <span class="opacity-60">•</span>
+        <span>रागिब रेहान</span>
+      </div>
+
+      <div class="mt-8 w-44 h-1 rounded-full bg-white/10 overflow-hidden">
+        <div class="splash-bar-fill h-full rounded-full bg-gradient-to-r from-sky-400 via-gold to-rose-500"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Root App Mount (normal document flow for smooth Android scrolling) -->
+  <div id="app" class="w-full min-h-[100dvh] flex flex-col"></div>
 
   <!-- Toast Banner -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border border-gold/40 bg-emerald-500 text-navy font-bold text-sm text-center fade-in"></div>
-
-  <!-- Modal Host -->
-  <div id="modalRoot" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"></div>
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border border-gold/40 bg-emerald-400 text-navy font-bold text-sm text-center fade-in"></div>
 
 <script>
 /* ============================================================================
  * 1. OPTIONAL FIREBASE CONFIGURATION
  *    Paste your Firebase Web App config below to enable live Firebase Auth
  *    (Email/Password + Google Sign-In). While apiKey stays empty, the app runs
- *    seamlessly in Local Demo Mode backed by localStorage.
+ *    smoothly in Local Demo Mode backed by localStorage.
  * ============================================================================ */
 const FIREBASE_CONFIG = {
-  apiKey: "",            // e.g. "AIzaSy..."
-  authDomain: "",        // e.g. "your-project.firebaseapp.com"
-  projectId: "",         // e.g. "your-project"
-  storageBucket: "",     // e.g. "your-project.appspot.com"
-  messagingSenderId: "", // e.g. "1234567890"
-  appId: ""              // e.g. "1:123:web:abc"
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
 };
 
-/* Clean hook for future Firebase Storage uploads (Founder Photo & App Logo). */
 async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
   if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.storageBucket) return null;
   try {
@@ -128,9 +247,9 @@ async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
 }
 
 /* ============================================================================
- * 2. STORAGE KEYS, HELPERS & SECURITY (XSS Escaping + SHA-256 Hashing)
+ * 2. STORAGE KEYS, HELPERS & SECURITY
  * ============================================================================ */
-const STORAGE_KEY = 'apni_himmat_rr_pwa_v1';
+const STORAGE_KEY = 'apni_himmat_rr_pwa_v2';
 const USERS_KEY = 'apni_himmat_rr_users_v1';
 
 function esc(value) {
@@ -153,14 +272,13 @@ async function hashPass(text) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ahrr_' + text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   } catch {
-    // Fallback for non-secure contexts
     let h = 0;
     for (let i = 0; i < text.length; i++) h = ((h << 5) - h) + text.charCodeAt(i);
     return 'fb_' + Math.abs(h).toString(16);
   }
 }
 
-function compressImageFile(file, maxSide = 520, quality = 0.84) {
+function compressImageFile(file, maxSide = 520, quality = 0.86) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose a valid image file.'));
     const reader = new FileReader();
@@ -192,41 +310,41 @@ function compressImageFile(file, maxSide = 520, quality = 0.84) {
  * ============================================================================ */
 const I18N = {
   en: {
-    dir: 'ltr', welcome: 'Welcome Back', foundedBy: 'Founded by Ragib Rehan • Rehan Foundation',
+    dir: 'ltr', welcome: 'Welcome Back', foundedBy: 'Ragib Rehan • रागिब रेहान',
     navHome: 'Home', navLearn: 'Learn', navHiring: 'Hiring', navMyLearning: 'My Study', navProfile: 'Profile',
     tagline: 'LEARN WITH PURPOSE. GROW WITH CONFIDENCE.',
     signIn: 'Sign In', signUp: 'Create Account', continueGoogle: 'Continue with Google',
-    exploreGuest: 'Explore as Guest / Preview App', darkMode: 'Luxury Dark Mode', language: 'Language',
+    exploreGuest: 'Explore App / Home', darkMode: 'Luxury Dark Mode', language: 'Language',
     signOut: 'Log Out', halalApproved: 'Halal Approved'
   },
   ur: {
-    dir: 'rtl', welcome: 'خوش آمدید', foundedBy: 'بانی: راغب ریحان • ریحان فاؤنڈیشن',
+    dir: 'rtl', welcome: 'خوش آمدید', foundedBy: 'راغب ریحان • रागिब रेहान',
     navHome: 'ہوم', navLearn: 'کورسز', navHiring: 'بھرتی', navMyLearning: 'میری تعلیم', navProfile: 'پروفائل',
     tagline: 'مقصد کے ساتھ سیکھیں۔ اعتماد کے ساتھ بڑھیں۔',
     signIn: 'سائن ان', signUp: 'اکاؤنٹ بنائیں', continueGoogle: 'گوگل کے ساتھ جاری رکھیں',
-    exploreGuest: 'مہمان کے طور پر دیکھیں', darkMode: 'ڈارک موڈ', language: 'زبان',
+    exploreGuest: 'ایپ دیکھیں', darkMode: 'ڈارک موڈ', language: 'زبان',
     signOut: 'لاگ آؤٹ', halalApproved: 'حلال تصدیق شدہ'
   },
   ar: {
-    dir: 'rtl', welcome: 'أهلاً بعودتك', foundedBy: 'تأسيس راغب ريحان • مؤسسة ريحان',
+    dir: 'rtl', welcome: 'أهلاً بعودتك', foundedBy: 'راغب ريحان • रागिब रेहान',
     navHome: 'الرئيسية', navLearn: 'التعلّم', navHiring: 'التوظيف', navMyLearning: 'دراستي', navProfile: 'حسابي',
     tagline: 'تعلّم بهدف. انمُ بثقة.',
     signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', continueGoogle: 'المتابعة باستخدام Google',
-    exploreGuest: 'تصفّح كضيف', darkMode: 'الوضع الداكن', language: 'اللغة',
+    exploreGuest: 'استعراض التطبيق', darkMode: 'الوضع الداكن', language: 'اللغة',
     signOut: 'تسجيل الخروج', halalApproved: 'معتمد وحلال'
   },
   hi: {
-    dir: 'ltr', welcome: 'स्वागत है', foundedBy: 'संस्थापक: रागिब रेहान • रेहान फाउंडेशन',
+    dir: 'ltr', welcome: 'स्वागत है', foundedBy: 'रागिब रेहान • Ragib Rehan',
     navHome: 'होम', navLearn: 'सीखें', navHiring: 'भर्ती', navMyLearning: 'मेरी पढ़ाई', navProfile: 'प्रोफ़ाइल',
     tagline: 'उद्देश्य के साथ सीखें। आत्मविश्वास के साथ बढ़ें।',
     signIn: 'साइन इन', signUp: 'खाता बनाएं', continueGoogle: 'Google से जारी रखें',
-    exploreGuest: 'गेस्ट के रूप में देखें', darkMode: 'डार्क मोड', language: 'भाषा',
+    exploreGuest: 'ऐप देखें', darkMode: 'डार्क मोड', language: 'भाषा',
     signOut: 'लॉग आउट', halalApproved: 'हलाल प्रमाणित'
   }
 };
 
 /* ============================================================================
- * 4. STARTER CATALOG (Full parity with Android app)
+ * 4. STARTER CATALOG
  * ============================================================================ */
 const DEFAULT_CATEGORIES = [
   { id: 'urdu', name: 'Urdu & Urdu Studies', ur: 'اردو اور ادبیات', ar: 'اللغة الأردية', hi: 'उर्दू और साहित्य', subtitle: 'Grammar, Literature & Expression', icon: '📖', enabled: true, comingSoon: false, hiringOpen: true },
@@ -302,21 +420,22 @@ const DEFAULT_JOBS = [
 const DEFAULT_STATE = () => ({
   darkMode: true,
   lang: 'en',
-  onboardingDone: false,
   brand: {
     appName: 'Apni Himmat RR',
+    appNameHindi: 'अपनी हिम्मत आरआर',
     tagline: 'LEARN WITH PURPOSE. GROW WITH CONFIDENCE.',
-    foundation: 'Rehan Foundation',
+    subBrand: 'Ragib Rehan (रागिब रेहान)',
     founderName: 'Ragib Rehan',
-    founderTitle: 'Founder & Visionary • Rehan Foundation',
-    founderBio: 'Building dignified, halal-approved education and ethical teacher recruitment for Urdu, English, Arabic, Mathematics, CS, and future-ready AI literacy worldwide.',
-    logoDataUrl: '',       // Custom uploaded RR logo (saved in localStorage)
-    founderPhotoUrl: '',   // Custom uploaded Founder photo (saved in localStorage)
+    founderHindi: 'रागिब रेहान',
+    founderTitle: 'Founder & Visionary • Apni Himmat RR',
+    founderBio: 'Building dignified, halal-approved education and ethical teacher recruitment across Urdu, English, Arabic, Mathematics, CS, and future-ready AI literacy worldwide.',
+    logoDataUrl: '',       // Optional custom uploaded logo; defaults to ./icons/logo-official.png
+    founderPhotoUrl: '',   // Intentionally empty by default — subtle RR placeholder shown until user uploads later
     primaryHex: '#0F766E',
     accentHex: '#D4AF37',
   },
-  sessionUser: null,       // { uid, name, email, role, bio, phone, provider }
-  guestPreview: false,
+  sessionUser: null,
+  showAuthModalPage: false,
   categories: DEFAULT_CATEGORIES,
   courses: DEFAULT_COURSES,
   institutions: DEFAULT_INSTITUTIONS,
@@ -327,11 +446,11 @@ const DEFAULT_STATE = () => ({
   },
   bookmarks: ['course_english_fluency'],
   notifications: [
-    { id: 'n1', title: 'Welcome to Apni Himmat RR', body: 'Rehan Foundation — Founded by Ragib Rehan. Tap the + icon on the Founder card anytime to update the photo or app logo.', type: 'SYSTEM', read: false },
+    { id: 'n1', title: 'Welcome to Apni Himmat RR', body: 'Ragib Rehan (रागिब रेहान) — Learn With Purpose, Grow With Confidence. Explore all courses, AI Mastering Class, and hiring tools smoothly.', type: 'SYSTEM', read: false },
     { id: 'n2', title: 'Sample Certificate Unlocked', body: 'Visit My Study → Awards to view your verified Halal-Approved Urdu Adab completion certificate.', type: 'CERTIFICATE', read: false },
   ],
   announcements: [
-    { id: 'a1', title: 'Welcome to Apni Himmat RR', body: 'Founded by Ragib Rehan under Rehan Foundation — Learn With Purpose, Grow With Confidence.', audience: 'All Users' },
+    { id: 'a1', title: 'Welcome to Apni Himmat RR', body: 'Apni Himmat RR by Ragib Rehan (रागिब रेहान) — Learn With Purpose, Grow With Confidence.', audience: 'All Users' },
     { id: 'a2', title: 'Hindi Category — Teacher Hiring Open', body: 'Our Hindi track is coming soon! Qualified Hindi educators can apply now through the Hiring Hub.', audience: 'Teachers' },
   ],
   teacherApps: [
@@ -340,7 +459,7 @@ const DEFAULT_STATE = () => ({
   jobApps: [],
   qa: {},
   auditLogs: [
-    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR PWA initialized with Rehan Foundation branding.' }
+    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR PWA v2 initialized — Ragib Rehan (रागिब रेहान).' }
   ],
 });
 
@@ -350,10 +469,19 @@ function loadState() {
     if (!raw) return DEFAULT_STATE();
     const parsed = JSON.parse(raw);
     const base = DEFAULT_STATE();
+    const mergedBrand = { ...base.brand, ...(parsed.brand || {}) };
+    // Ensure old brand name is never kept
+    if (!mergedBrand.subBrand || /rehan foundation/i.test(mergedBrand.subBrand)) {
+      mergedBrand.subBrand = 'Ragib Rehan (रागिब रेहान)';
+    }
+    if (!mergedBrand.founderTitle || /rehan foundation/i.test(mergedBrand.founderTitle)) {
+      mergedBrand.founderTitle = 'Founder & Visionary • Apni Himmat RR';
+    }
     return {
       ...base,
       ...parsed,
-      brand: { ...base.brand, ...(parsed.brand || {}) },
+      brand: mergedBrand,
+      showAuthModalPage: false,
       enrollments: parsed.enrollments || base.enrollments,
       bookmarks: parsed.bookmarks || base.bookmarks,
       categories: parsed.categories || base.categories,
@@ -375,8 +503,8 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    toast('Storage limit reached — try a smaller photo.', true);
+  } catch {
+    toast('Storage limit reached — try a smaller image.', true);
   }
 }
 
@@ -391,9 +519,8 @@ function saveUsers(users) {
  * 5. GLOBAL UI STATE & ROUTER
  * ============================================================================ */
 let state = loadState();
-let showSplash = true;
-let authTab = 'signin';        // 'signin' | 'signup'
-let route = 'home';            // home | learn | ai | course | hiring | jobs | my_learning | notifications | teacher | admin | founder | profile
+let authTab = 'signin';
+let route = 'home';
 let selectedCategory = 'ALL';
 let courseSearch = '';
 let selectedCourseId = null;
@@ -411,21 +538,16 @@ let deferredInstallPrompt = null;
 let firebaseAuthInstance = null;
 
 function t() { return I18N[state.lang] || I18N.en; }
-function founderSrc() { return state.brand.founderPhotoUrl || './icons/founder-ragib-rehan.jpg'; }
-function logoSrc() { return state.brand.logoDataUrl || './icons/icon-192.png'; }
-function isAdmin() {
-  if (state.guestPreview) return true;
-  return state.sessionUser && state.sessionUser.role === 'ADMIN';
-}
-function isTeacherOrAdmin() {
-  return isAdmin() || (state.sessionUser && state.sessionUser.role === 'TEACHER');
-}
+function logoSrc() { return state.brand.logoDataUrl || './icons/logo-official.png'; }
+function hasCustomFounderPhoto() { return Boolean(state.brand.founderPhotoUrl); }
+function isAdmin() { return !state.sessionUser || state.sessionUser.role === 'ADMIN'; }
+function isTeacherOrAdmin() { return isAdmin() || (state.sessionUser && state.sessionUser.role === 'TEACHER'); }
 
 function toast(msg, isError = false) {
   const el = document.getElementById('toast');
   if (!el) return;
   el.textContent = msg;
-  el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border font-bold text-sm text-center fade-in ${
+  el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border font-bold text-sm text-center fade-in ${
     isError ? 'bg-red-700 text-white border-red-300' : 'bg-emerald-400 text-navy border-gold/50'
   }`;
   el.classList.remove('hidden');
@@ -450,9 +572,12 @@ function applyThemeAndLang() {
   document.documentElement.style.setProperty('--brand-accent', state.brand.accentHex || '#D4AF37');
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#0B1120' : '#F8F9FA');
+  const splashImg = document.getElementById('splashLogoImg');
+  if (splashImg) splashImg.src = logoSrc();
 }
 
 function navigate(newRoute, opts = {}) {
+  state.showAuthModalPage = false;
   route = newRoute;
   if (opts.category !== undefined) selectedCategory = opts.category;
   if (opts.courseId) {
@@ -461,7 +586,13 @@ function navigate(newRoute, opts = {}) {
     stopPlayer();
   }
   render();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo(0, 0);
+}
+
+function openAuthPage() {
+  state.showAuthModalPage = true;
+  render();
+  window.scrollTo(0, 0);
 }
 
 function stopPlayer() {
@@ -470,7 +601,7 @@ function stopPlayer() {
 }
 
 /* ============================================================================
- * 6. DIRECT PHOTO & LOGO UPLOAD HANDLERS ("+" Icon -> Phone Gallery / Files)
+ * 6. OPTIONAL PHOTO & APP LOGO UPLOAD HANDLERS
  * ============================================================================ */
 function triggerFounderPhotoPicker() {
   const input = document.getElementById('founderPhotoInput');
@@ -489,12 +620,11 @@ document.getElementById('founderPhotoInput').addEventListener('change', async (e
   try {
     const dataUrl = await compressImageFile(file, 560, 0.85);
     state.brand.founderPhotoUrl = dataUrl;
-    addAudit('FOUNDER_PHOTO_UPDATED', 'Updated Ragib Rehan circular portrait');
+    addAudit('PROFILE_PHOTO_ADDED', 'Optional photo uploaded inside About section');
     saveState();
     render();
-    toast('Founder photo updated & saved!');
-    // Optional background upload when Firebase Storage is configured
-    const cloudUrl = await uploadImageToFirebaseStorage(dataUrl, 'brand/founder-ragib-rehan.jpg');
+    toast('Photo saved inside About section!');
+    const cloudUrl = await uploadImageToFirebaseStorage(dataUrl, 'brand/founder-photo.jpg');
     if (cloudUrl) { state.brand.founderPhotoUrl = cloudUrl; saveState(); }
   } catch (err) {
     toast(err.message || 'Could not load photo.', true);
@@ -505,9 +635,9 @@ document.getElementById('appLogoInput').addEventListener('change', async (e) => 
   const file = e.target.files?.[0];
   if (!file) return;
   try {
-    const dataUrl = await compressImageFile(file, 360, 0.88);
+    const dataUrl = await compressImageFile(file, 512, 0.9);
     state.brand.logoDataUrl = dataUrl;
-    addAudit('APP_LOGO_UPDATED', 'Updated official Double RR app logo');
+    addAudit('APP_LOGO_UPDATED', 'Updated official App Logo');
     saveState();
     render();
     toast('App logo updated everywhere!');
@@ -547,11 +677,9 @@ async function handleSignUp(name, email, password) {
     try {
       const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, email.trim(), password);
       await fb.mod.updateProfile(cred.user, { displayName: name.trim() });
-      const users = loadUsers();
-      const role = users.length === 0 ? 'ADMIN' : 'STUDENT';
-      const u = { uid: cred.user.uid, name: name.trim(), email: email.trim().toLowerCase(), role, bio: 'Learner at Apni Himmat RR', phone: '', provider: 'firebase-email' };
+      const u = { uid: cred.user.uid, name: name.trim(), email: email.trim().toLowerCase(), role: 'STUDENT', bio: 'Learner at Apni Himmat RR', phone: '', provider: 'firebase-email' };
       state.sessionUser = u;
-      state.guestPreview = false;
+      state.showAuthModalPage = false;
       saveState();
       route = 'home';
       render();
@@ -560,7 +688,6 @@ async function handleSignUp(name, email, password) {
       return toast(err.message || 'Firebase Sign-Up error.', true);
     }
   }
-  // Instant Local Demo Mode
   const users = loadUsers();
   const normEmail = email.trim().toLowerCase();
   if (users.some(u => u.email === normEmail)) {
@@ -574,7 +701,7 @@ async function handleSignUp(name, email, password) {
     email: normEmail,
     passHash,
     role,
-    bio: role === 'ADMIN' ? 'Founder / Admin • First Verified Account' : 'Purposeful Learner • Apni Himmat RR',
+    bio: role === 'ADMIN' ? 'Admin • First Verified Account' : 'Purposeful Learner • Apni Himmat RR',
     phone: '',
     provider: 'local-demo'
   };
@@ -582,12 +709,12 @@ async function handleSignUp(name, email, password) {
   saveUsers(users);
   const { passHash: _, ...safeUser } = newUser;
   state.sessionUser = safeUser;
-  state.guestPreview = false;
+  state.showAuthModalPage = false;
   addAudit('USER_SIGNUP', `${safeUser.name} (${safeUser.uid}) assigned ${role}`);
   saveState();
   route = 'home';
   render();
-  toast(role === 'ADMIN' ? `Welcome Founder/Admin! User ID: ${safeUser.uid}` : `Account created! User ID: ${safeUser.uid}`);
+  toast(role === 'ADMIN' ? `Welcome Admin! User ID: ${safeUser.uid}` : `Account created! User ID: ${safeUser.uid}`);
 }
 
 async function handleSignIn(email, password) {
@@ -607,7 +734,7 @@ async function handleSignIn(email, password) {
         phone: '',
         provider: 'firebase-email'
       };
-      state.guestPreview = false;
+      state.showAuthModalPage = false;
       saveState();
       route = 'home';
       render();
@@ -624,7 +751,7 @@ async function handleSignIn(email, password) {
   if (found.passHash !== passHash) return toast('Incorrect password.', true);
   const { passHash: _, ...safeUser } = found;
   state.sessionUser = safeUser;
-  state.guestPreview = false;
+  state.showAuthModalPage = false;
   saveState();
   route = 'home';
   render();
@@ -646,7 +773,7 @@ async function handleGoogleSignIn() {
         phone: '',
         provider: 'firebase-google'
       };
-      state.guestPreview = false;
+      state.showAuthModalPage = false;
       saveState();
       route = 'home';
       render();
@@ -655,18 +782,17 @@ async function handleGoogleSignIn() {
       return toast(err.message || 'Google Sign-In cancelled.', true);
     }
   }
-  // Demo Google Sign-In fallback when Firebase config isn't pasted yet
   const demoId = 'AHRR-G' + Math.random().toString(36).slice(2, 7).toUpperCase();
   state.sessionUser = {
     uid: demoId,
     name: 'Ragib Rehan (Demo)',
-    email: 'founder.demo@rehanfoundation.org',
+    email: 'demo@apnihimmatrr.local',
     role: 'ADMIN',
     bio: 'Local Demo Google Sign-In • Paste Firebase config in index.html for live Google OAuth.',
     phone: '',
     provider: 'demo-google'
   };
-  state.guestPreview = false;
+  state.showAuthModalPage = false;
   saveState();
   route = 'home';
   render();
@@ -678,37 +804,35 @@ async function handleSignOut() {
     try { await firebaseAuthInstance.mod.signOut(firebaseAuthInstance.auth); } catch {}
   }
   state.sessionUser = null;
-  state.guestPreview = false;
+  state.showAuthModalPage = false;
   saveState();
   render();
   toast('Signed out safely.');
 }
 
-function enterGuestPreview() {
-  state.guestPreview = true;
-  route = 'home';
-  saveState();
-  render();
-  toast('Preview Mode active — explore all screens freely!');
-}
-
 /* ============================================================================
  * 8. REUSABLE COMPONENTS
  * ============================================================================ */
-function logoImg(sizeCls = 'w-9 h-9', rounded = 'rounded-xl') {
-  return `<div class="${sizeCls} ${rounded} overflow-hidden bg-navy border border-gold/60 shrink-0 flex items-center justify-center">
-    <img src="${esc(logoSrc())}" alt="Apni Himmat RR logo" class="w-full h-full object-cover" />
+function logoImg(sizeCls = 'w-10 h-10', rounded = 'rounded-xl') {
+  return `<div class="${sizeCls} ${rounded} overflow-hidden bg-navy border border-gold/55 shadow-md shrink-0 flex items-center justify-center">
+    <img src="${esc(logoSrc())}" alt="Apni Himmat RR Logo" class="w-full h-full object-cover" />
   </div>`;
 }
 
-function founderAvatar(sizeCls = 'w-28 h-28', showPlus = true) {
+function founderPlaceholderOrPhoto(sizeCls = 'w-28 h-28', showPlus = true) {
+  const hasPhoto = hasCustomFounderPhoto();
   return `
     <div class="relative inline-block ${sizeCls} shrink-0">
-      <div class="w-full h-full rounded-full overflow-hidden border-[3px] border-gold shadow-xl bg-navy">
-        <img src="${esc(founderSrc())}" alt="${esc(state.brand.founderName)}" class="w-full h-full object-cover object-center" />
+      <div class="w-full h-full rounded-full overflow-hidden border-2 border-gold/70 shadow-lg bg-gradient-to-br from-navy via-deep-emerald to-navy flex items-center justify-center">
+        ${hasPhoto
+          ? `<img src="${esc(state.brand.founderPhotoUrl)}" alt="Uploaded photo" class="w-full h-full object-cover" />`
+          : `<div class="flex flex-col items-center justify-center text-gold select-none">
+               <span class="text-2xl font-serif font-bold tracking-wider">RR</span>
+               <span class="text-[9px] uppercase tracking-widest text-slate-300 mt-0.5">Optional</span>
+             </div>`}
       </div>
       ${showPlus ? `
-        <button onclick="triggerFounderPhotoPicker()" title="Upload Founder Photo" aria-label="Upload Founder Photo"
+        <button onclick="triggerFounderPhotoPicker()" title="Add Photo Later" aria-label="Upload optional photo"
           class="touch-target absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gold text-navy border-2 border-navy shadow-lg flex items-center justify-center text-2xl font-extrabold leading-none active:scale-95 transition">
           +
         </button>` : ''}
@@ -736,37 +860,23 @@ function statusBadge(status) {
 /* ============================================================================
  * 9. SCREENS
  * ============================================================================ */
-function renderSplash() {
-  return `
-    <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-8 text-center text-white"
-         style="background: linear-gradient(180deg, #0B1120 0%, #072129 55%, #06373A 100%);">
-      <div class="scale-100 fade-in flex flex-col items-center">
-        ${logoImg('w-28 h-28', 'rounded-3xl')}
-        <h1 class="mt-6 text-3xl font-serif font-bold tracking-wide text-white">${esc(state.brand.appName.toUpperCase())}</h1>
-        <p class="mt-1 text-gold text-xl font-bold">اپنی ہمت آر آر</p>
-        <p class="mt-3 text-xs tracking-[0.18em] text-slate-300 font-semibold">${esc(state.brand.tagline)}</p>
-        <div class="mt-6 px-4 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold text-xs font-semibold">
-          ${esc(state.brand.foundation)} • Founded by ${esc(state.brand.founderName)}
-        </div>
-      </div>
-    </div>`;
-}
-
 function renderAuth() {
   const tr = t();
   const fbConnected = Boolean(FIREBASE_CONFIG.apiKey);
   return `
-    <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-5 safe-top safe-bottom"
-         style="background: linear-gradient(180deg, #0B1120 0%, #07232B 55%, #06373A 100%);">
-      <div class="w-full max-w-md space-y-5 fade-in text-white">
+    <div class="w-full min-h-[100dvh] flex flex-col items-center justify-center p-5 safe-top safe-bottom"
+         style="background: radial-gradient(circle at 20% 20%, rgba(37,99,235,0.2), transparent 45%), radial-gradient(circle at 80% 25%, rgba(220,38,38,0.18), transparent 45%), linear-gradient(180deg, #0B1120 0%, #07232B 58%, #06373A 100%);">
+      <div class="w-full max-w-md space-y-5 fade-in text-white py-6">
+        <div class="flex justify-start">
+          <button onclick="state.showAuthModalPage=false;render();window.scrollTo(0,0);" class="text-xs font-bold text-gold px-3 py-1.5 rounded-xl bg-white/10 border border-gold/30">← Back to App</button>
+        </div>
         <div class="text-center flex flex-col items-center">
           ${logoImg('w-24 h-24', 'rounded-3xl')}
-          <h1 class="mt-4 text-2xl font-serif font-bold tracking-wide">${esc(state.brand.appName.toUpperCase())}</h1>
-          <p class="text-gold text-sm font-semibold mt-0.5">अपनी हिम्मत आरआर • اپنی ہمت آر آر</p>
-          <p class="text-xs text-slate-300 mt-1">${esc(state.brand.foundation)} • Founded by ${esc(state.brand.founderName)}</p>
+          <h1 class="mt-4 text-2xl font-serif font-bold tracking-wide">${esc(state.brand.appName)}</h1>
+          <p class="text-gold text-sm font-semibold mt-0.5">अपनी हिम्मत आरआर</p>
+          <p class="text-xs text-slate-300 mt-1">${esc(state.brand.subBrand)}</p>
         </div>
 
-        <!-- Language selector -->
         <div class="grid grid-cols-4 gap-2">
           ${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी']].map(([code, lbl]) => `
             <button onclick="state.lang='${code}';saveState();render();"
@@ -774,17 +884,10 @@ function renderAuth() {
           `).join('')}
         </div>
 
-        <!-- Guest Preview CTA -->
-        <button onclick="enterGuestPreview()"
-          class="w-full h-13 py-3.5 rounded-2xl border-2 border-gold bg-royal-emerald/40 hover:bg-royal-emerald/60 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
-          <span>👁</span><span>${esc(tr.exploreGuest)}</span>
-        </button>
-
-        <!-- Auth Card -->
-        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-gold/35 p-5 space-y-4">
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-gold/35 p-5 space-y-4 shadow-2xl">
           <div class="flex items-center justify-between">
             <span class="text-sm font-bold">${fbConnected ? 'Firebase Auth Connected' : 'Local Demo Mode Active'}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${fbConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold/20 text-gold'}">${fbConnected ? 'LIVE' : 'READY TO TEST'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${fbConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold/20 text-gold'}">${fbConnected ? 'LIVE' : 'INSTANT'}</span>
           </div>
 
           <div class="grid grid-cols-2 p-1 rounded-xl bg-navy/60 border border-white/10">
@@ -828,62 +931,60 @@ function renderAuth() {
 
           <p class="text-[11px] text-center text-slate-300">
             ${fbConnected
-              ? 'First verified user automatically becomes Founder / Admin.'
-              : 'Local Demo saves accounts & User IDs in localStorage. Paste Firebase config in index.html anytime.'}
+              ? 'First verified user automatically becomes Admin.'
+              : 'Accounts & User IDs save cleanly in localStorage. Paste Firebase config in index.html anytime.'}
           </p>
         </div>
-
-        <button onclick="navigate('founder'); state.guestPreview=true; render();" class="w-full text-center text-xs text-gold font-semibold py-2">
-          Meet the Founder — ${esc(state.brand.founderName)} (${esc(state.brand.foundation)}) →
-        </button>
       </div>
     </div>`;
 }
 
 function renderHome() {
   const tr = t();
-  const displayName = state.sessionUser?.name || 'Guest Explorer';
+  const displayName = state.sessionUser?.name || 'Learner';
   const pubCourses = state.courses.filter(c => c.status === 'PUBLISHED' && c.halalApproved);
   const enrolledList = Object.values(state.enrollments);
   return `
     <div class="p-4 space-y-5 fade-in">
       <!-- Greeting -->
-      <div>
-        <h2 class="text-2xl font-serif font-bold">${esc(tr.welcome)}, ${esc(displayName)}</h2>
-        <p class="text-xs font-bold tracking-wider text-gold mt-1">${esc(state.brand.tagline)}</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${esc(tr.foundedBy)}</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-serif font-bold leading-tight">${esc(tr.welcome)}, ${esc(displayName)}</h2>
+          <p class="text-xs font-bold tracking-wider text-gold mt-1">${esc(state.brand.tagline)}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${esc(tr.foundedBy)}</p>
+        </div>
       </div>
 
       <!-- Flagship AI Hero Card -->
-      <div onclick="navigate('ai')" class="relative rounded-3xl overflow-hidden cursor-pointer border border-gold/45 shadow-xl aspect-[16/9.5] group">
+      <div onclick="navigate('ai')" class="app-card relative rounded-3xl overflow-hidden cursor-pointer border border-gold/45 shadow-xl aspect-[16/9.5] group">
         <img src="./assets/img_hero_ai_masterclass.jpg" alt="AI Mastering Class" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
         <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-transparent p-5 flex flex-col justify-end text-white">
           <span class="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-gold text-navy text-[10px] font-extrabold uppercase tracking-wider">Flagship Program</span>
           <h3 class="mt-2 text-xl font-serif font-bold">AI Mastering Class</h3>
           <p class="text-xs text-slate-200">8 Practical Tracks • Prompting, Automation & Ethical AI</p>
-          <div class="mt-3 flex items-center gap-2 text-gold text-xs font-bold">Explore Curriculum →</div>
+          <div class="mt-2.5 flex items-center gap-2 text-gold text-xs font-bold">Explore Curriculum →</div>
         </div>
       </div>
 
-      <!-- Founder / Rehan Foundation Spotlight Card (with direct "+" photo upload!) -->
-      <div class="rounded-2xl p-4 bg-white dark:bg-navy-surface border border-gold/45 shadow-sm flex items-center gap-4">
-        ${founderAvatar('w-20 h-20', true)}
+      <!-- Clean Brand / Founder Summary Card (NO personal photo displayed!) -->
+      <div onclick="navigate('founder')" class="app-card cursor-pointer rounded-2xl p-4 bg-white dark:bg-navy-surface border border-gold/40 shadow-sm flex items-center gap-3.5">
+        ${logoImg('w-14 h-14', 'rounded-2xl')}
         <div class="flex-1 min-w-0">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold">${esc(state.brand.foundation)}</span>
-          <h3 class="text-base font-bold truncate">${esc(state.brand.founderName)}</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${esc(state.brand.founderBio)}</p>
-          <button onclick="navigate('founder')" class="mt-1.5 text-xs font-bold text-royal-emerald dark:text-gold">Founder & About →</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold">${esc(state.brand.appName)}</span>
+          <h3 class="text-base font-bold truncate">${esc(state.brand.founderName)} <span class="text-xs font-semibold text-gold">(${esc(state.brand.founderHindi)})</span></h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">About, Mission & Brand Settings</p>
         </div>
+        <span class="text-gold font-bold text-lg">→</span>
       </div>
 
       <!-- Quick Action Grid -->
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="navigate('hiring')" class="p-3.5 rounded-2xl bg-deep-emerald text-white border border-gold/30 text-start">
+        <button onclick="navigate('hiring')" class="app-card p-3.5 rounded-2xl bg-gradient-to-br from-deep-emerald to-royal-emerald text-white border border-gold/30 text-start shadow-sm">
           <div class="text-xl">🎓</div>
           <div class="text-sm font-bold mt-1">Hiring Hub</div>
-          <div class="text-[11px] text-slate-300">Teach or Recruit Faculty</div>
+          <div class="text-[11px] text-slate-200">Teach or Recruit Faculty</div>
         </button>
-        <button onclick="navigate('jobs')" class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-start">
+        <button onclick="navigate('jobs')" class="app-card p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 text-start shadow-sm">
           <div class="text-xl">💼</div>
           <div class="text-sm font-bold mt-1">Job Marketplace</div>
           <div class="text-[11px] text-slate-500 dark:text-slate-400">${state.jobs.filter(j=>j.status==='PUBLISHED').length} Open Roles</div>
@@ -901,7 +1002,7 @@ function renderHome() {
             const c = state.courses.find(x => x.id === enr.courseId);
             if (!c) return '';
             return `
-              <div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="app-card p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 cursor-pointer shadow-sm">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <p class="text-[11px] font-bold text-gold">${esc(c.categoryName)}</p>
@@ -910,7 +1011,7 @@ function renderHome() {
                   <span class="text-xs font-extrabold ${enr.pct>=100?'text-emerald-400':'text-gold'}">${enr.pct}%</span>
                 </div>
                 <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                  <div class="h-full rounded-full bg-royal-emerald" style="width:${enr.pct}%"></div>
+                  <div class="h-full rounded-full bg-gradient-to-r from-royal-emerald to-emerald-400" style="width:${enr.pct}%"></div>
                 </div>
               </div>`;
           }).join('')}
@@ -927,7 +1028,7 @@ function renderHome() {
             const locName = state.lang==='ur' ? cat.ur : state.lang==='ar' ? cat.ar : state.lang==='hi' ? cat.hi : cat.name;
             return `
               <button onclick="navigate('learn',{category:'${esc(cat.id)}'})"
-                class="p-3.5 rounded-2xl text-start bg-white dark:bg-navy-surface border ${cat.featured?'border-gold/60':'border-slate-200 dark:border-slate-700'} hover:border-gold transition">
+                class="app-card p-3.5 rounded-2xl text-start bg-white dark:bg-navy-surface border ${cat.featured?'border-gold/65':'border-slate-200 dark:border-slate-700/80'} hover:border-gold shadow-sm">
                 <div class="flex items-center justify-between">
                   <span class="text-2xl">${cat.icon}</span>
                   ${cat.comingSoon ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-400">SOON</span>` : ''}
@@ -942,7 +1043,7 @@ function renderHome() {
       <!-- Featured Courses -->
       <section class="space-y-2.5">
         <h3 class="text-lg font-bold">Halal-Approved Courses</h3>
-        ${pubCourses.slice(0,3).map(c => courseCardHtml(c)).join('')}
+        ${pubCourses.slice(0,4).map(c => courseCardHtml(c)).join('')}
       </section>
 
       <!-- Announcements -->
@@ -964,7 +1065,7 @@ function renderHome() {
 function courseCardHtml(c) {
   const saved = state.bookmarks.includes(c.id);
   return `
-    <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+    <div class="app-card p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex flex-col gap-2 shadow-sm">
       <div class="flex items-start justify-between gap-2">
         <div class="cursor-pointer flex-1" onclick="navigate('course',{courseId:'${esc(c.id)}'})">
           <div class="flex flex-wrap items-center gap-1.5 mb-1">
@@ -993,17 +1094,17 @@ function renderAiMasterclass() {
       <div class="rounded-3xl overflow-hidden border border-gold/50 relative aspect-[16/9]">
         <img src="./assets/img_hero_ai_masterclass.jpg" alt="AI Mastering Class" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent p-5 flex flex-col justify-end text-white">
-          <span class="text-[10px] font-bold text-gold uppercase tracking-widest">Flagship Track • Rehan Foundation</span>
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest">Flagship Track • Ragib Rehan</span>
           <h2 class="text-2xl font-serif font-bold mt-1">AI Mastering Class</h2>
           <p class="text-xs text-slate-200">From Foundations to Ethical Real-World Projects</p>
         </div>
       </div>
-      <button onclick="navigate('course',{courseId:'course_ai_flagship'})" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm">
+      <button onclick="navigate('course',{courseId:'course_ai_flagship'})" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm shadow-md">
         Start Flagship Certification Course →
       </button>
       <div class="space-y-2.5">
         ${AI_TRACKS.map(([n, title, desc, meta]) => `
-          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
             <div class="w-9 h-9 rounded-xl bg-deep-emerald text-gold font-extrabold flex items-center justify-center shrink-0">${n}</div>
             <div>
               <h4 class="text-sm font-bold">${esc(title)}</h4>
@@ -1030,10 +1131,10 @@ function renderCourses() {
         <h2 class="text-2xl font-serif font-bold">Course Catalog</h2>
         <p class="text-xs text-gold font-semibold">100% Halal-Reviewed Educational Content</p>
       </div>
-      <input type="search" value="${esc(courseSearch)}" oninput="courseSearch=this.value;render();"
+      <input type="search" value="${esc(courseSearch)}" oninput="courseSearch=this.value;updateCoursesListOnly();"
         placeholder="Search Urdu, AI, Arabic, Math..."
         class="w-full h-12 px-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-gold" />
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div class="flex gap-2 h-scroll-row pb-1">
         <button onclick="selectedCategory='ALL';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${selectedCategory==='ALL'?'bg-royal-emerald text-white border-royal-emerald':'bg-white dark:bg-navy-surface border-slate-200 dark:border-slate-700'}">All</button>
         ${state.categories.filter(c=>c.enabled).map(cat => `
           <button onclick="selectedCategory='${esc(cat.id)}';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${selectedCategory===cat.id?'bg-royal-emerald text-white border-royal-emerald':'bg-white dark:bg-navy-surface border-slate-200 dark:border-slate-700'}">
@@ -1047,10 +1148,22 @@ function renderCourses() {
           <p class="text-xs text-slate-600 dark:text-slate-300">Teacher Hiring is officially open! Qualified educators can apply right now.</p>
           <button onclick="navigate('hiring')" class="mt-2 px-4 py-2 rounded-xl bg-gold text-navy text-xs font-extrabold">Apply to Teach ${esc(selCat.name)}</button>
         </div>` : ''}
-      <div class="space-y-3">
+      <div id="coursesListMount" class="space-y-3">
         ${filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `<div class="p-8 text-center text-sm text-slate-500">No courses match your search yet.</div>`}
       </div>
     </div>`;
+}
+
+function updateCoursesListOnly() {
+  const mount = document.getElementById('coursesListMount');
+  if (!mount) return render();
+  const pub = state.courses.filter(c => c.status === 'PUBLISHED' && c.halalApproved);
+  const q = courseSearch.trim().toLowerCase();
+  const filtered = pub.filter(c => {
+    const catOk = selectedCategory === 'ALL' || c.categoryId === selectedCategory;
+    return catOk && (!q || c.title.toLowerCase().includes(q) || c.categoryName.toLowerCase().includes(q) || c.teacher.toLowerCase().includes(q));
+  });
+  mount.innerHTML = filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `<div class="p-8 text-center text-sm text-slate-500">No courses match your search yet.</div>`;
 }
 
 function renderCourseDetail() {
@@ -1071,9 +1184,8 @@ function renderCourseDetail() {
         </button>
       </div>
 
-      <!-- Simulated Lesson Player -->
-      <div class="rounded-3xl overflow-hidden bg-navy border border-gold/45 text-white">
-        <div class="p-5 flex flex-col justify-between min-h-[185px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
+      <div class="rounded-3xl overflow-hidden bg-navy border border-gold/45 text-white shadow-xl">
+        <div class="p-5 flex flex-col justify-between min-h-[190px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
           <div class="flex items-center justify-between">
             ${halalBadge()}
             <span class="text-[11px] font-bold text-gold">${lesson ? esc(lesson.dur) : esc(c.duration)}</span>
@@ -1098,15 +1210,15 @@ function renderCourseDetail() {
         <button onclick="enrollCourse('${esc(c.id)}')" class="w-full h-12 rounded-2xl bg-royal-emerald text-white font-extrabold text-sm">
           Enroll Free & Track Progress
         </button>` : `
-        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-emerald-400">Progress: ${enr.pct}% ${enr.cert ? '• Certificate Ready!' : ''}</span>
-          ${lesson ? `<button onclick="markLessonDone('${esc(c.id)}','${esc(lesson.id)}',${lessons.length})" class="px-3 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold">
+          ${lesson ? `<button onclick="markLessonDone('${esc(c.id)}','${esc(lesson.id)}',${lessons.length})" class="px-3 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold shrink-0">
             ${completed.includes(lesson.id) ? '✓ Completed' : 'Mark Complete'}
           </button>` : ''}
         </div>`}
 
       ${lesson ? `
-        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-2">
           <h3 class="text-sm font-bold text-gold">Lesson Notes & PDF Resource</h3>
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(lesson.notes)}</p>
           ${lesson.pdf ? `<button onclick="toast('Resource opened: ${esc(lesson.pdf)}')" class="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gold/40 text-xs font-bold">📄 ${esc(lesson.pdf)}</button>` : ''}
@@ -1124,7 +1236,6 @@ function renderCourseDetail() {
             </div>
           </div>` : ''}` : ''}
 
-      <!-- Lessons List -->
       <div class="space-y-2">
         <h3 class="text-sm font-bold">All Lessons (${lessons.length})</h3>
         ${lessons.length ? lessons.map((l, i) => `
@@ -1138,8 +1249,7 @@ function renderCourseDetail() {
           </button>`).join('') : `<p class="text-xs text-slate-500">Lessons will appear after approval.</p>`}
       </div>
 
-      <!-- Moderated Q&A -->
-      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
         <h3 class="text-sm font-bold">Moderated Doubt-Solving Q&A</h3>
         <form onsubmit="event.preventDefault();submitQa('${esc(c.id)}',this.q.value);this.reset();" class="flex gap-2">
           <input name="q" required placeholder="Ask a respectful question..." class="flex-1 h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-xs" />
@@ -1173,7 +1283,7 @@ function renderHiring() {
       </div>
 
       ${hiringTab === 0 ? `
-        <form onsubmit="event.preventDefault();submitTeacherApp(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <form onsubmit="event.preventDefault();submitTeacherApp(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
           <h3 class="text-sm font-bold text-gold">Teacher Recruitment Form</h3>
           <input name="name" required value="${esc(state.sessionUser?.name||'')}" placeholder="Full Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
           <input name="email" type="email" required value="${esc(state.sessionUser?.email||'')}" placeholder="Email Address" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
@@ -1187,12 +1297,12 @@ function renderHiring() {
         <div class="space-y-2">
           <h4 class="text-sm font-bold">Applications (${state.teacherApps.length})</h4>
           ${state.teacherApps.map(a => `
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
               <div><p class="text-sm font-bold">${esc(a.name)}</p><p class="text-xs text-slate-500">${esc(a.subject)} • ${esc(a.qualification)}</p></div>
               ${statusBadge(a.status)}
             </div>`).join('')}
         </div>` : `
-        <form onsubmit="event.preventDefault();registerInst(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <form onsubmit="event.preventDefault();registerInst(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
           <h3 class="text-sm font-bold text-gold">School / Academy Registration</h3>
           <input name="name" required placeholder="Institution Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
           <input name="email" type="email" required placeholder="Official HR Email" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
@@ -1202,7 +1312,7 @@ function renderHiring() {
         </form>
         <div class="space-y-2">
           ${state.institutions.map(i => `
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
               <div><p class="text-sm font-bold">${esc(i.name)}</p><p class="text-xs text-slate-500">${esc(i.location)}</p></div>
               ${statusBadge(i.status)}
             </div>`).join('')}
@@ -1223,14 +1333,14 @@ function renderJobs() {
       <h2 class="text-2xl font-serif font-bold">Job Marketplace</h2>
       <input type="search" value="${esc(jobSearch)}" oninput="jobSearch=this.value;render();" placeholder="Search vacancies..."
         class="w-full h-11 px-4 rounded-xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-sm" />
-      <div class="flex gap-2">
-        ${['ALL','ONLINE','HYBRID','OFFLINE'].map(m => `<button onclick="jobModeFilter='${m}';render();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${jobModeFilter===m?'bg-royal-emerald text-white border-royal-emerald':'border-slate-300 dark:border-slate-700'}">${m}</button>`).join('')}
+      <div class="flex gap-2 h-scroll-row pb-1">
+        ${['ALL','ONLINE','HYBRID','OFFLINE'].map(m => `<button onclick="jobModeFilter='${m}';render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${jobModeFilter===m?'bg-royal-emerald text-white border-royal-emerald':'border-slate-300 dark:border-slate-700'}">${m}</button>`).join('')}
       </div>
       <div class="space-y-3">
         ${filtered.map(j => {
           const applied = state.jobApps.includes(j.id);
           return `
-            <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-2">
               <div class="flex justify-between gap-2">
                 <div><p class="text-[11px] font-bold text-gold">${esc(j.institution)}</p><h4 class="text-sm font-bold">${esc(j.title)}</h4></div>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-royal-emerald/15 text-emerald-400 h-fit">${esc(j.mode)}</span>
@@ -1262,8 +1372,8 @@ function renderMyLearning() {
       ${myLearningTab === 0 ? (enrolled.map(enr => {
         const c = state.courses.find(x => x.id === enr.courseId);
         if (!c) return '';
-        return `<div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 cursor-pointer space-y-2">
-          <div class="flex justify-between"><h4 class="text-sm font-bold">${esc(c.title)}</h4><span class="text-xs font-extrabold text-gold">${enr.pct}%</span></div>
+        return `<div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="app-card p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 cursor-pointer space-y-2">
+          <div class="flex justify-between gap-2"><h4 class="text-sm font-bold">${esc(c.title)}</h4><span class="text-xs font-extrabold text-gold">${enr.pct}%</span></div>
           <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-royal-emerald" style="width:${enr.pct}%"></div></div>
         </div>`;
       }).join('') || '<p class="text-sm text-center text-slate-500 p-8">No enrolled courses yet.</p>')
@@ -1274,12 +1384,12 @@ function renderMyLearning() {
       : (certs.map(enr => {
         const c = state.courses.find(x => x.id === enr.courseId);
         if (!c) return '';
-        return `<div class="p-5 rounded-3xl bg-gradient-to-br from-navy to-deep-emerald border-2 border-gold text-white text-center space-y-2">
+        return `<div class="p-5 rounded-3xl bg-gradient-to-br from-navy to-deep-emerald border-2 border-gold text-white text-center space-y-2 shadow-xl">
           <div class="text-3xl">🏅</div>
           <p class="text-[10px] font-bold tracking-widest text-gold uppercase">Certificate of Completion</p>
           <h4 class="text-lg font-serif font-bold">${esc(c.title)}</h4>
-          <p class="text-xs text-slate-300">Awarded to <strong class="text-gold">${esc(state.sessionUser?.name||'Guest Explorer')}</strong></p>
-          <p class="text-[10px] text-emerald-300 font-bold">✓ Halal-Approved • ${esc(state.brand.foundation)}</p>
+          <p class="text-xs text-slate-300">Awarded to <strong class="text-gold">${esc(state.sessionUser?.name||'Learner')}</strong></p>
+          <p class="text-[10px] text-emerald-300 font-bold">✓ Halal-Approved • ${esc(state.brand.subBrand)}</p>
         </div>`;
       }).join('') || '<p class="text-sm text-center text-slate-500 p-8">Complete a course to unlock your certificate.</p>')}
     </div>`;
@@ -1292,7 +1402,7 @@ function renderNotifications() {
       <h2 class="text-2xl font-serif font-bold">Notifications</h2>
       <div class="space-y-2.5">
         ${state.notifications.length ? state.notifications.map(n => `
-          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border ${n.read?'border-slate-200 dark:border-slate-700':'border-gold/60'} space-y-1">
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border ${n.read?'border-slate-200 dark:border-slate-700/80':'border-gold/60'} space-y-1">
             <div class="flex justify-between items-start gap-2">
               <h4 class="text-sm font-bold">${esc(n.title)}</h4>
               <div class="flex gap-1">
@@ -1323,7 +1433,7 @@ function renderTeacher() {
       </form>
       <div class="space-y-2">
         ${state.courses.map(c => `
-          <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex justify-between items-center gap-2">
             <div class="min-w-0"><p class="text-sm font-bold truncate">${esc(c.title)}</p><p class="text-xs text-slate-500">${esc(c.categoryName)}</p></div>
             ${statusBadge(c.status)}
           </div>`).join('')}
@@ -1336,8 +1446,8 @@ function renderAdmin() {
   return `
     <div class="p-4 space-y-4 fade-in">
       <button onclick="navigate('profile')" class="text-sm font-bold text-gold">← Back</button>
-      <h2 class="text-2xl font-serif font-bold">Founder Control & Brand</h2>
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <h2 class="text-2xl font-serif font-bold">Admin & Brand Settings</h2>
+      <div class="flex gap-2 h-scroll-row pb-1">
         ${['Overview','Halal Queue','Categories','Brand & Logo','Announcements'].map((lbl,i)=>`
           <button onclick="adminTab=${i};render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${adminTab===i?'bg-gold text-navy border-gold':'border-slate-300 dark:border-slate-700'}">${lbl}${i===1&&pendingCourses.length?` (${pendingCourses.length})`:''}</button>
         `).join('')}
@@ -1347,10 +1457,10 @@ function renderAdmin() {
         <div class="grid grid-cols-2 gap-3">
           <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40"><p class="text-xs text-slate-500">Published Courses</p><p class="text-2xl font-extrabold text-emerald-400">${state.courses.filter(c=>c.status==='PUBLISHED').length}</p></div>
           <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40"><p class="text-xs text-slate-500">Halal Queue</p><p class="text-2xl font-extrabold text-gold">${pendingCourses.length}</p></div>
-          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500">Teacher Apps</p><p class="text-2xl font-extrabold">${state.teacherApps.length}</p></div>
-          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500">Institutions</p><p class="text-2xl font-extrabold">${state.institutions.length}</p></div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80"><p class="text-xs text-slate-500">Teacher Apps</p><p class="text-2xl font-extrabold">${state.teacherApps.length}</p></div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80"><p class="text-xs text-slate-500">Institutions</p><p class="text-2xl font-extrabold">${state.institutions.length}</p></div>
         </div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-1.5">
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-1.5">
           <h4 class="text-xs font-bold text-gold uppercase">Recent Audit Logs</h4>
           ${state.auditLogs.slice(0,5).map(l=>`<p class="text-[11px] text-slate-500 dark:text-slate-300">• <strong>${esc(l.action)}</strong> — ${esc(l.detail)}</p>`).join('')}
         </div>`
@@ -1364,32 +1474,33 @@ function renderAdmin() {
           </div>
         </div>`).join('') : '<p class="text-sm text-center text-slate-500 p-8">Halal review queue is clear!</p>')
       : adminTab === 2 ? `<div class="space-y-2">${state.categories.map(cat => `
-        <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
           <div><p class="text-sm font-bold">${cat.icon} ${esc(cat.name)}</p><p class="text-[11px] text-slate-500">${cat.comingSoon?'Coming Soon':'Live'} • Hiring ${cat.hiringOpen?'Open':'Closed'}</p></div>
           <button onclick="toggleCatSoon('${esc(cat.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-gold/50 text-gold">${cat.comingSoon?'Set Live':'Set Soon'}</button>
         </div>`).join('')}</div>`
       : adminTab === 3 ? `
         <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/45 space-y-4">
           <div class="flex items-center gap-4">
-            <div class="relative">
+            <div class="relative shrink-0">
               ${logoImg('w-20 h-20','rounded-2xl')}
-              <button onclick="triggerAppLogoPicker()" class="touch-target absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl flex items-center justify-center">+</button>
+              <button onclick="triggerAppLogoPicker()" aria-label="Update App Logo" class="touch-target absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl flex items-center justify-center">+</button>
             </div>
             <div>
               <h4 class="text-sm font-bold">Official App Logo</h4>
-              <p class="text-xs text-slate-500">Tap + to upload from your phone gallery. Saved in localStorage.</p>
+              <p class="text-xs text-slate-500">Tap + to update logo later. Saved in localStorage.</p>
+              ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();toast('Restored official RR logo.');" class="mt-1 text-[11px] font-bold text-gold">Reset to Official Logo</button>` : ''}
             </div>
           </div>
           <form onsubmit="event.preventDefault();saveBrandForm(this);" class="space-y-3">
             <input name="appName" value="${esc(state.brand.appName)}" placeholder="App Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
             <input name="tagline" value="${esc(state.brand.tagline)}" placeholder="Tagline" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
-            <input name="foundation" value="${esc(state.brand.foundation)}" placeholder="Foundation Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
             <input name="founderName" value="${esc(state.brand.founderName)}" placeholder="Founder Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+            <input name="founderHindi" value="${esc(state.brand.founderHindi)}" placeholder="Founder Name (Hindi)" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
             <button class="w-full h-12 rounded-xl bg-gold text-navy font-extrabold text-sm">Save Brand Settings</button>
           </form>
         </div>`
       : `
-        <form onsubmit="event.preventDefault();postAnnouncement(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <form onsubmit="event.preventDefault();postAnnouncement(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
           <h4 class="text-sm font-bold text-gold">Post Platform Announcement</h4>
           <input name="title" required placeholder="Announcement Title" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
           <textarea name="body" required rows="2" placeholder="Message for students & educators..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm"></textarea>
@@ -1399,57 +1510,58 @@ function renderAdmin() {
 }
 
 /* ============================================================================
- * 10. DEDICATED FOUNDER / ABOUT SCREEN ("Rehan Foundation" — "Ragib Rehan")
- *     Circular photo frame + clickable "+" icon to upload/replace from phone
- *     AND App Logo "+" uploader — both persisted in localStorage!
+ * 10. ABOUT / FOUNDER SECTION — Ragib Rehan (रागिब रेहान)
+ *     Clean monogram placeholder by default (personal photo removed),
+ *     plus optional "+" upload button to add a photo later if desired.
  * ============================================================================ */
 function renderFounderAbout() {
   return `
     <div class="p-4 space-y-5 fade-in">
       <button onclick="navigate('home')" class="text-sm font-bold text-gold">← Back</button>
 
-      <!-- Hero Foundation Card -->
-      <div class="rounded-3xl p-6 text-center text-white border border-gold/55 shadow-2xl space-y-3"
-           style="background: linear-gradient(155deg, #0B1120 0%, #06373A 60%, #0F766E 100%);">
+      <div class="rounded-3xl p-6 text-center text-white border border-gold/50 shadow-2xl space-y-3"
+           style="background: radial-gradient(circle at 20% 25%, rgba(37,99,235,0.22), transparent 46%), radial-gradient(circle at 80% 30%, rgba(220,38,38,0.18), transparent 46%), linear-gradient(155deg, #0B1120 0%, #06373A 75%, #0F766E 100%);">
         <span class="inline-flex px-3 py-1 rounded-full bg-gold/20 border border-gold/50 text-gold text-[11px] font-extrabold tracking-widest uppercase">
-          ${esc(state.brand.foundation)}
+          ${esc(state.brand.appName)}
         </span>
 
-        <!-- Circular Founder Photo Frame with Clickable "+" Upload Button -->
+        <!-- Subtle placeholder / optional "+" upload control -->
         <div class="py-2 flex flex-col items-center">
-          ${founderAvatar('w-36 h-36', true)}
-          <p class="mt-3 text-[11px] text-slate-200">Tap the <strong class="text-gold text-sm">+</strong> button to upload or replace the Founder photo from your phone gallery</p>
+          ${founderPlaceholderOrPhoto('w-28 h-28', true)}
+          <p class="mt-2.5 text-[11px] text-slate-300">
+            ${hasCustomFounderPhoto() ? 'Optional photo active — tap + to replace' : 'Optional photo slot — tap + to add a photo later'}
+          </p>
         </div>
 
         <h2 class="text-2xl font-serif font-bold">${esc(state.brand.founderName)}</h2>
-        <p class="text-xs font-bold text-gold tracking-wide">${esc(state.brand.founderTitle)}</p>
+        <p class="text-sm font-bold text-gold">${esc(state.brand.founderHindi)}</p>
         <p class="text-xs text-slate-200 leading-relaxed max-w-sm mx-auto">${esc(state.brand.founderBio)}</p>
 
-        <div class="flex flex-wrap justify-center gap-2 pt-2">
-          <button onclick="triggerFounderPhotoPicker()" class="px-4 py-2 rounded-xl bg-gold text-navy text-xs font-extrabold">+ Upload Founder Photo</button>
-          ${state.brand.founderPhotoUrl ? `<button onclick="state.brand.founderPhotoUrl='';saveState();render();toast('Restored default Founder photo.');" class="px-4 py-2 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold">Reset Photo</button>` : ''}
-        </div>
+        ${hasCustomFounderPhoto() ? `
+          <button onclick="state.brand.founderPhotoUrl='';saveState();render();toast('Removed optional photo.');"
+            class="mt-1 px-4 py-2 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold">
+            Remove Photo
+          </button>` : ''}
       </div>
 
-      <!-- Direct App Logo Upload Card -->
+      <!-- Official App Logo Card with optional update "+" button -->
       <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40 flex items-center gap-4">
         <div class="relative shrink-0">
           ${logoImg('w-20 h-20','rounded-2xl')}
-          <button onclick="triggerAppLogoPicker()" aria-label="Upload App Logo"
+          <button onclick="triggerAppLogoPicker()" aria-label="Update App Logo"
             class="touch-target absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl shadow-md flex items-center justify-center">+</button>
         </div>
         <div class="flex-1">
-          <h3 class="text-sm font-bold">${esc(state.brand.appName)} Logo</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Tap <strong>+</strong> to replace the app logo across Splash, Header, Login & Profile.</p>
-          ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();toast('Restored Double RR monogram.');" class="mt-1 text-[11px] font-bold text-gold">Reset to Default RR</button>` : ''}
+          <h3 class="text-sm font-bold">Official App Logo</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap <strong>+</strong> anytime to replace the logo across Splash, Header, About & Profile.</p>
+          ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();toast('Restored official RR logo.');" class="mt-1 text-[11px] font-bold text-gold">Reset to Official Logo</button>` : ''}
         </div>
       </div>
 
-      <!-- Mission & Vision -->
-      <div class="p-5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
-        <h3 class="text-base font-bold text-gold">About ${esc(state.brand.foundation)}</h3>
+      <div class="p-5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
+        <h3 class="text-base font-bold text-gold">About ${esc(state.brand.appName)}</h3>
         <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          <strong>${esc(state.brand.appName)}</strong> is an educational and teacher recruitment initiative of <strong>${esc(state.brand.foundation)}</strong>, founded by <strong>${esc(state.brand.founderName)}</strong>. Our mission is to deliver zero-ad, halal-approved, multilingual learning in Urdu, English, Arabic, Mathematics, Computer Science, Video Editing, Content Creation, Hindi (launching soon), and our flagship AI Mastering Class.
+          <strong>${esc(state.brand.appName)} (${esc(state.brand.appNameHindi)})</strong> is founded by <strong>${esc(state.brand.founderName)} (${esc(state.brand.founderHindi)})</strong> to deliver zero-ad, halal-approved, multilingual education in Urdu, English, Arabic, Mathematics, Computer Science, Video Editing, Content Creation, Hindi (launching soon), and our flagship AI Mastering Class.
         </p>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy"><strong class="text-gold block">Zero Ads</strong>Respectful distraction-free study</div>
@@ -1464,15 +1576,14 @@ function renderFounderAbout() {
 function renderProfile() {
   const tr = t();
   const u = state.sessionUser;
-  const uid = u?.uid || 'GUEST-PREVIEW';
-  const name = u?.name || 'Guest Explorer';
-  const email = u?.email || 'Preview Mode — Sign in to save your account';
-  const role = state.guestPreview && !u ? 'ADMIN • PREVIEW' : (u?.role || 'STUDENT');
+  const uid = u?.uid || 'LOCAL-PREVIEW';
+  const name = u?.name || 'Guest Learner';
+  const email = u?.email || 'Sign in anytime to save your account';
+  const role = u ? u.role : 'PREVIEW';
 
   return `
     <div class="p-4 space-y-4 fade-in">
-      <!-- User Identity Card with Unique User ID -->
-      <div class="p-5 rounded-3xl bg-white dark:bg-navy-surface border border-gold/50 space-y-3">
+      <div class="p-5 rounded-3xl bg-white dark:bg-navy-surface border border-gold/50 space-y-3 shadow-sm">
         <div class="flex items-center gap-4">
           ${logoImg('w-16 h-16','rounded-2xl')}
           <div class="flex-1 min-w-0">
@@ -1491,7 +1602,7 @@ function renderProfile() {
       </div>
 
       ${u ? `
-        <form onsubmit="event.preventDefault();updateUserProfile(this);" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <form onsubmit="event.preventDefault();updateUserProfile(this);" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
           <h3 class="text-sm font-bold text-gold">Edit Profile Details</h3>
           <input name="name" value="${esc(u.name)}" required placeholder="Display Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
           <input name="phone" value="${esc(u.phone||'')}" placeholder="Phone Number (Optional)" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
@@ -1499,21 +1610,23 @@ function renderProfile() {
           <button class="w-full h-11 rounded-xl bg-royal-emerald text-white font-bold text-sm">Save Profile</button>
         </form>` : ''}
 
-      <!-- Founder / About Portal -->
-      <button onclick="navigate('founder')" class="w-full p-4 rounded-2xl bg-gradient-to-r from-navy to-deep-emerald text-white border border-gold/50 flex items-center gap-3 text-start">
-        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-gold shrink-0"><img src="${esc(founderSrc())}" class="w-full h-full object-cover" /></div>
-        <div class="flex-1"><p class="text-[10px] font-bold text-gold uppercase">${esc(state.brand.foundation)}</p><p class="text-sm font-bold">Founder / About — ${esc(state.brand.founderName)}</p><p class="text-[11px] text-slate-300">Tap to upload Founder Photo (+) or App Logo</p></div>
+      <!-- About / Founder Portal -->
+      <button onclick="navigate('founder')" class="app-card w-full p-4 rounded-2xl bg-gradient-to-r from-navy to-deep-emerald text-white border border-gold/50 flex items-center gap-3 text-start">
+        ${logoImg('w-12 h-12','rounded-xl')}
+        <div class="flex-1">
+          <p class="text-[10px] font-bold text-gold uppercase">${esc(state.brand.appName)}</p>
+          <p class="text-sm font-bold">About — ${esc(state.brand.subBrand)}</p>
+          <p class="text-[11px] text-slate-300">Mission, optional photo & logo settings</p>
+        </div>
         <span class="text-gold text-lg">→</span>
       </button>
 
-      <!-- Role Portals -->
       <div class="space-y-2.5">
-        ${isAdmin() ? `<button onclick="navigate('admin')" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm">Founder Control & Brand Settings</button>` : ''}
+        ${isAdmin() ? `<button onclick="navigate('admin')" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm">Admin & Brand Settings</button>` : ''}
         ${isTeacherOrAdmin() ? `<button onclick="navigate('teacher')" class="w-full h-12 rounded-2xl bg-royal-emerald text-white font-bold text-sm">Teacher Studio (Create Courses)</button>` : ''}
       </div>
 
-      <!-- Theme & Language -->
-      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700/80 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold">${esc(tr.darkMode)}</span>
           <button onclick="state.darkMode=!state.darkMode;saveState();render();"
@@ -1534,11 +1647,11 @@ function renderProfile() {
           📲 Install Apni Himmat RR on Home Screen
         </button>` : ''}
 
-      <button onclick="${u ? 'handleSignOut()' : 'state.guestPreview=false;saveState();render();'}"
-        class="w-full h-12 rounded-2xl border border-red-500/50 text-red-400 font-bold text-sm">
+      <button onclick="${u ? 'handleSignOut()' : 'openAuthPage()'}"
+        class="w-full h-12 rounded-2xl border ${u ? 'border-red-500/50 text-red-400' : 'border-gold text-gold'} font-bold text-sm">
         ${u ? esc(tr.signOut) : 'Sign In / Create Account'}
       </button>
-      <p class="text-center text-[11px] text-slate-500">${esc(state.brand.appName)} • ${esc(state.brand.foundation)} • ${esc(state.brand.founderName)}</p>
+      <p class="text-center text-[11px] text-slate-500 pb-2">${esc(state.brand.appName)} • ${esc(state.brand.subBrand)}</p>
     </div>`;
 }
 
@@ -1592,7 +1705,7 @@ function togglePlay() {
 }
 function submitQa(courseId, q) {
   if (!state.qa[courseId]) state.qa[courseId] = [];
-  state.qa[courseId].unshift({ author: state.sessionUser?.name || 'Guest Explorer', q });
+  state.qa[courseId].unshift({ author: state.sessionUser?.name || 'Learner', q });
   saveState(); render(); toast('Question submitted for moderation!');
 }
 function submitTeacherApp(form) {
@@ -1622,7 +1735,7 @@ function createCourseDraft(form) {
   state.courses.unshift({
     id: genId('CRS'), title: form.title.value, subtitle: 'Pending Halal Moderation',
     desc: form.desc.value, categoryId: cat.id, categoryName: cat.name,
-    teacher: state.sessionUser?.name || 'Guest Faculty', level: 'All Levels',
+    teacher: state.sessionUser?.name || 'Faculty', level: 'All Levels',
     language: 'English / Urdu', duration: form.duration.value, status: 'PENDING_HALAL_REVIEW',
     halalApproved: false, lessons: []
   });
@@ -1645,9 +1758,10 @@ function toggleCatSoon(id) {
 function saveBrandForm(form) {
   state.brand.appName = form.appName.value.trim() || 'Apni Himmat RR';
   state.brand.tagline = form.tagline.value.trim() || state.brand.tagline;
-  state.brand.foundation = form.foundation.value.trim() || 'Rehan Foundation';
   state.brand.founderName = form.founderName.value.trim() || 'Ragib Rehan';
-  addAudit('BRAND_SAVED', state.brand.appName + ' • ' + state.brand.foundation);
+  state.brand.founderHindi = form.founderHindi.value.trim() || 'रागिब रेहान';
+  state.brand.subBrand = `${state.brand.founderName} (${state.brand.founderHindi})`;
+  addAudit('BRAND_SAVED', `${state.brand.appName} • ${state.brand.subBrand}`);
   saveState(); render(); toast('Brand settings saved!');
 }
 function postAnnouncement(form) {
@@ -1683,12 +1797,7 @@ function render() {
   applyThemeAndLang();
   const root = document.getElementById('app');
 
-  if (showSplash) {
-    root.innerHTML = renderSplash();
-    return;
-  }
-
-  if (!state.sessionUser && !state.guestPreview) {
+  if (state.showAuthModalPage) {
     root.innerHTML = renderAuth();
     return;
   }
@@ -1718,26 +1827,20 @@ function render() {
   ];
 
   root.innerHTML = `
-    <div class="min-h-[100dvh] w-full flex flex-col max-w-lg mx-auto relative bg-ivory dark:bg-navy shadow-2xl">
+    <div class="w-full min-h-[100dvh] flex flex-col max-w-lg mx-auto relative bg-ivory dark:bg-navy shadow-2xl">
       <!-- Sticky Top Bar -->
       <header class="sticky top-0 z-40 safe-top ${state.darkMode ? 'glass-dark border-slate-800' : 'glass-light border-slate-200'} border-b">
-        ${state.guestPreview && !state.sessionUser ? `
-          <div class="px-3 py-1 bg-royal-emerald text-white flex items-center justify-between text-[11px] font-semibold">
-            <span>👁 PREVIEW MODE • Local Demo</span>
-            <button onclick="state.guestPreview=false;saveState();render();" class="text-gold font-extrabold">Sign In →</button>
-          </div>` : ''}
-        <div class="px-4 py-2.5 flex items-center justify-between">
-          <button onclick="navigate('home')" class="flex items-center gap-2.5 text-start">
-            ${logoImg('w-9 h-9', 'rounded-xl')}
-            <div>
-              <p class="text-sm font-bold leading-tight">${esc(state.brand.appName)}</p>
-              <p class="text-[10px] text-gold font-semibold leading-tight">${esc(state.brand.foundation)}</p>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="navigate('home')" class="flex items-center gap-2.5 text-start min-w-0">
+            ${logoImg('w-10 h-10', 'rounded-xl')}
+            <div class="min-w-0">
+              <p class="text-sm font-bold leading-tight truncate">${esc(state.brand.appName)}</p>
+              <p class="text-[10px] text-gold font-semibold leading-tight truncate">${esc(state.brand.subBrand)}</p>
             </div>
           </button>
-          <div class="flex items-center gap-1">
-            <button onclick="navigate('founder')" title="Founder / About" class="touch-target rounded-full overflow-hidden border border-gold/70 w-9 h-9 mr-1">
-              <img src="${esc(founderSrc())}" alt="Founder" class="w-full h-full object-cover" />
-            </button>
+          <div class="flex items-center gap-0.5 shrink-0">
+            ${!state.sessionUser ? `
+              <button onclick="openAuthPage()" class="px-3 py-1.5 mr-1 rounded-xl bg-gold/15 border border-gold/50 text-gold text-[11px] font-bold active:scale-95 transition">Sign In</button>` : ''}
             <button onclick="navigate('ai')" aria-label="AI Mastering Class" class="touch-target flex items-center justify-center text-lg">✨</button>
             <button onclick="navigate('notifications')" aria-label="Notifications" class="touch-target relative flex items-center justify-center text-lg">
               🔔${unread ? `<span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">${unread}</span>` : ''}
@@ -1746,10 +1849,10 @@ function render() {
         </div>
       </header>
 
-      <!-- Scrollable Main Content -->
-      <main class="flex-1 pb-24 w-full overflow-x-hidden">${pageHtml}</main>
+      <!-- Normal-flow Main Content (generous bottom padding prevents nav overlap & unlocks Android scrolling) -->
+      <main class="flex-1 w-full main-scroll-pad">${pageHtml}</main>
 
-      <!-- Sticky Bottom Navigation Bar -->
+      <!-- Fixed Bottom Navigation Bar -->
       <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 safe-bottom ${state.darkMode ? 'glass-dark border-slate-800' : 'glass-light border-slate-200'} border-t">
         <div class="grid grid-cols-5 px-1 pt-1.5">
           ${navItems.map(([id, icon, lbl]) => {
@@ -1765,10 +1868,12 @@ function render() {
     </div>`;
 }
 
-// PWA Service Worker + Install Prompt + Splash Timer
+// Register updated v2 Service Worker & clear stale v1 caches
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   });
 }
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -1777,8 +1882,20 @@ window.addEventListener('beforeinstallprompt', (e) => {
   render();
 });
 
+// Sync custom logo to splash screen (defaults to official RR Apni Himmat logo)
+const splashLogoEl = document.getElementById('splashLogoImg');
+if (splashLogoEl && state.brand && state.brand.logoUrl) {
+  splashLogoEl.src = state.brand.logoUrl;
+}
+
+// Render Home underneath immediately so the smooth splash fade-out reveals a crisp ready interface
 render();
-setTimeout(() => { showSplash = false; render(); }, 1350);
+setTimeout(() => {
+  const splash = document.getElementById('splashScreen');
+  if (!splash) return;
+  splash.classList.add('exit');
+  setTimeout(() => splash.remove(), 480);
+}, 2300);
 </script>
 </body>
 </html>
