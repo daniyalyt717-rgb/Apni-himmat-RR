@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Apni Himmat RR — Rehan Foundation</title>
+  <meta name="description" content="Learn With Purpose. Grow With Confidence. Halal-approved education, AI Mastering Class, and teacher recruitment founded by Ragib Rehan — Rehan Foundation." />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apni Himmat RR" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Tailwind CSS CDN (ready-to-deploy without build step for Netlify / GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0B1120',
+            'navy-surface': '#131C31',
+            'deep-emerald': '#06373A',
+            'royal-emerald': '#0F766E',
+            gold: '#D4AF37',
+            ivory: '#F8F9FA',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            urdu: ['"Noto Nastaliq Urdu"', 'serif'],
+            arabic: ['"Noto Naskh Arabic"', 'serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- Multilingual Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --brand-primary: #0F766E;
+      --brand-accent: #D4AF37;
+      --brand-navy: #0B1120;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .safe-top { padding-top: max(env(safe-area-inset-top), 0px); }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .gold-ring { border: 1.5px solid rgba(212, 175, 55, 0.55); }
+    .glass-dark { background: rgba(19, 28, 49, 0.88); backdrop-filter: blur(14px); }
+    .glass-light { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px); }
+    body.lang-ur { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', serif; line-height: 1.9; }
+    body.lang-ar { font-family: 'Noto Naskh Arabic', 'Plus Jakarta Sans', serif; line-height: 1.7; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeSlide 0.25s ease-out; }
+    .touch-target { min-width: 44px; min-height: 44px; }
+  </style>
+</head>
+<body class="bg-ivory text-slate-900 dark:bg-navy dark:text-slate-100 font-sans antialiased selection:bg-gold selection:text-navy">
+
+  <!-- Hidden global file pickers for direct gallery/camera photo upload ("+" icons) -->
+  <input id="founderPhotoInput" type="file" accept="image/*" class="hidden" aria-label="Upload Founder Photo" />
+  <input id="appLogoInput" type="file" accept="image/*" class="hidden" aria-label="Upload App Logo" />
+
+  <!-- Root App Mount -->
+  <div id="app" class="min-h-[100dvh] w-full flex flex-col"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border border-gold/40 bg-emerald-500 text-navy font-bold text-sm text-center fade-in"></div>
+
+  <!-- Modal Host -->
+  <div id="modalRoot" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"></div>
+
+<script>
+/* ============================================================================
+ * 1. OPTIONAL FIREBASE CONFIGURATION
+ *    Paste your Firebase Web App config below to enable live Firebase Auth
+ *    (Email/Password + Google Sign-In). While apiKey stays empty, the app runs
+ *    seamlessly in Local Demo Mode backed by localStorage.
+ * ============================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "",            // e.g. "AIzaSy..."
+  authDomain: "",        // e.g. "your-project.firebaseapp.com"
+  projectId: "",         // e.g. "your-project"
+  storageBucket: "",     // e.g. "your-project.appspot.com"
+  messagingSenderId: "", // e.g. "1234567890"
+  appId: ""              // e.g. "1:123:web:abc"
+};
+
+/* Clean hook for future Firebase Storage uploads (Founder Photo & App Logo). */
+async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
+  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.storageBucket) return null;
+  try {
+    const [{ initializeApp, getApps }, { getStorage, ref, uploadString, getDownloadURL }] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js')
+    ]);
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    const storage = getStorage(app);
+    const fileRef = ref(storage, storagePath);
+    await uploadString(fileRef, dataUrl, 'data_url');
+    return await getDownloadURL(fileRef);
+  } catch (err) {
+    console.warn('Firebase Storage upload skipped (localStorage active):', err);
+    return null;
+  }
+}
+
+/* ============================================================================
+ * 2. STORAGE KEYS, HELPERS & SECURITY (XSS Escaping + SHA-256 Hashing)
+ * ============================================================================ */
+const STORAGE_KEY = 'apni_himmat_rr_pwa_v1';
+const USERS_KEY = 'apni_himmat_rr_users_v1';
+
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function genId(prefix = 'ID') {
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const ts = Date.now().toString(36).slice(-3).toUpperCase();
+  return `${prefix}-${rand}${ts}`;
+}
+
+async function hashPass(text) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ahrr_' + text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    // Fallback for non-secure contexts
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = ((h << 5) - h) + text.charCodeAt(i);
+    return 'fb_' + Math.abs(h).toString(16);
+  }
+}
+
+function compressImageFile(file, maxSide = 520, quality = 0.84) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose a valid image file.'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read selected image.'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image data.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0B1120';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================================
+ * 3. MULTILINGUAL STRINGS (English, Urdu RTL, Arabic RTL, Hindi)
+ * ============================================================================ */
+const I18N = {
+  en: {
+    dir: 'ltr', welcome: 'Welcome Back', foundedBy: 'Founded by Ragib Rehan • Rehan Foundation',
+    navHome: 'Home', navLearn: 'Learn', navHiring: 'Hiring', navMyLearning: 'My Study', navProfile: 'Profile',
+    tagline: 'LEARN WITH PURPOSE. GROW WITH CONFIDENCE.',
+    signIn: 'Sign In', signUp: 'Create Account', continueGoogle: 'Continue with Google',
+    exploreGuest: 'Explore as Guest / Preview App', darkMode: 'Luxury Dark Mode', language: 'Language',
+    signOut: 'Log Out', halalApproved: 'Halal Approved'
+  },
+  ur: {
+    dir: 'rtl', welcome: 'خوش آمدید', foundedBy: 'بانی: راغب ریحان • ریحان فاؤنڈیشن',
+    navHome: 'ہوم', navLearn: 'کورسز', navHiring: 'بھرتی', navMyLearning: 'میری تعلیم', navProfile: 'پروفائل',
+    tagline: 'مقصد کے ساتھ سیکھیں۔ اعتماد کے ساتھ بڑھیں۔',
+    signIn: 'سائن ان', signUp: 'اکاؤنٹ بنائیں', continueGoogle: 'گوگل کے ساتھ جاری رکھیں',
+    exploreGuest: 'مہمان کے طور پر دیکھیں', darkMode: 'ڈارک موڈ', language: 'زبان',
+    signOut: 'لاگ آؤٹ', halalApproved: 'حلال تصدیق شدہ'
+  },
+  ar: {
+    dir: 'rtl', welcome: 'أهلاً بعودتك', foundedBy: 'تأسيس راغب ريحان • مؤسسة ريحان',
+    navHome: 'الرئيسية', navLearn: 'التعلّم', navHiring: 'التوظيف', navMyLearning: 'دراستي', navProfile: 'حسابي',
+    tagline: 'تعلّم بهدف. انمُ بثقة.',
+    signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', continueGoogle: 'المتابعة باستخدام Google',
+    exploreGuest: 'تصفّح كضيف', darkMode: 'الوضع الداكن', language: 'اللغة',
+    signOut: 'تسجيل الخروج', halalApproved: 'معتمد وحلال'
+  },
+  hi: {
+    dir: 'ltr', welcome: 'स्वागत है', foundedBy: 'संस्थापक: रागिब रेहान • रेहान फाउंडेशन',
+    navHome: 'होम', navLearn: 'सीखें', navHiring: 'भर्ती', navMyLearning: 'मेरी पढ़ाई', navProfile: 'प्रोफ़ाइल',
+    tagline: 'उद्देश्य के साथ सीखें। आत्मविश्वास के साथ बढ़ें।',
+    signIn: 'साइन इन', signUp: 'खाता बनाएं', continueGoogle: 'Google से जारी रखें',
+    exploreGuest: 'गेस्ट के रूप में देखें', darkMode: 'डार्क मोड', language: 'भाषा',
+    signOut: 'लॉग आउट', halalApproved: 'हलाल प्रमाणित'
+  }
+};
+
+/* ============================================================================
+ * 4. STARTER CATALOG (Full parity with Android app)
+ * ============================================================================ */
+const DEFAULT_CATEGORIES = [
+  { id: 'urdu', name: 'Urdu & Urdu Studies', ur: 'اردو اور ادبیات', ar: 'اللغة الأردية', hi: 'उर्दू और साहित्य', subtitle: 'Grammar, Literature & Expression', icon: '📖', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'english', name: 'English Learning', ur: 'انگریزی زبان', ar: 'تعلم الإنجليزية', hi: 'अंग्रेजी सीखें', subtitle: 'Speaking, Writing & Academics', icon: '🌐', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'arabic', name: 'Arabic Language & Studies', ur: 'عربی زبان و علوم', ar: 'اللغة العربية', hi: 'अरबी भाषा', subtitle: 'Classical & Conversational', icon: '📘', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'mathematics', name: 'Mathematics', ur: 'ریاضی', ar: 'الرياضيات', hi: 'गणित', subtitle: 'Algebra, Calculus & Logic', icon: '➗', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'ai_masterclass', name: 'AI Mastering Class', ur: 'اے آئی ماسٹرنگ کلاس', ar: 'إتقان الذكاء الاصطناعي', hi: 'AI मास्टरिंग क्लास', subtitle: 'Flagship • Future-Ready Ethical AI', icon: '✨', enabled: true, comingSoon: false, hiringOpen: true, featured: true },
+  { id: 'computer_science', name: 'Computer & CS', ur: 'کمپیوٹر سائنس', ar: 'علوم الحاسوب', hi: 'कंप्यूटर विज्ञान', subtitle: 'Coding, Databases & Web', icon: '💻', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'video_editing', name: 'Video Editing', ur: 'ویڈیو ایڈیٹنگ', ar: 'تحرير الفيديو', hi: 'वीडियो एडिटिंग', subtitle: 'Storytelling & Clean Visual Craft', icon: '🎬', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'content_creation', name: 'Content Creation', ur: 'مواد کی تخلیق', ar: 'صناعة المحتوى', hi: 'कंटेंट क्रिएशन', subtitle: 'Educational Brands & Ethics', icon: '📣', enabled: true, comingSoon: false, hiringOpen: true },
+  { id: 'hindi', name: 'Hindi', ur: 'ہندی', ar: 'اللغة الهندية', hi: 'हिन्दी', subtitle: 'Coming Soon — Teacher Hiring Open', icon: '🗣️', enabled: true, comingSoon: true, hiringOpen: true },
+];
+
+const AI_TRACKS = [
+  ['1', 'AI Fundamentals', 'Core concepts of modern intelligence models without jargon', '6 lessons • 2h 15m'],
+  ['2', 'Prompt Engineering', 'Role + Context + Constraints reusable blueprints', '8 lessons • 3h 10m'],
+  ['3', 'Generative AI', 'Responsible writing, visual planning & ethical synthesis', '7 lessons • 2h 50m'],
+  ['4', 'AI Productivity Tools', 'Research, study notes & personal learning workflows', '5 lessons • 1h 55m'],
+  ['5', 'AI for Business', 'Operations, customer care & service design playbooks', '6 lessons • 2h 30m'],
+  ['6', 'Workflow Automation', 'Connect forms, docs & smart pipelines with zero code', '6 lessons • 2h 40m'],
+  ['7', 'Practical AI Projects', 'Build portfolio-ready educational community apps', '5 lessons • 4h 00m'],
+  ['8', 'Ethical AI Usage', 'Honesty, privacy, bias prevention & Amanah charter', '4 lessons • 1h 30m'],
+];
+
+const DEFAULT_COURSES = [
+  { id: 'course_ai_flagship', title: 'AI Mastering Class: From Fundamentals to Ethical Projects', subtitle: 'Flagship 8-Track Certification Program', desc: 'Master practical AI with integrity: prompt engineering, automation, business adoption, and ethical safeguards.', categoryId: 'ai_masterclass', categoryName: 'AI Mastering Class', teacher: 'Ragib Rehan & RR Faculty', level: 'All Levels', language: 'English / Urdu', duration: '8 Tracks • 21 hrs', status: 'PUBLISHED', halalApproved: true, featured: true, lessons: [
+    { id: 'l_ai_1', title: '1. Foundations of Artificial Intelligence', dur: '18 min', notes: 'AI predicts patterns from data. Always verify outputs, respect privacy, and lead with ethical intent (Amanah).', pdf: 'AI_Fundamentals_Notes.pdf', quiz: { q: 'What is the most important human habit when working with AI outputs?', opts: ['Blindly copy outputs', 'Verify accuracy & apply ethical judgment', 'Skip reading references', 'Share private passwords'], ans: 1 } },
+    { id: 'l_ai_2', title: '2. Structured Prompt Engineering Blueprint', dur: '24 min', notes: 'A strong prompt defines audience, goal, exact tone, output format, and quality checklist.', pdf: 'Prompt_Templates_Pack.pdf', quiz: { q: 'Which element improves clarity in a complex prompt?', opts: ['Vague one-word commands', 'Clear context and output constraints', 'Random emojis', 'Omitting the audience'], ans: 1 } },
+    { id: 'l_ai_3', title: '3. Workflow Automation & Productivity', dur: '22 min', notes: 'Start by automating repetitive formatting so you save time for deep thinking and mentoring.', pdf: 'Automation_Checklist.pdf', quiz: { q: 'Where should teachers begin with AI automation?', opts: ['Automating empathy', 'Repetitive prep like quizzes & summaries', 'Replacing mentorship', 'Ignoring quality review'], ans: 1 } },
+    { id: 'l_ai_4', title: '4. Ethical AI & Halal Digital Integrity', dur: '16 min', notes: 'Responsible AI respects truth, dignity, intellectual honesty, and user consent in every project.', pdf: 'Ethical_AI_Charter.pdf', quiz: { q: 'Which principle aligns with our ethical AI charter?', opts: ['Fabricating credentials', 'Honest attribution & data privacy', 'Unverified claims', 'Scraping private resumes'], ans: 1 } },
+  ]},
+  { id: 'course_urdu_adab', title: 'Urdu Adab, Qawaid & Eloquent Writing', subtitle: 'Build dignified, expressive Urdu mastery', desc: 'Foundational Urdu grammar (Qawaid), comprehension, essay structure, and classical prose appreciation.', categoryId: 'urdu', categoryName: 'Urdu & Urdu Studies', teacher: 'Ustad Ahmad Siddiqui', level: 'Beginner–Intermediate', language: 'Urdu / English', duration: '12 Lessons • 6 hrs', status: 'PUBLISHED', halalApproved: true, featured: true, lessons: [
+    { id: 'l_ur_1', title: '1. اردو قواعد اور جملوں کی درست ساخت', dur: '20 min', notes: 'اردو زبان کی خوبصورتی اس کے ادب، تلفظ اور درست گرامر سے پیدا ہوتی ہے۔', pdf: 'Urdu_Qawaid_Sheet.pdf', quiz: { q: 'What builds elegance in written Urdu?', opts: ['Incorrect grammar', 'Proper Qawaid & respectful vocabulary', 'Rushed spelling', 'Skipping punctuation'], ans: 1 } },
+    { id: 'l_ur_2', title: '2. Essay Writing & Classical Prose', dur: '25 min', notes: 'Structure every Mazmoon around a central idea, three supporting points, and a thoughtful takeaway.', pdf: 'Urdu_Essay_Guide.pdf' },
+    { id: 'l_ur_3', title: '3. Reading Nazm & Ghazal with Meaning', dur: '19 min', notes: 'Pause to reflect on poetic context (Tashreeh) and word roots to unlock deeper meaning.', pdf: 'Urdu_Tashreeh_Notes.pdf' },
+  ]},
+  { id: 'course_english_fluency', title: 'Confident English Speaking & Academic Writing', subtitle: 'Speak clearly, write persuasively', desc: 'Practical fluency drills, pronunciation clarity, sentence structure, and academic writing.', categoryId: 'english', categoryName: 'English Learning', teacher: 'Prof. Mariam Hasan', level: 'All Levels', language: 'English', duration: '14 Lessons • 7 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_en_1', title: '1. Core Orientation & Fluency Habits', dur: '15 min', notes: 'Consistent 25-minute daily speaking practice beats rushed weekend cramming.', pdf: 'Fluency_Roadmap.pdf', quiz: { q: 'What habit produces the strongest retention?', opts: ['Daily consistent practice', 'Once-a-month cramming', 'Skipping notes', 'Never reviewing'], ans: 0 } },
+    { id: 'l_en_2', title: '2. Structured Academic Paragraphs', dur: '22 min', notes: 'Lead with a clear topic sentence, back it with evidence, and conclude smoothly.', pdf: 'Academic_Writing.pdf' },
+  ]},
+  { id: 'course_arabic_roots', title: 'Arabic Foundations: Reading, Nahw & Comprehension', subtitle: 'Unlock the beauty and logic of Arabic', desc: 'Arabic script fluency, core vocabulary, verb roots, and essential grammar rules.', categoryId: 'arabic', categoryName: 'Arabic Language & Studies', teacher: 'Ustad Yusuf Al-Ansari', level: 'Beginner', language: 'Arabic / English / Urdu', duration: '10 Lessons • 5 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_ar_1', title: '1. Three-Letter Root Patterns', dur: '20 min', notes: 'Recognizing Arabic trilateral roots unlocks dozens of related words instantly.', pdf: 'Arabic_Roots.pdf' },
+    { id: 'l_ar_2', title: '2. Essential Nahw & Sentence Logic', dur: '24 min', notes: 'Nominal vs. verbal sentences form the backbone of clear Arabic comprehension.', pdf: 'Nahw_Basics.pdf' },
+  ]},
+  { id: 'course_math_mastery', title: 'Mathematics Clarity: Algebra & Problem Solving', subtitle: 'Turn math anxiety into confidence', desc: 'Visual intuition for algebra, equations, ratios, geometry, and structured exam problem solving.', categoryId: 'mathematics', categoryName: 'Mathematics', teacher: 'Dr. Salman Qureshi', level: 'Intermediate', language: 'English / Urdu', duration: '16 Lessons • 8 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_ma_1', title: '1. Linear Equations & Visual Intuition', dur: '22 min', notes: 'Every equation is a balance scale — keep both sides fair at every step.', pdf: 'Algebra_Workbook.pdf' },
+  ]},
+  { id: 'course_cs_foundations', title: 'Computer Science & Practical Programming', subtitle: 'Algorithms, logic & software tools', desc: 'Structured programming concepts, databases, web foundations, and clean engineering habits.', categoryId: 'computer_science', categoryName: 'Computer & CS', teacher: 'Eng. Hamza Farooq', level: 'Beginner', language: 'English', duration: '12 Lessons • 6.5 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_cs_1', title: '1. Problem Decomposition & Logic', dur: '18 min', notes: 'Break every large problem into small, testable functions before writing code.', pdf: 'CS_Logic_Notes.pdf' },
+  ]},
+  { id: 'course_video_editing', title: 'Clean Educational Video Editing', subtitle: 'Visual storytelling without clutter', desc: 'Edit tutorials and documentaries with smooth cuts, crisp audio, and respectful presentation.', categoryId: 'video_editing', categoryName: 'Video Editing', teacher: 'Taha Nadeem', level: 'Beginner', language: 'English / Urdu', duration: '8 Lessons • 4 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_ve_1', title: '1. Pacing, Crisp Audio & Subtitles', dur: '19 min', notes: 'Learners forgive simple cameras but never muffled audio — polish sound first.', pdf: 'Editing_Checklist.pdf' },
+  ]},
+  { id: 'course_content_creation', title: 'Purposeful Educational Content Creation', subtitle: 'Teach thousands online with integrity', desc: 'Plan scripts, deliver on camera confidently, and grow an ethical educational audience.', categoryId: 'content_creation', categoryName: 'Content Creation', teacher: 'Aisha Rahman', level: 'All Levels', language: 'English / Urdu', duration: '9 Lessons • 4.5 hrs', status: 'PUBLISHED', halalApproved: true, lessons: [
+    { id: 'l_cc_1', title: '1. Scripting High-Trust Lessons', dur: '17 min', notes: 'Hook with the learner problem, teach clearly in 3 steps, and finish with action.', pdf: 'Creator_Script_Pack.pdf' },
+  ]},
+  { id: 'course_pending_demo', title: 'Arabic Calligraphy & Respectful Digital Design', subtitle: 'Pending Mandatory Halal Review', desc: 'Harmonious Arabic script geometry, clean digital layout, and respectful educational visuals.', categoryId: 'arabic', categoryName: 'Arabic Language & Studies', teacher: 'Ustad Yusuf Al-Ansari', level: 'Beginner', language: 'Arabic / English', duration: '8 Lessons • 4 hrs', status: 'PENDING_HALAL_REVIEW', halalApproved: false, lessons: [] },
+];
+
+const DEFAULT_INSTITUTIONS = [
+  { id: 'inst_alnoor', name: 'Al-Noor Academy & College', type: 'College', email: 'recruitment@alnoor-academy.edu', location: 'Lahore / Online Hybrid', rep: 'Dr. Farooq Ahmed', status: 'VERIFIED' },
+  { id: 'inst_hikmah', name: 'Hikmah Global Learning Institute', type: 'Online Institute', email: 'careers@hikmahglobal.org', location: 'Global Remote Campus', rep: 'Ustadha Nadia Karim', status: 'VERIFIED' },
+  { id: 'inst_iqra', name: 'Iqra Modern Academy', type: 'Academy', email: 'hr@iqramodern.edu', location: 'New Delhi / Hybrid', rep: 'Principal Khalid Ansari', status: 'PENDING_VERIFICATION' },
+];
+
+const DEFAULT_JOBS = [
+  { id: 'job_ai', institution: 'Al-Noor Academy & College', title: 'AI & Prompt Engineering Lecturer', subject: 'AI', location: 'Remote / Hybrid', mode: 'HYBRID', type: 'FULL_TIME', salary: '$1,200 – $1,800 / mo', deadline: '2027-02-15', desc: 'Guide students through AI fundamentals, automation labs, and ethical project reviews.', status: 'PUBLISHED' },
+  { id: 'job_urdu', institution: 'Hikmah Global Learning Institute', title: 'Senior Urdu Language Educator', subject: 'Urdu', location: 'Online (Global)', mode: 'ONLINE', type: 'PART_TIME', salary: '$600 – $950 / mo', deadline: '2027-01-30', desc: 'Deliver live interactive Urdu grammar, essay writing, and literature classes.', status: 'PUBLISHED' },
+  { id: 'job_arabic', institution: 'Hikmah Global Learning Institute', title: 'Arabic Grammar & Conversation Teacher', subject: 'Arabic', location: 'Online (Flexible)', mode: 'ONLINE', type: 'CONTRACT', salary: '$700 – $1,100 / mo', deadline: '2027-02-28', desc: 'Teach Nahw/Sarf and conversational Arabic in a respectful moderated classroom.', status: 'PUBLISHED' },
+  { id: 'job_hindi', institution: 'Al-Noor Academy & College', title: 'Hindi Founding Faculty (Launch Cohort)', subject: 'Hindi', location: 'Online / Remote', mode: 'ONLINE', type: 'PART_TIME', salary: '$500 – $850 / mo', deadline: '2027-03-10', desc: 'Join the founding Hindi teaching cohort ahead of the Hindi category launch.', status: 'PUBLISHED' },
+];
+
+const DEFAULT_STATE = () => ({
+  darkMode: true,
+  lang: 'en',
+  onboardingDone: false,
+  brand: {
+    appName: 'Apni Himmat RR',
+    tagline: 'LEARN WITH PURPOSE. GROW WITH CONFIDENCE.',
+    foundation: 'Rehan Foundation',
+    founderName: 'Ragib Rehan',
+    founderTitle: 'Founder & Visionary • Rehan Foundation',
+    founderBio: 'Building dignified, halal-approved education and ethical teacher recruitment for Urdu, English, Arabic, Mathematics, CS, and future-ready AI literacy worldwide.',
+    logoDataUrl: '',       // Custom uploaded RR logo (saved in localStorage)
+    founderPhotoUrl: '',   // Custom uploaded Founder photo (saved in localStorage)
+    primaryHex: '#0F766E',
+    accentHex: '#D4AF37',
+  },
+  sessionUser: null,       // { uid, name, email, role, bio, phone, provider }
+  guestPreview: false,
+  categories: DEFAULT_CATEGORIES,
+  courses: DEFAULT_COURSES,
+  institutions: DEFAULT_INSTITUTIONS,
+  jobs: DEFAULT_JOBS,
+  enrollments: {
+    course_ai_flagship: { courseId: 'course_ai_flagship', completed: ['l_ai_1', 'l_ai_2'], total: 4, pct: 50, quizScore: 100, cert: false },
+    course_urdu_adab: { courseId: 'course_urdu_adab', completed: ['l_ur_1', 'l_ur_2', 'l_ur_3'], total: 3, pct: 100, quizScore: 100, cert: true },
+  },
+  bookmarks: ['course_english_fluency'],
+  notifications: [
+    { id: 'n1', title: 'Welcome to Apni Himmat RR', body: 'Rehan Foundation — Founded by Ragib Rehan. Tap the + icon on the Founder card anytime to update the photo or app logo.', type: 'SYSTEM', read: false },
+    { id: 'n2', title: 'Sample Certificate Unlocked', body: 'Visit My Study → Awards to view your verified Halal-Approved Urdu Adab completion certificate.', type: 'CERTIFICATE', read: false },
+  ],
+  announcements: [
+    { id: 'a1', title: 'Welcome to Apni Himmat RR', body: 'Founded by Ragib Rehan under Rehan Foundation — Learn With Purpose, Grow With Confidence.', audience: 'All Users' },
+    { id: 'a2', title: 'Hindi Category — Teacher Hiring Open', body: 'Our Hindi track is coming soon! Qualified Hindi educators can apply now through the Hiring Hub.', audience: 'Teachers' },
+  ],
+  teacherApps: [
+    { id: 'ta1', name: 'Zainab Malik', email: 'zainab.educator@example.com', subject: 'Hindi', qualification: 'MA Hindi Literature, B.Ed', exp: 5, status: 'SHORTLISTED', resume: 'zainab_malik_cv.pdf' },
+  ],
+  jobApps: [],
+  qa: {},
+  auditLogs: [
+    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR PWA initialized with Rehan Foundation branding.' }
+  ],
+});
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE();
+    const parsed = JSON.parse(raw);
+    const base = DEFAULT_STATE();
+    return {
+      ...base,
+      ...parsed,
+      brand: { ...base.brand, ...(parsed.brand || {}) },
+      enrollments: parsed.enrollments || base.enrollments,
+      bookmarks: parsed.bookmarks || base.bookmarks,
+      categories: parsed.categories || base.categories,
+      courses: parsed.courses || base.courses,
+      institutions: parsed.institutions || base.institutions,
+      jobs: parsed.jobs || base.jobs,
+      notifications: parsed.notifications || base.notifications,
+      announcements: parsed.announcements || base.announcements,
+      teacherApps: parsed.teacherApps || base.teacherApps,
+      jobApps: parsed.jobApps || [],
+      qa: parsed.qa || {},
+      auditLogs: parsed.auditLogs || base.auditLogs,
+    };
+  } catch {
+    return DEFAULT_STATE();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    toast('Storage limit reached — try a smaller photo.', true);
+  }
+}
+
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; }
+}
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+/* ============================================================================
+ * 5. GLOBAL UI STATE & ROUTER
+ * ============================================================================ */
+let state = loadState();
+let showSplash = true;
+let authTab = 'signin';        // 'signin' | 'signup'
+let route = 'home';            // home | learn | ai | course | hiring | jobs | my_learning | notifications | teacher | admin | founder | profile
+let selectedCategory = 'ALL';
+let courseSearch = '';
+let selectedCourseId = null;
+let selectedLessonIdx = 0;
+let isPlaying = false;
+let playSpeed = 1;
+let playProgress = 22;
+let playTimer = null;
+let myLearningTab = 0;
+let hiringTab = 0;
+let adminTab = 0;
+let jobModeFilter = 'ALL';
+let jobSearch = '';
+let deferredInstallPrompt = null;
+let firebaseAuthInstance = null;
+
+function t() { return I18N[state.lang] || I18N.en; }
+function founderSrc() { return state.brand.founderPhotoUrl || './icons/founder-ragib-rehan.jpg'; }
+function logoSrc() { return state.brand.logoDataUrl || './icons/icon-192.png'; }
+function isAdmin() {
+  if (state.guestPreview) return true;
+  return state.sessionUser && state.sessionUser.role === 'ADMIN';
+}
+function isTeacherOrAdmin() {
+  return isAdmin() || (state.sessionUser && state.sessionUser.role === 'TEACHER');
+}
+
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-2xl border font-bold text-sm text-center fade-in ${
+    isError ? 'bg-red-700 text-white border-red-300' : 'bg-emerald-400 text-navy border-gold/50'
+  }`;
+  el.classList.remove('hidden');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function addAudit(action, detail) {
+  state.auditLogs.unshift({ id: genId('LOG'), action, detail: `${detail} • ${new Date().toLocaleTimeString()}` });
+  if (state.auditLogs.length > 40) state.auditLogs.pop();
+}
+
+function applyThemeAndLang() {
+  const html = document.documentElement;
+  html.classList.toggle('dark', !!state.darkMode);
+  const tr = t();
+  html.setAttribute('dir', tr.dir);
+  html.setAttribute('lang', state.lang);
+  document.body.classList.toggle('lang-ur', state.lang === 'ur');
+  document.body.classList.toggle('lang-ar', state.lang === 'ar');
+  document.documentElement.style.setProperty('--brand-primary', state.brand.primaryHex || '#0F766E');
+  document.documentElement.style.setProperty('--brand-accent', state.brand.accentHex || '#D4AF37');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#0B1120' : '#F8F9FA');
+}
+
+function navigate(newRoute, opts = {}) {
+  route = newRoute;
+  if (opts.category !== undefined) selectedCategory = opts.category;
+  if (opts.courseId) {
+    selectedCourseId = opts.courseId;
+    selectedLessonIdx = 0;
+    stopPlayer();
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function stopPlayer() {
+  isPlaying = false;
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+}
+
+/* ============================================================================
+ * 6. DIRECT PHOTO & LOGO UPLOAD HANDLERS ("+" Icon -> Phone Gallery / Files)
+ * ============================================================================ */
+function triggerFounderPhotoPicker() {
+  const input = document.getElementById('founderPhotoInput');
+  input.value = '';
+  input.click();
+}
+function triggerAppLogoPicker() {
+  const input = document.getElementById('appLogoInput');
+  input.value = '';
+  input.click();
+}
+
+document.getElementById('founderPhotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageFile(file, 560, 0.85);
+    state.brand.founderPhotoUrl = dataUrl;
+    addAudit('FOUNDER_PHOTO_UPDATED', 'Updated Ragib Rehan circular portrait');
+    saveState();
+    render();
+    toast('Founder photo updated & saved!');
+    // Optional background upload when Firebase Storage is configured
+    const cloudUrl = await uploadImageToFirebaseStorage(dataUrl, 'brand/founder-ragib-rehan.jpg');
+    if (cloudUrl) { state.brand.founderPhotoUrl = cloudUrl; saveState(); }
+  } catch (err) {
+    toast(err.message || 'Could not load photo.', true);
+  }
+});
+
+document.getElementById('appLogoInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageFile(file, 360, 0.88);
+    state.brand.logoDataUrl = dataUrl;
+    addAudit('APP_LOGO_UPDATED', 'Updated official Double RR app logo');
+    saveState();
+    render();
+    toast('App logo updated everywhere!');
+    const cloudUrl = await uploadImageToFirebaseStorage(dataUrl, 'brand/official-logo.jpg');
+    if (cloudUrl) { state.brand.logoDataUrl = cloudUrl; saveState(); }
+  } catch (err) {
+    toast(err.message || 'Could not load logo.', true);
+  }
+});
+
+/* ============================================================================
+ * 7. FIREBASE AUTH (Optional) + INSTANT LOCAL DEMO AUTH WITH UNIQUE USER ID
+ * ============================================================================ */
+async function initOptionalFirebaseAuth() {
+  if (!FIREBASE_CONFIG.apiKey) return null;
+  if (firebaseAuthInstance) return firebaseAuthInstance;
+  try {
+    const [{ initializeApp, getApps }, authMod] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
+    ]);
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    firebaseAuthInstance = { auth: authMod.getAuth(app), mod: authMod };
+    return firebaseAuthInstance;
+  } catch (err) {
+    console.warn('Firebase Auth init failed, using Local Demo Mode:', err);
+    return null;
+  }
+}
+
+async function handleSignUp(name, email, password) {
+  if (!name.trim() || !email.includes('@') || password.length < 6) {
+    return toast('Enter name, valid email & password (6+ chars).', true);
+  }
+  const fb = await initOptionalFirebaseAuth();
+  if (fb) {
+    try {
+      const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, email.trim(), password);
+      await fb.mod.updateProfile(cred.user, { displayName: name.trim() });
+      const users = loadUsers();
+      const role = users.length === 0 ? 'ADMIN' : 'STUDENT';
+      const u = { uid: cred.user.uid, name: name.trim(), email: email.trim().toLowerCase(), role, bio: 'Learner at Apni Himmat RR', phone: '', provider: 'firebase-email' };
+      state.sessionUser = u;
+      state.guestPreview = false;
+      saveState();
+      route = 'home';
+      render();
+      return toast(`Account created! ID: ${u.uid.slice(0, 10)}`);
+    } catch (err) {
+      return toast(err.message || 'Firebase Sign-Up error.', true);
+    }
+  }
+  // Instant Local Demo Mode
+  const users = loadUsers();
+  const normEmail = email.trim().toLowerCase();
+  if (users.some(u => u.email === normEmail)) {
+    return toast('Email already registered — please Sign In.', true);
+  }
+  const passHash = await hashPass(password);
+  const role = users.length === 0 ? 'ADMIN' : 'STUDENT';
+  const newUser = {
+    uid: genId('AHRR'),
+    name: name.trim(),
+    email: normEmail,
+    passHash,
+    role,
+    bio: role === 'ADMIN' ? 'Founder / Admin • First Verified Account' : 'Purposeful Learner • Apni Himmat RR',
+    phone: '',
+    provider: 'local-demo'
+  };
+  users.push(newUser);
+  saveUsers(users);
+  const { passHash: _, ...safeUser } = newUser;
+  state.sessionUser = safeUser;
+  state.guestPreview = false;
+  addAudit('USER_SIGNUP', `${safeUser.name} (${safeUser.uid}) assigned ${role}`);
+  saveState();
+  route = 'home';
+  render();
+  toast(role === 'ADMIN' ? `Welcome Founder/Admin! User ID: ${safeUser.uid}` : `Account created! User ID: ${safeUser.uid}`);
+}
+
+async function handleSignIn(email, password) {
+  if (!email.includes('@') || !password) {
+    return toast('Enter your email and password.', true);
+  }
+  const fb = await initOptionalFirebaseAuth();
+  if (fb) {
+    try {
+      const cred = await fb.mod.signInWithEmailAndPassword(fb.auth, email.trim(), password);
+      state.sessionUser = {
+        uid: cred.user.uid,
+        name: cred.user.displayName || email.split('@')[0],
+        email: cred.user.email,
+        role: 'STUDENT',
+        bio: 'Learner at Apni Himmat RR',
+        phone: '',
+        provider: 'firebase-email'
+      };
+      state.guestPreview = false;
+      saveState();
+      route = 'home';
+      render();
+      return toast('Signed in with Firebase!');
+    } catch (err) {
+      return toast(err.message || 'Invalid Firebase credentials.', true);
+    }
+  }
+  const users = loadUsers();
+  const normEmail = email.trim().toLowerCase();
+  const found = users.find(u => u.email === normEmail);
+  if (!found) return toast('No account found with this email. Tap Sign Up first.', true);
+  const passHash = await hashPass(password);
+  if (found.passHash !== passHash) return toast('Incorrect password.', true);
+  const { passHash: _, ...safeUser } = found;
+  state.sessionUser = safeUser;
+  state.guestPreview = false;
+  saveState();
+  route = 'home';
+  render();
+  toast(`Welcome back, ${safeUser.name}!`);
+}
+
+async function handleGoogleSignIn() {
+  const fb = await initOptionalFirebaseAuth();
+  if (fb) {
+    try {
+      const provider = new fb.mod.GoogleAuthProvider();
+      const cred = await fb.mod.signInWithPopup(fb.auth, provider);
+      state.sessionUser = {
+        uid: cred.user.uid,
+        name: cred.user.displayName || 'Google User',
+        email: cred.user.email || '',
+        role: 'ADMIN',
+        bio: 'Signed in via Google • Apni Himmat RR',
+        phone: '',
+        provider: 'firebase-google'
+      };
+      state.guestPreview = false;
+      saveState();
+      route = 'home';
+      render();
+      return toast('Signed in with Google!');
+    } catch (err) {
+      return toast(err.message || 'Google Sign-In cancelled.', true);
+    }
+  }
+  // Demo Google Sign-In fallback when Firebase config isn't pasted yet
+  const demoId = 'AHRR-G' + Math.random().toString(36).slice(2, 7).toUpperCase();
+  state.sessionUser = {
+    uid: demoId,
+    name: 'Ragib Rehan (Demo)',
+    email: 'founder.demo@rehanfoundation.org',
+    role: 'ADMIN',
+    bio: 'Local Demo Google Sign-In • Paste Firebase config in index.html for live Google OAuth.',
+    phone: '',
+    provider: 'demo-google'
+  };
+  state.guestPreview = false;
+  saveState();
+  route = 'home';
+  render();
+  toast(`Demo Google Sign-In active • ID: ${demoId}`);
+}
+
+async function handleSignOut() {
+  if (firebaseAuthInstance) {
+    try { await firebaseAuthInstance.mod.signOut(firebaseAuthInstance.auth); } catch {}
+  }
+  state.sessionUser = null;
+  state.guestPreview = false;
+  saveState();
+  render();
+  toast('Signed out safely.');
+}
+
+function enterGuestPreview() {
+  state.guestPreview = true;
+  route = 'home';
+  saveState();
+  render();
+  toast('Preview Mode active — explore all screens freely!');
+}
+
+/* ============================================================================
+ * 8. REUSABLE COMPONENTS
+ * ============================================================================ */
+function logoImg(sizeCls = 'w-9 h-9', rounded = 'rounded-xl') {
+  return `<div class="${sizeCls} ${rounded} overflow-hidden bg-navy border border-gold/60 shrink-0 flex items-center justify-center">
+    <img src="${esc(logoSrc())}" alt="Apni Himmat RR logo" class="w-full h-full object-cover" />
+  </div>`;
+}
+
+function founderAvatar(sizeCls = 'w-28 h-28', showPlus = true) {
+  return `
+    <div class="relative inline-block ${sizeCls} shrink-0">
+      <div class="w-full h-full rounded-full overflow-hidden border-[3px] border-gold shadow-xl bg-navy">
+        <img src="${esc(founderSrc())}" alt="${esc(state.brand.founderName)}" class="w-full h-full object-cover object-center" />
+      </div>
+      ${showPlus ? `
+        <button onclick="triggerFounderPhotoPicker()" title="Upload Founder Photo" aria-label="Upload Founder Photo"
+          class="touch-target absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gold text-navy border-2 border-navy shadow-lg flex items-center justify-center text-2xl font-extrabold leading-none active:scale-95 transition">
+          +
+        </button>` : ''}
+    </div>`;
+}
+
+function halalBadge() {
+  return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border border-emerald-500/40">✓ ${esc(t().halalApproved)}</span>`;
+}
+
+function statusBadge(status) {
+  const map = {
+    PUBLISHED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+    APPROVED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+    VERIFIED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+    SHORTLISTED: 'bg-gold/15 text-gold border-gold/40',
+    PENDING_HALAL_REVIEW: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+    PENDING_VERIFICATION: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+    SUBMITTED: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+    REJECTED: 'bg-red-500/15 text-red-400 border-red-500/40',
+  };
+  return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[status] || 'bg-slate-500/15 text-slate-400 border-slate-500/30'}">${esc(status.replace(/_/g, ' '))}</span>`;
+}
+
+/* ============================================================================
+ * 9. SCREENS
+ * ============================================================================ */
+function renderSplash() {
+  return `
+    <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-8 text-center text-white"
+         style="background: linear-gradient(180deg, #0B1120 0%, #072129 55%, #06373A 100%);">
+      <div class="scale-100 fade-in flex flex-col items-center">
+        ${logoImg('w-28 h-28', 'rounded-3xl')}
+        <h1 class="mt-6 text-3xl font-serif font-bold tracking-wide text-white">${esc(state.brand.appName.toUpperCase())}</h1>
+        <p class="mt-1 text-gold text-xl font-bold">اپنی ہمت آر آر</p>
+        <p class="mt-3 text-xs tracking-[0.18em] text-slate-300 font-semibold">${esc(state.brand.tagline)}</p>
+        <div class="mt-6 px-4 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold text-xs font-semibold">
+          ${esc(state.brand.foundation)} • Founded by ${esc(state.brand.founderName)}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAuth() {
+  const tr = t();
+  const fbConnected = Boolean(FIREBASE_CONFIG.apiKey);
+  return `
+    <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-5 safe-top safe-bottom"
+         style="background: linear-gradient(180deg, #0B1120 0%, #07232B 55%, #06373A 100%);">
+      <div class="w-full max-w-md space-y-5 fade-in text-white">
+        <div class="text-center flex flex-col items-center">
+          ${logoImg('w-24 h-24', 'rounded-3xl')}
+          <h1 class="mt-4 text-2xl font-serif font-bold tracking-wide">${esc(state.brand.appName.toUpperCase())}</h1>
+          <p class="text-gold text-sm font-semibold mt-0.5">अपनी हिम्मत आरआर • اپنی ہمت آر آر</p>
+          <p class="text-xs text-slate-300 mt-1">${esc(state.brand.foundation)} • Founded by ${esc(state.brand.founderName)}</p>
+        </div>
+
+        <!-- Language selector -->
+        <div class="grid grid-cols-4 gap-2">
+          ${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी']].map(([code, lbl]) => `
+            <button onclick="state.lang='${code}';saveState();render();"
+              class="touch-target rounded-xl text-xs font-bold border transition ${state.lang===code ? 'bg-gold text-navy border-gold' : 'bg-white/10 text-white border-white/20'}">${lbl}</button>
+          `).join('')}
+        </div>
+
+        <!-- Guest Preview CTA -->
+        <button onclick="enterGuestPreview()"
+          class="w-full h-13 py-3.5 rounded-2xl border-2 border-gold bg-royal-emerald/40 hover:bg-royal-emerald/60 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>👁</span><span>${esc(tr.exploreGuest)}</span>
+        </button>
+
+        <!-- Auth Card -->
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-gold/35 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold">${fbConnected ? 'Firebase Auth Connected' : 'Local Demo Mode Active'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${fbConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold/20 text-gold'}">${fbConnected ? 'LIVE' : 'READY TO TEST'}</span>
+          </div>
+
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-navy/60 border border-white/10">
+            <button onclick="authTab='signin';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signin' ? 'bg-gold text-navy' : 'text-slate-300'}">${esc(tr.signIn)}</button>
+            <button onclick="authTab='signup';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signup' ? 'bg-gold text-navy' : 'text-slate-300'}">${esc(tr.signUp)}</button>
+          </div>
+
+          <form onsubmit="event.preventDefault(); ${authTab==='signup'
+            ? "handleSignUp(this.name.value, this.email.value, this.password.value)"
+            : "handleSignIn(this.email.value, this.password.value)"};" class="space-y-3">
+            ${authTab === 'signup' ? `
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Full Name</label>
+                <input name="name" type="text" required placeholder="e.g. Ragib Rehan"
+                  class="w-full h-12 px-4 rounded-xl bg-navy/70 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-gold text-sm" />
+              </div>` : ''}
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Address</label>
+              <input name="email" type="email" required placeholder="you@example.com"
+                class="w-full h-12 px-4 rounded-xl bg-navy/70 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-gold text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+              <input name="password" type="password" required minlength="6" placeholder="Min 6 characters"
+                class="w-full h-12 px-4 rounded-xl bg-navy/70 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-gold text-sm" />
+            </div>
+            <button type="submit"
+              class="w-full h-12 rounded-xl bg-gold hover:bg-amber-400 text-navy font-extrabold text-sm transition active:scale-[0.99]">
+              ${authTab === 'signup' ? 'Create Account & Generate User ID' : 'Sign In'}
+            </button>
+          </form>
+
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <div class="h-px flex-1 bg-white/15"></div><span>OR</span><div class="h-px flex-1 bg-white/15"></div>
+          </div>
+
+          <button onclick="handleGoogleSignIn()"
+            class="w-full h-12 rounded-xl bg-white text-navy font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 transition active:scale-[0.99]">
+            <span class="font-extrabold text-royal-emerald">G</span><span>${esc(tr.continueGoogle)}</span>
+          </button>
+
+          <p class="text-[11px] text-center text-slate-300">
+            ${fbConnected
+              ? 'First verified user automatically becomes Founder / Admin.'
+              : 'Local Demo saves accounts & User IDs in localStorage. Paste Firebase config in index.html anytime.'}
+          </p>
+        </div>
+
+        <button onclick="navigate('founder'); state.guestPreview=true; render();" class="w-full text-center text-xs text-gold font-semibold py-2">
+          Meet the Founder — ${esc(state.brand.founderName)} (${esc(state.brand.foundation)}) →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderHome() {
+  const tr = t();
+  const displayName = state.sessionUser?.name || 'Guest Explorer';
+  const pubCourses = state.courses.filter(c => c.status === 'PUBLISHED' && c.halalApproved);
+  const enrolledList = Object.values(state.enrollments);
+  return `
+    <div class="p-4 space-y-5 fade-in">
+      <!-- Greeting -->
+      <div>
+        <h2 class="text-2xl font-serif font-bold">${esc(tr.welcome)}, ${esc(displayName)}</h2>
+        <p class="text-xs font-bold tracking-wider text-gold mt-1">${esc(state.brand.tagline)}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">${esc(tr.foundedBy)}</p>
+      </div>
+
+      <!-- Flagship AI Hero Card -->
+      <div onclick="navigate('ai')" class="relative rounded-3xl overflow-hidden cursor-pointer border border-gold/45 shadow-xl aspect-[16/9.5] group">
+        <img src="./assets/img_hero_ai_masterclass.jpg" alt="AI Mastering Class" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-transparent p-5 flex flex-col justify-end text-white">
+          <span class="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-gold text-navy text-[10px] font-extrabold uppercase tracking-wider">Flagship Program</span>
+          <h3 class="mt-2 text-xl font-serif font-bold">AI Mastering Class</h3>
+          <p class="text-xs text-slate-200">8 Practical Tracks • Prompting, Automation & Ethical AI</p>
+          <div class="mt-3 flex items-center gap-2 text-gold text-xs font-bold">Explore Curriculum →</div>
+        </div>
+      </div>
+
+      <!-- Founder / Rehan Foundation Spotlight Card (with direct "+" photo upload!) -->
+      <div class="rounded-2xl p-4 bg-white dark:bg-navy-surface border border-gold/45 shadow-sm flex items-center gap-4">
+        ${founderAvatar('w-20 h-20', true)}
+        <div class="flex-1 min-w-0">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold">${esc(state.brand.foundation)}</span>
+          <h3 class="text-base font-bold truncate">${esc(state.brand.founderName)}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${esc(state.brand.founderBio)}</p>
+          <button onclick="navigate('founder')" class="mt-1.5 text-xs font-bold text-royal-emerald dark:text-gold">Founder & About →</button>
+        </div>
+      </div>
+
+      <!-- Quick Action Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="navigate('hiring')" class="p-3.5 rounded-2xl bg-deep-emerald text-white border border-gold/30 text-start">
+          <div class="text-xl">🎓</div>
+          <div class="text-sm font-bold mt-1">Hiring Hub</div>
+          <div class="text-[11px] text-slate-300">Teach or Recruit Faculty</div>
+        </button>
+        <button onclick="navigate('jobs')" class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-start">
+          <div class="text-xl">💼</div>
+          <div class="text-sm font-bold mt-1">Job Marketplace</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">${state.jobs.filter(j=>j.status==='PUBLISHED').length} Open Roles</div>
+        </button>
+      </div>
+
+      <!-- Continue Learning -->
+      ${enrolledList.length ? `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold">Continue Learning</h3>
+            <button onclick="navigate('my_learning')" class="text-xs font-bold text-gold">View All</button>
+          </div>
+          ${enrolledList.slice(0,2).map(enr => {
+            const c = state.courses.find(x => x.id === enr.courseId);
+            if (!c) return '';
+            return `
+              <div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 cursor-pointer">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-bold text-gold">${esc(c.categoryName)}</p>
+                    <h4 class="text-sm font-bold mt-0.5">${esc(c.title)}</h4>
+                  </div>
+                  <span class="text-xs font-extrabold ${enr.pct>=100?'text-emerald-400':'text-gold'}">${enr.pct}%</span>
+                </div>
+                <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full rounded-full bg-royal-emerald" style="width:${enr.pct}%"></div>
+                </div>
+              </div>`;
+          }).join('')}
+        </section>` : ''}
+
+      <!-- Categories -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Explore Categories</h3>
+          <button onclick="navigate('learn',{category:'ALL'})" class="text-xs font-bold text-gold">See All</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          ${state.categories.filter(c=>c.enabled).map(cat => {
+            const locName = state.lang==='ur' ? cat.ur : state.lang==='ar' ? cat.ar : state.lang==='hi' ? cat.hi : cat.name;
+            return `
+              <button onclick="navigate('learn',{category:'${esc(cat.id)}'})"
+                class="p-3.5 rounded-2xl text-start bg-white dark:bg-navy-surface border ${cat.featured?'border-gold/60':'border-slate-200 dark:border-slate-700'} hover:border-gold transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl">${cat.icon}</span>
+                  ${cat.comingSoon ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-400">SOON</span>` : ''}
+                </div>
+                <div class="text-sm font-bold mt-2 leading-snug">${esc(locName)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${esc(cat.subtitle)}</div>
+              </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- Featured Courses -->
+      <section class="space-y-2.5">
+        <h3 class="text-lg font-bold">Halal-Approved Courses</h3>
+        ${pubCourses.slice(0,3).map(c => courseCardHtml(c)).join('')}
+      </section>
+
+      <!-- Announcements -->
+      <section class="space-y-2">
+        <h3 class="text-lg font-bold">Announcements</h3>
+        ${state.announcements.slice(0,2).map(a => `
+          <div class="p-4 rounded-2xl bg-gold/10 border border-gold/40">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold">${esc(a.title)}</h4>
+              <span class="text-[10px] font-bold text-gold px-2 py-0.5 rounded-full border border-gold/40">${esc(a.audience)}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${esc(a.body)}</p>
+          </div>
+        `).join('')}
+      </section>
+    </div>`;
+}
+
+function courseCardHtml(c) {
+  const saved = state.bookmarks.includes(c.id);
+  return `
+    <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="cursor-pointer flex-1" onclick="navigate('course',{courseId:'${esc(c.id)}'})">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            ${halalBadge()}
+            <span class="text-[10px] font-bold text-gold uppercase">${esc(c.categoryName)}</span>
+          </div>
+          <h4 class="text-sm font-bold leading-snug">${esc(c.title)}</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${esc(c.teacher)} • ${esc(c.duration)}</p>
+        </div>
+        <button onclick="toggleBookmark('${esc(c.id)}')" aria-label="Toggle bookmark"
+          class="touch-target rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-lg">
+          ${saved ? '★' : '☆'}
+        </button>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">${esc(c.level)} • ${esc(c.language)}</span>
+        <button onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="px-3.5 py-1.5 rounded-xl bg-royal-emerald text-white text-xs font-bold">Open</button>
+      </div>
+    </div>`;
+}
+
+function renderAiMasterclass() {
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('home')" class="text-sm font-bold text-gold">← Back to Home</button>
+      <div class="rounded-3xl overflow-hidden border border-gold/50 relative aspect-[16/9]">
+        <img src="./assets/img_hero_ai_masterclass.jpg" alt="AI Mastering Class" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent p-5 flex flex-col justify-end text-white">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest">Flagship Track • Rehan Foundation</span>
+          <h2 class="text-2xl font-serif font-bold mt-1">AI Mastering Class</h2>
+          <p class="text-xs text-slate-200">From Foundations to Ethical Real-World Projects</p>
+        </div>
+      </div>
+      <button onclick="navigate('course',{courseId:'course_ai_flagship'})" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm">
+        Start Flagship Certification Course →
+      </button>
+      <div class="space-y-2.5">
+        ${AI_TRACKS.map(([n, title, desc, meta]) => `
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-deep-emerald text-gold font-extrabold flex items-center justify-center shrink-0">${n}</div>
+            <div>
+              <h4 class="text-sm font-bold">${esc(title)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${esc(desc)}</p>
+              <p class="text-[11px] font-semibold text-gold mt-1">${esc(meta)}</p>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderCourses() {
+  const pub = state.courses.filter(c => c.status === 'PUBLISHED' && c.halalApproved);
+  const filtered = pub.filter(c => {
+    const catOk = selectedCategory === 'ALL' || c.categoryId === selectedCategory;
+    const q = courseSearch.trim().toLowerCase();
+    const qOk = !q || c.title.toLowerCase().includes(q) || c.categoryName.toLowerCase().includes(q) || c.teacher.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  const selCat = state.categories.find(c => c.id === selectedCategory);
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <div>
+        <h2 class="text-2xl font-serif font-bold">Course Catalog</h2>
+        <p class="text-xs text-gold font-semibold">100% Halal-Reviewed Educational Content</p>
+      </div>
+      <input type="search" value="${esc(courseSearch)}" oninput="courseSearch=this.value;render();"
+        placeholder="Search Urdu, AI, Arabic, Math..."
+        class="w-full h-12 px-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-gold" />
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="selectedCategory='ALL';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${selectedCategory==='ALL'?'bg-royal-emerald text-white border-royal-emerald':'bg-white dark:bg-navy-surface border-slate-200 dark:border-slate-700'}">All</button>
+        ${state.categories.filter(c=>c.enabled).map(cat => `
+          <button onclick="selectedCategory='${esc(cat.id)}';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${selectedCategory===cat.id?'bg-royal-emerald text-white border-royal-emerald':'bg-white dark:bg-navy-surface border-slate-200 dark:border-slate-700'}">
+            ${cat.icon} ${esc(cat.name)}
+          </button>`).join('')}
+      </div>
+      ${selCat && selCat.comingSoon ? `
+        <div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-center space-y-2">
+          <div class="text-2xl">🗣️</div>
+          <h3 class="text-base font-bold">${esc(selCat.name)} — Coming Soon</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Teacher Hiring is officially open! Qualified educators can apply right now.</p>
+          <button onclick="navigate('hiring')" class="mt-2 px-4 py-2 rounded-xl bg-gold text-navy text-xs font-extrabold">Apply to Teach ${esc(selCat.name)}</button>
+        </div>` : ''}
+      <div class="space-y-3">
+        ${filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `<div class="p-8 text-center text-sm text-slate-500">No courses match your search yet.</div>`}
+      </div>
+    </div>`;
+}
+
+function renderCourseDetail() {
+  const c = state.courses.find(x => x.id === selectedCourseId) || state.courses[0];
+  if (!c) return '';
+  const lessons = c.lessons || [];
+  const lesson = lessons[selectedLessonIdx] || lessons[0];
+  const enr = state.enrollments[c.id];
+  const completed = enr?.completed || [];
+  const qaList = state.qa[c.id] || [];
+
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <button onclick="stopPlayer();navigate('learn');" class="text-sm font-bold text-gold">← Back</button>
+        <button onclick="toggleBookmark('${esc(c.id)}')" class="text-sm font-bold px-3 py-1.5 rounded-xl border border-gold/40">
+          ${state.bookmarks.includes(c.id) ? '★ Saved' : '☆ Save'}
+        </button>
+      </div>
+
+      <!-- Simulated Lesson Player -->
+      <div class="rounded-3xl overflow-hidden bg-navy border border-gold/45 text-white">
+        <div class="p-5 flex flex-col justify-between min-h-[185px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
+          <div class="flex items-center justify-between">
+            ${halalBadge()}
+            <span class="text-[11px] font-bold text-gold">${lesson ? esc(lesson.dur) : esc(c.duration)}</span>
+          </div>
+          <div class="my-3">
+            <h2 class="text-lg font-serif font-bold leading-snug">${lesson ? esc(lesson.title) : esc(c.title)}</h2>
+            <p class="text-xs text-slate-300 mt-1">${esc(c.teacher)} • ${esc(c.language)}</p>
+          </div>
+          <div class="space-y-2">
+            <input type="range" min="0" max="100" value="${playProgress}" oninput="playProgress=Number(this.value);" class="w-full accent-gold" />
+            <div class="flex items-center justify-between">
+              <button onclick="togglePlay()" class="px-4 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold">${isPlaying ? '❚❚ Pause' : '▶ Play Lesson'}</button>
+              <div class="flex gap-1.5">
+                ${[1, 1.25, 1.5, 2].map(sp => `<button onclick="playSpeed=${sp};render();" class="px-2 py-1 rounded-lg text-[10px] font-bold ${playSpeed===sp?'bg-royal-emerald text-white':'bg-white/10 text-slate-300'}">${sp}x</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${!enr ? `
+        <button onclick="enrollCourse('${esc(c.id)}')" class="w-full h-12 rounded-2xl bg-royal-emerald text-white font-extrabold text-sm">
+          Enroll Free & Track Progress
+        </button>` : `
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-400">Progress: ${enr.pct}% ${enr.cert ? '• Certificate Ready!' : ''}</span>
+          ${lesson ? `<button onclick="markLessonDone('${esc(c.id)}','${esc(lesson.id)}',${lessons.length})" class="px-3 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold">
+            ${completed.includes(lesson.id) ? '✓ Completed' : 'Mark Complete'}
+          </button>` : ''}
+        </div>`}
+
+      ${lesson ? `
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-2">
+          <h3 class="text-sm font-bold text-gold">Lesson Notes & PDF Resource</h3>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(lesson.notes)}</p>
+          ${lesson.pdf ? `<button onclick="toast('Resource opened: ${esc(lesson.pdf)}')" class="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gold/40 text-xs font-bold">📄 ${esc(lesson.pdf)}</button>` : ''}
+        </div>
+        ${lesson.quiz ? `
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40 space-y-2.5">
+            <h3 class="text-sm font-bold">Quick Knowledge Quiz</h3>
+            <p class="text-xs font-semibold">${esc(lesson.quiz.q)}</p>
+            <div class="space-y-2">
+              ${lesson.quiz.opts.map((opt, idx) => `
+                <button onclick="answerQuiz('${esc(c.id)}','${esc(lesson.id)}',${lessons.length},${idx},${lesson.quiz.ans})"
+                  class="w-full p-3 rounded-xl text-start text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-gold transition">
+                  ${String.fromCharCode(65+idx)}. ${esc(opt)}
+                </button>`).join('')}
+            </div>
+          </div>` : ''}` : ''}
+
+      <!-- Lessons List -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold">All Lessons (${lessons.length})</h3>
+        ${lessons.length ? lessons.map((l, i) => `
+          <button onclick="selectedLessonIdx=${i};playProgress=0;stopPlayer();render();"
+            class="w-full p-3.5 rounded-2xl flex items-center justify-between text-start border ${i===selectedLessonIdx?'border-gold bg-gold/10':'border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-surface'}">
+            <div>
+              <p class="text-xs font-bold">${esc(l.title)}</p>
+              <p class="text-[11px] text-slate-500">${esc(l.dur)}</p>
+            </div>
+            <span class="text-xs font-bold ${completed.includes(l.id)?'text-emerald-400':'text-slate-400'}">${completed.includes(l.id)?'✓':'▶'}</span>
+          </button>`).join('') : `<p class="text-xs text-slate-500">Lessons will appear after approval.</p>`}
+      </div>
+
+      <!-- Moderated Q&A -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <h3 class="text-sm font-bold">Moderated Doubt-Solving Q&A</h3>
+        <form onsubmit="event.preventDefault();submitQa('${esc(c.id)}',this.q.value);this.reset();" class="flex gap-2">
+          <input name="q" required placeholder="Ask a respectful question..." class="flex-1 h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-xs" />
+          <button class="px-4 rounded-xl bg-royal-emerald text-white text-xs font-bold">Ask</button>
+        </form>
+        ${qaList.map(item => `
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="font-bold text-gold">${esc(item.author)}</span> • <span class="text-[10px] text-amber-400">Pending Moderation</span>
+            <p class="mt-1">${esc(item.q)}</p>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderHiring() {
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <div class="rounded-3xl overflow-hidden relative aspect-[16/8] border border-gold/40">
+        <img src="./assets/img_hiring_banner.jpg" alt="Teacher Hiring" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent p-4 flex flex-col justify-end text-white">
+          <h2 class="text-xl font-serif font-bold">Teacher & Institution Hiring Hub</h2>
+          <p class="text-xs text-slate-200">Urdu, English, Arabic, Math, AI & Hindi Launch Cohort</p>
+        </div>
+      </div>
+
+      <button onclick="navigate('jobs')" class="w-full h-11 rounded-2xl bg-gold text-navy font-extrabold text-xs">Browse Open Teaching Jobs (${state.jobs.filter(j=>j.status==='PUBLISHED').length}) →</button>
+
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-200 dark:bg-navy-surface">
+        <button onclick="hiringTab=0;render();" class="py-2 rounded-lg text-xs font-bold ${hiringTab===0?'bg-royal-emerald text-white':''}">Apply to Teach</button>
+        <button onclick="hiringTab=1;render();" class="py-2 rounded-lg text-xs font-bold ${hiringTab===1?'bg-royal-emerald text-white':''}">Register Institution</button>
+      </div>
+
+      ${hiringTab === 0 ? `
+        <form onsubmit="event.preventDefault();submitTeacherApp(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+          <h3 class="text-sm font-bold text-gold">Teacher Recruitment Form</h3>
+          <input name="name" required value="${esc(state.sessionUser?.name||'')}" placeholder="Full Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="email" type="email" required value="${esc(state.sessionUser?.email||'')}" placeholder="Email Address" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <select name="subject" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm">
+            ${['Urdu','English','Arabic','Mathematics','Hindi','AI','Computer Science','Video Editing','Content Creation'].map(s=>`<option>${s}</option>`).join('')}
+          </select>
+          <input name="qualification" required placeholder="Qualification (e.g. MA Urdu, B.Ed)" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="exp" type="number" min="0" value="2" placeholder="Years Experience" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <button class="w-full h-12 rounded-xl bg-royal-emerald text-white font-bold text-sm">Submit Application</button>
+        </form>
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold">Applications (${state.teacherApps.length})</h4>
+          ${state.teacherApps.map(a => `
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div><p class="text-sm font-bold">${esc(a.name)}</p><p class="text-xs text-slate-500">${esc(a.subject)} • ${esc(a.qualification)}</p></div>
+              ${statusBadge(a.status)}
+            </div>`).join('')}
+        </div>` : `
+        <form onsubmit="event.preventDefault();registerInst(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+          <h3 class="text-sm font-bold text-gold">School / Academy Registration</h3>
+          <input name="name" required placeholder="Institution Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="email" type="email" required placeholder="Official HR Email" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="rep" required placeholder="Principal / Representative Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="location" required placeholder="City / Online Hybrid" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <button class="w-full h-12 rounded-xl bg-gold text-navy font-extrabold text-sm">Submit for Verification</button>
+        </form>
+        <div class="space-y-2">
+          ${state.institutions.map(i => `
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div><p class="text-sm font-bold">${esc(i.name)}</p><p class="text-xs text-slate-500">${esc(i.location)}</p></div>
+              ${statusBadge(i.status)}
+            </div>`).join('')}
+        </div>`}
+    </div>`;
+}
+
+function renderJobs() {
+  const pub = state.jobs.filter(j => j.status === 'PUBLISHED');
+  const filtered = pub.filter(j => {
+    const modeOk = jobModeFilter === 'ALL' || j.mode === jobModeFilter;
+    const q = jobSearch.trim().toLowerCase();
+    return modeOk && (!q || j.title.toLowerCase().includes(q) || j.subject.toLowerCase().includes(q));
+  });
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('hiring')" class="text-sm font-bold text-gold">← Hiring Hub</button>
+      <h2 class="text-2xl font-serif font-bold">Job Marketplace</h2>
+      <input type="search" value="${esc(jobSearch)}" oninput="jobSearch=this.value;render();" placeholder="Search vacancies..."
+        class="w-full h-11 px-4 rounded-xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 text-sm" />
+      <div class="flex gap-2">
+        ${['ALL','ONLINE','HYBRID','OFFLINE'].map(m => `<button onclick="jobModeFilter='${m}';render();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${jobModeFilter===m?'bg-royal-emerald text-white border-royal-emerald':'border-slate-300 dark:border-slate-700'}">${m}</button>`).join('')}
+      </div>
+      <div class="space-y-3">
+        ${filtered.map(j => {
+          const applied = state.jobApps.includes(j.id);
+          return `
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="flex justify-between gap-2">
+                <div><p class="text-[11px] font-bold text-gold">${esc(j.institution)}</p><h4 class="text-sm font-bold">${esc(j.title)}</h4></div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-royal-emerald/15 text-emerald-400 h-fit">${esc(j.mode)}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${esc(j.desc)}</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-bold text-emerald-400">${esc(j.salary)}</span>
+                <button ${applied?'disabled':''} onclick="applyJob('${esc(j.id)}','${esc(j.title)}')" class="px-4 py-1.5 rounded-xl text-xs font-bold ${applied?'bg-slate-600 text-slate-200':'bg-gold text-navy'}">
+                  ${applied ? '✓ Applied' : 'Apply Now'}
+                </button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function renderMyLearning() {
+  const enrolled = Object.values(state.enrollments);
+  const certs = enrolled.filter(e => e.cert || e.pct >= 100);
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <h2 class="text-2xl font-serif font-bold">My Learning</h2>
+      <div class="grid grid-cols-3 p-1 rounded-xl bg-slate-200 dark:bg-navy-surface text-xs font-bold">
+        <button onclick="myLearningTab=0;render();" class="py-2 rounded-lg ${myLearningTab===0?'bg-royal-emerald text-white':''}">Enrolled (${enrolled.length})</button>
+        <button onclick="myLearningTab=1;render();" class="py-2 rounded-lg ${myLearningTab===1?'bg-royal-emerald text-white':''}">Saved (${state.bookmarks.length})</button>
+        <button onclick="myLearningTab=2;render();" class="py-2 rounded-lg ${myLearningTab===2?'bg-royal-emerald text-white':''}">Awards (${certs.length})</button>
+      </div>
+      ${myLearningTab === 0 ? (enrolled.map(enr => {
+        const c = state.courses.find(x => x.id === enr.courseId);
+        if (!c) return '';
+        return `<div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 cursor-pointer space-y-2">
+          <div class="flex justify-between"><h4 class="text-sm font-bold">${esc(c.title)}</h4><span class="text-xs font-extrabold text-gold">${enr.pct}%</span></div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-royal-emerald" style="width:${enr.pct}%"></div></div>
+        </div>`;
+      }).join('') || '<p class="text-sm text-center text-slate-500 p-8">No enrolled courses yet.</p>')
+      : myLearningTab === 1 ? (state.bookmarks.map(id => {
+        const c = state.courses.find(x => x.id === id);
+        return c ? courseCardHtml(c) : '';
+      }).join('') || '<p class="text-sm text-center text-slate-500 p-8">No saved courses yet.</p>')
+      : (certs.map(enr => {
+        const c = state.courses.find(x => x.id === enr.courseId);
+        if (!c) return '';
+        return `<div class="p-5 rounded-3xl bg-gradient-to-br from-navy to-deep-emerald border-2 border-gold text-white text-center space-y-2">
+          <div class="text-3xl">🏅</div>
+          <p class="text-[10px] font-bold tracking-widest text-gold uppercase">Certificate of Completion</p>
+          <h4 class="text-lg font-serif font-bold">${esc(c.title)}</h4>
+          <p class="text-xs text-slate-300">Awarded to <strong class="text-gold">${esc(state.sessionUser?.name||'Guest Explorer')}</strong></p>
+          <p class="text-[10px] text-emerald-300 font-bold">✓ Halal-Approved • ${esc(state.brand.foundation)}</p>
+        </div>`;
+      }).join('') || '<p class="text-sm text-center text-slate-500 p-8">Complete a course to unlock your certificate.</p>')}
+    </div>`;
+}
+
+function renderNotifications() {
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('home')" class="text-sm font-bold text-gold">← Back</button>
+      <h2 class="text-2xl font-serif font-bold">Notifications</h2>
+      <div class="space-y-2.5">
+        ${state.notifications.length ? state.notifications.map(n => `
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border ${n.read?'border-slate-200 dark:border-slate-700':'border-gold/60'} space-y-1">
+            <div class="flex justify-between items-start gap-2">
+              <h4 class="text-sm font-bold">${esc(n.title)}</h4>
+              <div class="flex gap-1">
+                ${!n.read ? `<button onclick="markNotifRead('${esc(n.id)}')" class="text-[10px] font-bold text-gold px-2 py-1 rounded-lg bg-gold/10">Read</button>` : ''}
+                <button onclick="deleteNotif('${esc(n.id)}')" class="text-[10px] font-bold text-red-400 px-2 py-1 rounded-lg">✕</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${esc(n.body)}</p>
+          </div>`).join('') : '<p class="text-sm text-center text-slate-500 p-8">All caught up!</p>'}
+      </div>
+    </div>`;
+}
+
+function renderTeacher() {
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('profile')" class="text-sm font-bold text-gold">← Back</button>
+      <h2 class="text-2xl font-serif font-bold">Teacher Studio</h2>
+      <form onsubmit="event.preventDefault();createCourseDraft(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40 space-y-3">
+        <h3 class="text-sm font-bold text-gold">Submit New Course (Mandatory Halal Review)</h3>
+        <input name="title" required placeholder="Course Title" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+        <select name="categoryId" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm">
+          ${state.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+        </select>
+        <input name="duration" required value="6 Lessons • 3 hrs" placeholder="Duration" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+        <textarea name="desc" required placeholder="Short respectful description..." rows="2" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+        <button class="w-full h-12 rounded-xl bg-royal-emerald text-white font-bold text-sm">Submit to Halal Queue</button>
+      </form>
+      <div class="space-y-2">
+        ${state.courses.map(c => `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2">
+            <div class="min-w-0"><p class="text-sm font-bold truncate">${esc(c.title)}</p><p class="text-xs text-slate-500">${esc(c.categoryName)}</p></div>
+            ${statusBadge(c.status)}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderAdmin() {
+  const pendingCourses = state.courses.filter(c => c.status === 'PENDING_HALAL_REVIEW');
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <button onclick="navigate('profile')" class="text-sm font-bold text-gold">← Back</button>
+      <h2 class="text-2xl font-serif font-bold">Founder Control & Brand</h2>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        ${['Overview','Halal Queue','Categories','Brand & Logo','Announcements'].map((lbl,i)=>`
+          <button onclick="adminTab=${i};render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${adminTab===i?'bg-gold text-navy border-gold':'border-slate-300 dark:border-slate-700'}">${lbl}${i===1&&pendingCourses.length?` (${pendingCourses.length})`:''}</button>
+        `).join('')}
+      </div>
+
+      ${adminTab === 0 ? `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40"><p class="text-xs text-slate-500">Published Courses</p><p class="text-2xl font-extrabold text-emerald-400">${state.courses.filter(c=>c.status==='PUBLISHED').length}</p></div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40"><p class="text-xs text-slate-500">Halal Queue</p><p class="text-2xl font-extrabold text-gold">${pendingCourses.length}</p></div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500">Teacher Apps</p><p class="text-2xl font-extrabold">${state.teacherApps.length}</p></div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500">Institutions</p><p class="text-2xl font-extrabold">${state.institutions.length}</p></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <h4 class="text-xs font-bold text-gold uppercase">Recent Audit Logs</h4>
+          ${state.auditLogs.slice(0,5).map(l=>`<p class="text-[11px] text-slate-500 dark:text-slate-300">• <strong>${esc(l.action)}</strong> — ${esc(l.detail)}</p>`).join('')}
+        </div>`
+      : adminTab === 1 ? (pendingCourses.length ? pendingCourses.map(c => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/50 space-y-3">
+          <div><h4 class="text-sm font-bold">${esc(c.title)}</h4><p class="text-xs text-slate-500">${esc(c.teacher)} • ${esc(c.categoryName)}</p></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-300">8-Point Halal Review: respectful language, appropriate visuals/audio, accuracy, zero vulgarity, no misleading claims, no spam, no harmful material.</p>
+          <div class="flex gap-2">
+            <button onclick="reviewCourse('${esc(c.id)}',true)" class="flex-1 h-10 rounded-xl bg-emerald-500 text-navy font-extrabold text-xs">✓ Approve & Publish</button>
+            <button onclick="reviewCourse('${esc(c.id)}',false)" class="flex-1 h-10 rounded-xl bg-red-600 text-white font-bold text-xs">Reject</button>
+          </div>
+        </div>`).join('') : '<p class="text-sm text-center text-slate-500 p-8">Halal review queue is clear!</p>')
+      : adminTab === 2 ? `<div class="space-y-2">${state.categories.map(cat => `
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div><p class="text-sm font-bold">${cat.icon} ${esc(cat.name)}</p><p class="text-[11px] text-slate-500">${cat.comingSoon?'Coming Soon':'Live'} • Hiring ${cat.hiringOpen?'Open':'Closed'}</p></div>
+          <button onclick="toggleCatSoon('${esc(cat.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-gold/50 text-gold">${cat.comingSoon?'Set Live':'Set Soon'}</button>
+        </div>`).join('')}</div>`
+      : adminTab === 3 ? `
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/45 space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              ${logoImg('w-20 h-20','rounded-2xl')}
+              <button onclick="triggerAppLogoPicker()" class="touch-target absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl flex items-center justify-center">+</button>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold">Official App Logo</h4>
+              <p class="text-xs text-slate-500">Tap + to upload from your phone gallery. Saved in localStorage.</p>
+            </div>
+          </div>
+          <form onsubmit="event.preventDefault();saveBrandForm(this);" class="space-y-3">
+            <input name="appName" value="${esc(state.brand.appName)}" placeholder="App Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+            <input name="tagline" value="${esc(state.brand.tagline)}" placeholder="Tagline" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+            <input name="foundation" value="${esc(state.brand.foundation)}" placeholder="Foundation Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+            <input name="founderName" value="${esc(state.brand.founderName)}" placeholder="Founder Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+            <button class="w-full h-12 rounded-xl bg-gold text-navy font-extrabold text-sm">Save Brand Settings</button>
+          </form>
+        </div>`
+      : `
+        <form onsubmit="event.preventDefault();postAnnouncement(this);this.reset();" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="text-sm font-bold text-gold">Post Platform Announcement</h4>
+          <input name="title" required placeholder="Announcement Title" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <textarea name="body" required rows="2" placeholder="Message for students & educators..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+          <button class="w-full h-11 rounded-xl bg-royal-emerald text-white font-bold text-sm">Broadcast</button>
+        </form>`}
+    </div>`;
+}
+
+/* ============================================================================
+ * 10. DEDICATED FOUNDER / ABOUT SCREEN ("Rehan Foundation" — "Ragib Rehan")
+ *     Circular photo frame + clickable "+" icon to upload/replace from phone
+ *     AND App Logo "+" uploader — both persisted in localStorage!
+ * ============================================================================ */
+function renderFounderAbout() {
+  return `
+    <div class="p-4 space-y-5 fade-in">
+      <button onclick="navigate('home')" class="text-sm font-bold text-gold">← Back</button>
+
+      <!-- Hero Foundation Card -->
+      <div class="rounded-3xl p-6 text-center text-white border border-gold/55 shadow-2xl space-y-3"
+           style="background: linear-gradient(155deg, #0B1120 0%, #06373A 60%, #0F766E 100%);">
+        <span class="inline-flex px-3 py-1 rounded-full bg-gold/20 border border-gold/50 text-gold text-[11px] font-extrabold tracking-widest uppercase">
+          ${esc(state.brand.foundation)}
+        </span>
+
+        <!-- Circular Founder Photo Frame with Clickable "+" Upload Button -->
+        <div class="py-2 flex flex-col items-center">
+          ${founderAvatar('w-36 h-36', true)}
+          <p class="mt-3 text-[11px] text-slate-200">Tap the <strong class="text-gold text-sm">+</strong> button to upload or replace the Founder photo from your phone gallery</p>
+        </div>
+
+        <h2 class="text-2xl font-serif font-bold">${esc(state.brand.founderName)}</h2>
+        <p class="text-xs font-bold text-gold tracking-wide">${esc(state.brand.founderTitle)}</p>
+        <p class="text-xs text-slate-200 leading-relaxed max-w-sm mx-auto">${esc(state.brand.founderBio)}</p>
+
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          <button onclick="triggerFounderPhotoPicker()" class="px-4 py-2 rounded-xl bg-gold text-navy text-xs font-extrabold">+ Upload Founder Photo</button>
+          ${state.brand.founderPhotoUrl ? `<button onclick="state.brand.founderPhotoUrl='';saveState();render();toast('Restored default Founder photo.');" class="px-4 py-2 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold">Reset Photo</button>` : ''}
+        </div>
+      </div>
+
+      <!-- Direct App Logo Upload Card -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-gold/40 flex items-center gap-4">
+        <div class="relative shrink-0">
+          ${logoImg('w-20 h-20','rounded-2xl')}
+          <button onclick="triggerAppLogoPicker()" aria-label="Upload App Logo"
+            class="touch-target absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl shadow-md flex items-center justify-center">+</button>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-bold">${esc(state.brand.appName)} Logo</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap <strong>+</strong> to replace the app logo across Splash, Header, Login & Profile.</p>
+          ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();toast('Restored Double RR monogram.');" class="mt-1 text-[11px] font-bold text-gold">Reset to Default RR</button>` : ''}
+        </div>
+      </div>
+
+      <!-- Mission & Vision -->
+      <div class="p-5 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <h3 class="text-base font-bold text-gold">About ${esc(state.brand.foundation)}</h3>
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <strong>${esc(state.brand.appName)}</strong> is an educational and teacher recruitment initiative of <strong>${esc(state.brand.foundation)}</strong>, founded by <strong>${esc(state.brand.founderName)}</strong>. Our mission is to deliver zero-ad, halal-approved, multilingual learning in Urdu, English, Arabic, Mathematics, Computer Science, Video Editing, Content Creation, Hindi (launching soon), and our flagship AI Mastering Class.
+        </p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy"><strong class="text-gold block">Zero Ads</strong>Respectful distraction-free study</div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy"><strong class="text-emerald-400 block">8-Point Halal</strong>Mandatory content review</div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy"><strong class="text-gold block">4 Languages</strong>Real RTL for اردو & العربية</div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy"><strong class="text-emerald-400 block">Offline PWA</strong>Saved locally on your phone</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProfile() {
+  const tr = t();
+  const u = state.sessionUser;
+  const uid = u?.uid || 'GUEST-PREVIEW';
+  const name = u?.name || 'Guest Explorer';
+  const email = u?.email || 'Preview Mode — Sign in to save your account';
+  const role = state.guestPreview && !u ? 'ADMIN • PREVIEW' : (u?.role || 'STUDENT');
+
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <!-- User Identity Card with Unique User ID -->
+      <div class="p-5 rounded-3xl bg-white dark:bg-navy-surface border border-gold/50 space-y-3">
+        <div class="flex items-center gap-4">
+          ${logoImg('w-16 h-16','rounded-2xl')}
+          <div class="flex-1 min-w-0">
+            <h2 class="text-lg font-bold truncate">${esc(name)}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(email)}</p>
+            <span class="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gold/15 text-gold border border-gold/40">${esc(role)}</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Unique User ID</p>
+            <p class="text-xs font-mono font-bold text-gold">${esc(uid)}</p>
+          </div>
+          <button onclick="navigator.clipboard?.writeText('${esc(uid)}');toast('User ID copied!');" class="px-3 py-1.5 rounded-lg bg-gold/15 text-gold text-xs font-bold">Copy</button>
+        </div>
+      </div>
+
+      ${u ? `
+        <form onsubmit="event.preventDefault();updateUserProfile(this);" class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+          <h3 class="text-sm font-bold text-gold">Edit Profile Details</h3>
+          <input name="name" value="${esc(u.name)}" required placeholder="Display Name" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <input name="phone" value="${esc(u.phone||'')}" placeholder="Phone Number (Optional)" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm" />
+          <textarea name="bio" rows="2" placeholder="Short learning bio..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-slate-700 text-sm">${esc(u.bio||'')}</textarea>
+          <button class="w-full h-11 rounded-xl bg-royal-emerald text-white font-bold text-sm">Save Profile</button>
+        </form>` : ''}
+
+      <!-- Founder / About Portal -->
+      <button onclick="navigate('founder')" class="w-full p-4 rounded-2xl bg-gradient-to-r from-navy to-deep-emerald text-white border border-gold/50 flex items-center gap-3 text-start">
+        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-gold shrink-0"><img src="${esc(founderSrc())}" class="w-full h-full object-cover" /></div>
+        <div class="flex-1"><p class="text-[10px] font-bold text-gold uppercase">${esc(state.brand.foundation)}</p><p class="text-sm font-bold">Founder / About — ${esc(state.brand.founderName)}</p><p class="text-[11px] text-slate-300">Tap to upload Founder Photo (+) or App Logo</p></div>
+        <span class="text-gold text-lg">→</span>
+      </button>
+
+      <!-- Role Portals -->
+      <div class="space-y-2.5">
+        ${isAdmin() ? `<button onclick="navigate('admin')" class="w-full h-12 rounded-2xl bg-gold text-navy font-extrabold text-sm">Founder Control & Brand Settings</button>` : ''}
+        ${isTeacherOrAdmin() ? `<button onclick="navigate('teacher')" class="w-full h-12 rounded-2xl bg-royal-emerald text-white font-bold text-sm">Teacher Studio (Create Courses)</button>` : ''}
+      </div>
+
+      <!-- Theme & Language -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-navy-surface border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold">${esc(tr.darkMode)}</span>
+          <button onclick="state.darkMode=!state.darkMode;saveState();render();"
+            class="w-14 h-8 rounded-full p-1 transition ${state.darkMode?'bg-gold':'bg-slate-300'} flex items-center ${state.darkMode?'justify-end':'justify-start'}">
+            <span class="w-6 h-6 rounded-full bg-navy shadow"></span>
+          </button>
+        </div>
+        <p class="text-xs font-bold">${esc(tr.language)} (RTL for اردو / العربية)</p>
+        <div class="grid grid-cols-4 gap-2">
+          ${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी']].map(([code, lbl]) => `
+            <button onclick="state.lang='${code}';saveState();render();"
+              class="py-2 rounded-xl text-xs font-bold border ${state.lang===code?'bg-royal-emerald text-white border-royal-emerald':'border-slate-300 dark:border-slate-700'}">${lbl}</button>`).join('')}
+        </div>
+      </div>
+
+      ${deferredInstallPrompt ? `
+        <button onclick="installPwa()" class="w-full h-12 rounded-2xl border-2 border-gold text-gold font-extrabold text-sm">
+          📲 Install Apni Himmat RR on Home Screen
+        </button>` : ''}
+
+      <button onclick="${u ? 'handleSignOut()' : 'state.guestPreview=false;saveState();render();'}"
+        class="w-full h-12 rounded-2xl border border-red-500/50 text-red-400 font-bold text-sm">
+        ${u ? esc(tr.signOut) : 'Sign In / Create Account'}
+      </button>
+      <p class="text-center text-[11px] text-slate-500">${esc(state.brand.appName)} • ${esc(state.brand.foundation)} • ${esc(state.brand.founderName)}</p>
+    </div>`;
+}
+
+/* ============================================================================
+ * 11. INTERACTIVE ACTIONS
+ * ============================================================================ */
+function toggleBookmark(id) {
+  if (state.bookmarks.includes(id)) {
+    state.bookmarks = state.bookmarks.filter(x => x !== id);
+    toast('Removed from bookmarks.');
+  } else {
+    state.bookmarks.push(id);
+    toast('Saved to bookmarks!');
+  }
+  saveState(); render();
+}
+function enrollCourse(id) {
+  const c = state.courses.find(x => x.id === id);
+  if (!c) return;
+  state.enrollments[id] = { courseId: id, completed: [], total: (c.lessons||[]).length || 1, pct: 0, quizScore: 0, cert: false };
+  saveState(); render(); toast('Enrolled! Progress tracking enabled.');
+}
+function markLessonDone(courseId, lessonId, total) {
+  if (!state.enrollments[courseId]) enrollCourse(courseId);
+  const enr = state.enrollments[courseId];
+  if (!enr.completed.includes(lessonId)) enr.completed.push(lessonId);
+  enr.total = Math.max(1, total);
+  enr.pct = Math.min(100, Math.round((enr.completed.length / enr.total) * 100));
+  if (enr.pct >= 100) enr.cert = true;
+  saveState(); render();
+  toast(enr.cert ? 'Congratulations! Certificate Unlocked!' : 'Lesson marked complete!');
+}
+function answerQuiz(courseId, lessonId, total, picked, correct) {
+  if (picked === correct) {
+    toast('Correct! +100% Quiz Score 🎉');
+    markLessonDone(courseId, lessonId, total);
+  } else {
+    toast('Not quite — review the notes and try again!', true);
+  }
+}
+function togglePlay() {
+  isPlaying = !isPlaying;
+  if (isPlaying) {
+    playTimer = setInterval(() => {
+      playProgress = (playProgress + playSpeed) >= 100 ? 0 : playProgress + playSpeed;
+      const r = document.querySelector('input[type="range"]');
+      if (r) r.value = playProgress;
+    }, 500);
+  } else { stopPlayer(); }
+  render();
+}
+function submitQa(courseId, q) {
+  if (!state.qa[courseId]) state.qa[courseId] = [];
+  state.qa[courseId].unshift({ author: state.sessionUser?.name || 'Guest Explorer', q });
+  saveState(); render(); toast('Question submitted for moderation!');
+}
+function submitTeacherApp(form) {
+  state.teacherApps.unshift({ id: genId('TA'), name: form.name.value, email: form.email.value, subject: form.subject.value, qualification: form.qualification.value, exp: Number(form.exp.value||0), status: 'SUBMITTED' });
+  addAudit('TEACHER_APP', form.name.value + ' applied for ' + form.subject.value);
+  saveState(); render(); toast('Teacher application submitted!');
+}
+function registerInst(form) {
+  state.institutions.unshift({ id: genId('INST'), name: form.name.value, email: form.email.value, rep: form.rep.value, location: form.location.value, status: 'PENDING_VERIFICATION' });
+  saveState(); render(); toast('Institution registered for verification!');
+}
+function applyJob(id, title) {
+  if (!state.jobApps.includes(id)) state.jobApps.push(id);
+  saveState(); render(); toast('Applied to ' + title + '!');
+}
+function markNotifRead(id) {
+  const n = state.notifications.find(x => x.id === id);
+  if (n) n.read = true;
+  saveState(); render();
+}
+function deleteNotif(id) {
+  state.notifications = state.notifications.filter(x => x.id !== id);
+  saveState(); render();
+}
+function createCourseDraft(form) {
+  const cat = state.categories.find(c => c.id === form.categoryId.value) || state.categories[0];
+  state.courses.unshift({
+    id: genId('CRS'), title: form.title.value, subtitle: 'Pending Halal Moderation',
+    desc: form.desc.value, categoryId: cat.id, categoryName: cat.name,
+    teacher: state.sessionUser?.name || 'Guest Faculty', level: 'All Levels',
+    language: 'English / Urdu', duration: form.duration.value, status: 'PENDING_HALAL_REVIEW',
+    halalApproved: false, lessons: []
+  });
+  addAudit('COURSE_DRAFT', form.title.value);
+  saveState(); render(); toast('Draft submitted to Halal Review Queue!');
+}
+function reviewCourse(id, approve) {
+  const c = state.courses.find(x => x.id === id);
+  if (!c) return;
+  c.status = approve ? 'PUBLISHED' : 'REJECTED';
+  c.halalApproved = approve;
+  addAudit(approve ? 'HALAL_APPROVED' : 'HALAL_REJECTED', c.title);
+  saveState(); render(); toast(approve ? 'Course approved & published!' : 'Course rejected.');
+}
+function toggleCatSoon(id) {
+  const cat = state.categories.find(x => x.id === id);
+  if (cat) cat.comingSoon = !cat.comingSoon;
+  saveState(); render(); toast('Category updated!');
+}
+function saveBrandForm(form) {
+  state.brand.appName = form.appName.value.trim() || 'Apni Himmat RR';
+  state.brand.tagline = form.tagline.value.trim() || state.brand.tagline;
+  state.brand.foundation = form.foundation.value.trim() || 'Rehan Foundation';
+  state.brand.founderName = form.founderName.value.trim() || 'Ragib Rehan';
+  addAudit('BRAND_SAVED', state.brand.appName + ' • ' + state.brand.foundation);
+  saveState(); render(); toast('Brand settings saved!');
+}
+function postAnnouncement(form) {
+  state.announcements.unshift({ id: genId('ANN'), title: form.title.value, body: form.body.value, audience: 'All Users' });
+  state.notifications.unshift({ id: genId('NOTIF'), title: form.title.value, body: form.body.value, type: 'ANNOUNCEMENT', read: false });
+  saveState(); render(); toast('Announcement broadcast!');
+}
+function updateUserProfile(form) {
+  if (!state.sessionUser) return;
+  state.sessionUser.name = form.name.value.trim() || state.sessionUser.name;
+  state.sessionUser.phone = form.phone.value.trim();
+  state.sessionUser.bio = form.bio.value.trim();
+  const users = loadUsers();
+  const idx = users.findIndex(u => u.uid === state.sessionUser.uid);
+  if (idx >= 0) {
+    users[idx] = { ...users[idx], name: state.sessionUser.name, phone: state.sessionUser.phone, bio: state.sessionUser.bio };
+    saveUsers(users);
+  }
+  saveState(); render(); toast('Profile updated!');
+}
+async function installPwa() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  render();
+}
+
+/* ============================================================================
+ * 12. APP SHELL RENDERER
+ * ============================================================================ */
+function render() {
+  applyThemeAndLang();
+  const root = document.getElementById('app');
+
+  if (showSplash) {
+    root.innerHTML = renderSplash();
+    return;
+  }
+
+  if (!state.sessionUser && !state.guestPreview) {
+    root.innerHTML = renderAuth();
+    return;
+  }
+
+  const tr = t();
+  const unread = state.notifications.filter(n => !n.read).length;
+  const pageHtml =
+    route === 'home' ? renderHome() :
+    route === 'ai' ? renderAiMasterclass() :
+    route === 'learn' ? renderCourses() :
+    route === 'course' ? renderCourseDetail() :
+    route === 'hiring' ? renderHiring() :
+    route === 'jobs' ? renderJobs() :
+    route === 'my_learning' ? renderMyLearning() :
+    route === 'notifications' ? renderNotifications() :
+    route === 'teacher' ? renderTeacher() :
+    route === 'admin' ? renderAdmin() :
+    route === 'founder' ? renderFounderAbout() :
+    renderProfile();
+
+  const navItems = [
+    ['home', '🏠', tr.navHome],
+    ['learn', '📚', tr.navLearn],
+    ['hiring', '💼', tr.navHiring],
+    ['my_learning', '🎓', tr.navMyLearning],
+    ['profile', '👤', tr.navProfile],
+  ];
+
+  root.innerHTML = `
+    <div class="min-h-[100dvh] w-full flex flex-col max-w-lg mx-auto relative bg-ivory dark:bg-navy shadow-2xl">
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-40 safe-top ${state.darkMode ? 'glass-dark border-slate-800' : 'glass-light border-slate-200'} border-b">
+        ${state.guestPreview && !state.sessionUser ? `
+          <div class="px-3 py-1 bg-royal-emerald text-white flex items-center justify-between text-[11px] font-semibold">
+            <span>👁 PREVIEW MODE • Local Demo</span>
+            <button onclick="state.guestPreview=false;saveState();render();" class="text-gold font-extrabold">Sign In →</button>
+          </div>` : ''}
+        <div class="px-4 py-2.5 flex items-center justify-between">
+          <button onclick="navigate('home')" class="flex items-center gap-2.5 text-start">
+            ${logoImg('w-9 h-9', 'rounded-xl')}
+            <div>
+              <p class="text-sm font-bold leading-tight">${esc(state.brand.appName)}</p>
+              <p class="text-[10px] text-gold font-semibold leading-tight">${esc(state.brand.foundation)}</p>
+            </div>
+          </button>
+          <div class="flex items-center gap-1">
+            <button onclick="navigate('founder')" title="Founder / About" class="touch-target rounded-full overflow-hidden border border-gold/70 w-9 h-9 mr-1">
+              <img src="${esc(founderSrc())}" alt="Founder" class="w-full h-full object-cover" />
+            </button>
+            <button onclick="navigate('ai')" aria-label="AI Mastering Class" class="touch-target flex items-center justify-center text-lg">✨</button>
+            <button onclick="navigate('notifications')" aria-label="Notifications" class="touch-target relative flex items-center justify-center text-lg">
+              🔔${unread ? `<span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">${unread}</span>` : ''}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Content -->
+      <main class="flex-1 pb-24 w-full overflow-x-hidden">${pageHtml}</main>
+
+      <!-- Sticky Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 safe-bottom ${state.darkMode ? 'glass-dark border-slate-800' : 'glass-light border-slate-200'} border-t">
+        <div class="grid grid-cols-5 px-1 pt-1.5">
+          ${navItems.map(([id, icon, lbl]) => {
+            const active = route === id || (id==='home' && route==='ai') || (id==='learn' && route==='course') || (id==='hiring' && route==='jobs') || (id==='profile' && ['founder','teacher','admin'].includes(route));
+            return `
+              <button onclick="navigate('${id}')" class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'text-gold' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="text-lg leading-none">${icon}</span>
+                <span class="text-[10px] font-bold mt-1 truncate max-w-full">${esc(lbl)}</span>
+              </button>`;
+          }).join('')}
+        </div>
+      </nav>
+    </div>`;
+}
+
+// PWA Service Worker + Install Prompt + Splash Timer
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  render();
+});
+
+render();
+setTimeout(() => { showSplash = false; render(); }, 1350);
+</script>
+</body>
+</html>

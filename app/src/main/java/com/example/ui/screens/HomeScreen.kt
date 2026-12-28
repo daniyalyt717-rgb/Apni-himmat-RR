@@ -41,6 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,8 +85,19 @@ fun HomeScreen(
     onOpenCourse: (Course) -> Unit,
     onOpenHiringHub: () -> Unit,
     onOpenJobs: () -> Unit,
+    founderPhotoBase64: String = "",
+    onFounderPhotoUpdated: ((String) -> Unit)? = null,
+    onOpenFounderAbout: (() -> Unit)? = null,
 ) {
     val visibleCategories = categories.filter { it.enabled }
+    val context = LocalContext.current
+    val homeFounderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null && onFounderPhotoUpdated != null) {
+            encodePickedImageToBase64(context, uri)?.let(onFounderPhotoUpdated)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -174,6 +191,85 @@ fun HomeScreen(
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(strings.exploreAiClass, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Founder / Rehan Foundation Spotlight Card (with direct "+" photo upload!)
+        item {
+            LuxuryCard(
+                borderColor = ChampagneGold.copy(alpha = 0.65f),
+                onClick = onOpenFounderAbout,
+                modifier = Modifier.testTag("home_founder_card"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.surface,
+                                    DeepEmerald.copy(alpha = 0.25f),
+                                )
+                            )
+                        )
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Box(contentAlignment = Alignment.BottomEnd) {
+                        FounderAvatarMark(photoBase64 = founderPhotoBase64, size = 82.dp)
+                        if (onFounderPhotoUpdated != null) {
+                            androidx.compose.material3.IconButton(
+                                onClick = {
+                                    homeFounderPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                modifier = Modifier.testTag("home_founder_plus_button"),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(ChampagneGold)
+                                        .border(1.5.dp, MidnightNavy, CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Add,
+                                        contentDescription = "Upload Founder Photo",
+                                        tint = MidnightNavy,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        StatusBadge(text = "REHAN FOUNDATION", color = ChampagneGold)
+                        Text(
+                            text = brand.founderName,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "Founder & Visionary • Tap + to change photo",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                        )
+                        if (onOpenFounderAbout != null) {
+                            Text(
+                                text = "Open Founder / About →",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = ChampagneGold,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
                 }

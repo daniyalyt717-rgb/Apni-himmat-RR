@@ -44,7 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.BrandSettings
@@ -78,9 +84,18 @@ fun ProfileScreen(
     onRequestAccountDeletion: () -> Unit,
     onSignOut: () -> Unit,
     isGuestPreview: Boolean = false,
+    userId: String = "",
+    userBio: String = "",
+    founderPhotoBase64: String = "",
+    onEditProfile: ((String, String) -> Unit)? = null,
+    onOpenFounderAbout: (() -> Unit)? = null,
 ) {
     var policyDialogTitle by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showEditProfile by remember { mutableStateOf(false) }
+    var editName by remember(userName) { mutableStateOf(profile?.displayName?.ifBlank { userName } ?: userName) }
+    var editBio by remember(userBio) { mutableStateOf(userBio) }
+    val clipboard = LocalClipboardManager.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -89,23 +104,92 @@ fun ProfileScreen(
     ) {
         item {
             LuxuryCard(borderColor = ChampagneGold.copy(alpha = 0.55f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BrandLogoMark(brand = brand, size = 62.dp)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = profile?.displayName?.ifBlank { userName } ?: userName,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(userEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            StatusBadge(
+                                if (isGuestPreview) "${role.label.uppercase()} • PREVIEW" else role.label.uppercase(),
+                                ChampagneGold,
+                            )
+                        }
+                        if (onEditProfile != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    editName = profile?.displayName?.ifBlank { userName } ?: userName
+                                    editBio = userBio
+                                    showEditProfile = true
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.testTag("edit_profile_button"),
+                            ) {
+                                Icon(Icons.Rounded.Edit, contentDescription = "Edit Profile", modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                    if (userBio.isNotBlank()) {
+                        Text(userBio, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (userId.isNotBlank()) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("UNIQUE USER ID", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(userId, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = ChampagneGold)
+                                }
+                                OutlinedButton(
+                                    onClick = { clipboard.setText(AnnotatedString(userId)) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.testTag("copy_user_id_button"),
+                                ) {
+                                    Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy User ID", modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Copy")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Dedicated Founder / About — Rehan Foundation portal
+        if (onOpenFounderAbout != null) {
+            item {
+                LuxuryCard(
+                    onClick = onOpenFounderAbout,
+                    borderColor = ChampagneGold.copy(alpha = 0.6f),
+                    modifier = Modifier.testTag("open_founder_about_card"),
                 ) {
-                    BrandLogoMark(brand = brand, size = 62.dp)
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = profile?.displayName?.ifBlank { userName } ?: userName,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(userEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        StatusBadge(
-                            if (isGuestPreview) "${role.label.uppercase()} • PREVIEW" else role.label.uppercase(),
-                            ChampagneGold,
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FounderAvatarMark(photoBase64 = founderPhotoBase64, size = 56.dp)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("REHAN FOUNDATION", style = MaterialTheme.typography.labelSmall, color = ChampagneGold, fontWeight = FontWeight.Bold)
+                            Text("Founder / About — ${brand.founderName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Tap + inside to upload Founder photo & Logo", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -294,6 +378,41 @@ fun ProfileScreen(
                 ) { Text("Confirm Request") }
             },
             dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (showEditProfile && onEditProfile != null) {
+        AlertDialog(
+            onDismissRequest = { showEditProfile = false },
+            title = { Text("Edit Profile Details") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editName,
+                        onValueChange = { editName = it },
+                        label = { Text("Display Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = editBio,
+                        onValueChange = { editBio = it },
+                        label = { Text("Short Bio") },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onEditProfile(editName.trim().ifBlank { userName }, editBio.trim())
+                        showEditProfile = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = RoyalEmerald, contentColor = Color.White),
+                ) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showEditProfile = false }) { Text("Cancel") } },
         )
     }
 }

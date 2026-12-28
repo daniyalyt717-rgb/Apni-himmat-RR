@@ -83,8 +83,11 @@ import com.example.ui.screens.AiMasterclassScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CourseDetailPlayerScreen
 import com.example.ui.screens.CoursesScreen
+import com.example.ui.screens.FounderAboutScreen
+import com.example.ui.screens.FounderAvatarMark
 import com.example.ui.screens.GuestPreviewAppShell
 import com.example.ui.screens.HiringHubScreen
+import java.util.UUID
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.JobMarketplaceScreen
 import com.example.ui.screens.MyLearningScreen
@@ -121,6 +124,7 @@ sealed interface AppScreen {
     data object Notifications : AppScreen
     data object TeacherDashboard : AppScreen
     data object AdminDashboard : AppScreen
+    data object FounderAbout : AppScreen
 }
 
 class MainActivity : ComponentActivity() {
@@ -142,16 +146,25 @@ fun ApniHimmatRoot() {
     val darkMode by prefs.darkModeFlow.collectAsStateWithLifecycle(initialValue = true)
     val languageCode by prefs.languageFlow.collectAsStateWithLifecycle(initialValue = "en")
     val onboardingDone by prefs.onboardingDoneFlow.collectAsStateWithLifecycle(initialValue = false)
+    val founderPhotoBase64 by prefs.founderPhotoBase64Flow.collectAsStateWithLifecycle(initialValue = "")
+    val customLogoBase64 by prefs.customLogoBase64Flow.collectAsStateWithLifecycle(initialValue = "")
+    val customDisplayName by prefs.customDisplayNameFlow.collectAsStateWithLifecycle(initialValue = "")
+    val customBio by prefs.customBioFlow.collectAsStateWithLifecycle(initialValue = "")
+    val localUserId by prefs.localUserIdFlow.collectAsStateWithLifecycle(initialValue = "")
+
+    LaunchedEffect(Unit) {
+        prefs.ensureLocalUserId("AHRR-" + UUID.randomUUID().toString().take(8).uppercase())
+    }
 
     var showSplash by remember { mutableStateOf(true) }
     var forceOnboarding by remember { mutableStateOf(false) }
-    var isGuestPreview by remember { mutableStateOf(false) }
+    var showAuthScreen by remember { mutableStateOf(false) }
 
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
-            if (auth.currentUser != null) isGuestPreview = false
+            if (auth.currentUser != null) showAuthScreen = false
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
@@ -161,43 +174,52 @@ fun ApniHimmatRoot() {
         when {
             showSplash -> {
                 SplashScreen(
-                    brand = StarterCatalog.defaultBrand,
+                    brand = StarterCatalog.defaultBrand.copy(logoBase64 = customLogoBase64),
                     onFinished = { showSplash = false },
                 )
             }
-            currentUser == null && isGuestPreview -> {
-                GuestPreviewAppShell(
-                    languageCode = languageCode,
-                    darkMode = darkMode,
-                    onLanguageSelected = { code -> scope.launch { prefs.setLanguage(code) } },
-                    onDarkModeToggle = { dark -> scope.launch { prefs.setDarkMode(dark) } },
-                    onExitGuestToSignIn = { isGuestPreview = false },
-                )
-            }
-            currentUser == null && (!onboardingDone || forceOnboarding) -> {
+            currentUser == null && forceOnboarding -> {
                 OnboardingScreen(
-                    brand = StarterCatalog.defaultBrand,
+                    brand = StarterCatalog.defaultBrand.copy(logoBase64 = customLogoBase64),
                     languageCode = languageCode,
                     darkMode = darkMode,
                     onLanguageSelected = { code -> scope.launch { prefs.setLanguage(code) } },
                     onThemeSelected = { dark -> scope.launch { prefs.setDarkMode(dark) } },
                     onComplete = {
                         forceOnboarding = false
+                        showAuthScreen = true
                         scope.launch { prefs.setOnboardingDone(true) }
                     },
                 )
             }
-            currentUser == null -> {
+            currentUser == null && showAuthScreen -> {
                 AuthScreen(
-                    brand = StarterCatalog.defaultBrand,
+                    brand = StarterCatalog.defaultBrand.copy(logoBase64 = customLogoBase64),
                     languageCode = languageCode,
                     onLanguageSelected = { code -> scope.launch { prefs.setLanguage(code) } },
                     onViewOnboarding = { forceOnboarding = true },
-                    onExploreAsGuest = { isGuestPreview = true },
+                    onExploreAsGuest = { showAuthScreen = false },
                     onAuthSuccess = {
-                        isGuestPreview = false
+                        showAuthScreen = false
                         currentUser = Firebase.auth.currentUser
                     },
+                )
+            }
+            currentUser == null -> {
+                GuestPreviewAppShell(
+                    languageCode = languageCode,
+                    darkMode = darkMode,
+                    founderPhotoBase64 = founderPhotoBase64,
+                    customLogoBase64 = customLogoBase64,
+                    userId = localUserId.ifBlank { "AHRR-PREVIEW" },
+                    displayName = customDisplayName.ifBlank { "Guest Explorer" },
+                    userBio = customBio,
+                    onFounderPhotoUpdated = { b64 -> scope.launch { prefs.setFounderPhotoBase64(b64) } },
+                    onAppLogoUpdated = { b64 -> scope.launch { prefs.setCustomLogoBase64(b64) } },
+                    onEditProfile = { name, bio -> scope.launch { prefs.setProfileDetails(name, bio) } },
+                    onLanguageSelected = { code -> scope.launch { prefs.setLanguage(code) } },
+                    onDarkModeToggle = { dark -> scope.launch { prefs.setDarkMode(dark) } },
+                    onExitGuestToSignIn = { showAuthScreen = true },
                 )
             }
             else -> {
@@ -205,8 +227,14 @@ fun ApniHimmatRoot() {
                 key(user.uid) {
                     AuthenticatedAppShell(
                         currentUserId = user.uid,
-                        userDisplayName = user.displayName ?: "Learner",
+                        userDisplayName = customDisplayName.ifBlank { user.displayName ?: "Learner" },
                         userEmail = user.email ?: "",
+                        userBio = customBio,
+                        founderPhotoBase64 = founderPhotoBase64,
+                        customLogoBase64 = customLogoBase64,
+                        onFounderPhotoUpdated = { b64 -> scope.launch { prefs.setFounderPhotoBase64(b64) } },
+                        onAppLogoUpdated = { b64 -> scope.launch { prefs.setCustomLogoBase64(b64) } },
+                        onEditProfile = { name, bio -> scope.launch { prefs.setProfileDetails(name, bio) } },
                         languageCode = languageCode,
                         darkMode = darkMode,
                         onLanguageSelected = { code -> scope.launch { prefs.setLanguage(code) } },
@@ -223,6 +251,12 @@ private fun AuthenticatedAppShell(
     currentUserId: String,
     userDisplayName: String,
     userEmail: String,
+    userBio: String,
+    founderPhotoBase64: String,
+    customLogoBase64: String,
+    onFounderPhotoUpdated: (String) -> Unit,
+    onAppLogoUpdated: (String) -> Unit,
+    onEditProfile: (String, String) -> Unit,
     languageCode: String,
     darkMode: Boolean,
     onLanguageSelected: (String) -> Unit,
@@ -244,7 +278,10 @@ private fun AuthenticatedAppShell(
         },
     )
 
-    val brand by viewModel.brandSettings.collectAsStateWithLifecycle()
+    val rawBrand by viewModel.brandSettings.collectAsStateWithLifecycle()
+    val brand = remember(rawBrand, customLogoBase64) {
+        if (customLogoBase64.isNotBlank()) rawBrand.copy(logoBase64 = customLogoBase64) else rawBrand
+    }
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val cloudCategories by viewModel.cloudCategories.collectAsStateWithLifecycle()
     val cloudCourses by viewModel.cloudCourses.collectAsStateWithLifecycle()
@@ -336,6 +373,12 @@ private fun AuthenticatedAppShell(
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { currentScreen = AppScreen.FounderAbout },
+                                    modifier = Modifier.testTag("topbar_founder_button"),
+                                ) {
+                                    FounderAvatarMark(photoBase64 = founderPhotoBase64, size = 30.dp)
+                                }
                                 IconButton(
                                     onClick = { currentScreen = AppScreen.AiMasterclass },
                                     modifier = Modifier.testTag("topbar_ai_button"),
@@ -439,6 +482,9 @@ private fun AuthenticatedAppShell(
                                         onOpenCourse = { c -> currentScreen = AppScreen.CourseDetail(c) },
                                         onOpenHiringHub = { currentScreen = AppScreen.Tab(PrimaryTab.HIRING) },
                                         onOpenJobs = { currentScreen = AppScreen.JobsMarketplace },
+                                        founderPhotoBase64 = founderPhotoBase64,
+                                        onFounderPhotoUpdated = onFounderPhotoUpdated,
+                                        onOpenFounderAbout = { currentScreen = AppScreen.FounderAbout },
                                     )
                                     PrimaryTab.LEARN -> CoursesScreen(
                                         categories = categories,
@@ -523,8 +569,20 @@ private fun AuthenticatedAppShell(
                                         onSignOut = {
                                             performSignOut(credentialManager, scope)
                                         },
+                                        userId = currentUserId,
+                                        userBio = userBio,
+                                        founderPhotoBase64 = founderPhotoBase64,
+                                        onEditProfile = onEditProfile,
+                                        onOpenFounderAbout = { currentScreen = AppScreen.FounderAbout },
                                     )
                                 }
+                                AppScreen.FounderAbout -> FounderAboutScreen(
+                                    brand = brand,
+                                    founderPhotoBase64 = founderPhotoBase64,
+                                    onFounderPhotoUpdated = onFounderPhotoUpdated,
+                                    onAppLogoUpdated = onAppLogoUpdated,
+                                    onBack = { currentScreen = AppScreen.Tab(PrimaryTab.HOME) },
+                                )
                                 AppScreen.AiMasterclass -> AiMasterclassScreen(
                                     flagshipCourse = courses.firstOrNull { it.categoryId == "ai_masterclass" } ?: courses.firstOrNull(),
                                     onStartCourse = { c -> currentScreen = AppScreen.CourseDetail(c) },

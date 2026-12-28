@@ -94,16 +94,9 @@ fun BrandLogoMark(
                 contentScale = ContentScale.Crop,
             )
         } else {
-            val previewPainter = if (LocalInspectionMode.current) {
-                painterResource(R.drawable.img_app_logo_rr)
-            } else {
-                null
-            }
-            AsyncImage(
-                model = R.drawable.img_app_logo_rr,
+            Image(
+                painter = painterResource(R.drawable.img_app_logo_rr),
                 contentDescription = "${brand.appName} RR monogram logo",
-                placeholder = previewPainter,
-                error = previewPainter,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
@@ -117,12 +110,9 @@ fun LuxuryBannerImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val previewPainter = if (LocalInspectionMode.current) painterResource(drawableRes) else null
-    AsyncImage(
-        model = drawableRes,
+    Image(
+        painter = painterResource(drawableRes),
         contentDescription = contentDescription,
-        placeholder = previewPainter,
-        error = previewPainter,
         modifier = modifier,
         contentScale = ContentScale.Crop,
     )

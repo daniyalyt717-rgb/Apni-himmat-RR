@@ -137,7 +137,7 @@ fun SplashScreen(
                 border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.4f)),
             ) {
                 Text(
-                    text = "Founded by ${brand.founderName}",
+                    text = "Rehan Foundation • Founded by ${brand.founderName}",
                     style = MaterialTheme.typography.labelMedium,
                     color = ChampagneGold,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

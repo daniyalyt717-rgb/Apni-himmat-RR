@@ -87,8 +87,20 @@ fun GuestPreviewAppShell(
     onLanguageSelected: (String) -> Unit,
     onDarkModeToggle: (Boolean) -> Unit,
     onExitGuestToSignIn: () -> Unit,
+    founderPhotoBase64: String = "",
+    customLogoBase64: String = "",
+    userId: String = "AHRR-PREVIEW",
+    displayName: String = "Guest Explorer",
+    userBio: String = "",
+    onFounderPhotoUpdated: (String) -> Unit = {},
+    onAppLogoUpdated: (String) -> Unit = {},
+    onEditProfile: (String, String) -> Unit = { _, _ -> },
 ) {
-    var brand by remember { mutableStateOf(StarterCatalog.defaultBrand) }
+    var brand by remember { mutableStateOf(StarterCatalog.defaultBrand.copy(logoBase64 = customLogoBase64)) }
+    androidx.compose.runtime.LaunchedEffect(customLogoBase64) {
+        if (customLogoBase64.isNotBlank()) brand = brand.copy(logoBase64 = customLogoBase64)
+        else brand = brand.copy(logoBase64 = "")
+    }
     var categories by remember { mutableStateOf(StarterCatalog.categories) }
     var allCourses by remember {
         mutableStateOf(StarterCatalog.courses + StarterCatalog.previewPendingHalalCourses)
@@ -270,6 +282,12 @@ fun GuestPreviewAppShell(
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(
+                                        onClick = { currentScreen = AppScreen.FounderAbout },
+                                        modifier = Modifier.testTag("topbar_founder_button"),
+                                    ) {
+                                        FounderAvatarMark(photoBase64 = founderPhotoBase64, size = 30.dp)
+                                    }
+                                    IconButton(
                                         onClick = { currentScreen = AppScreen.AiMasterclass },
                                         modifier = Modifier.testTag("topbar_ai_button"),
                                     ) {
@@ -373,6 +391,12 @@ fun GuestPreviewAppShell(
                                         onOpenCourse = { c -> currentScreen = AppScreen.CourseDetail(c) },
                                         onOpenHiringHub = { currentScreen = AppScreen.Tab(PrimaryTab.HIRING) },
                                         onOpenJobs = { currentScreen = AppScreen.JobsMarketplace },
+                                        founderPhotoBase64 = founderPhotoBase64,
+                                        onFounderPhotoUpdated = { b64 ->
+                                            onFounderPhotoUpdated(b64)
+                                            showPreviewToast("Founder photo updated & saved!")
+                                        },
+                                        onOpenFounderAbout = { currentScreen = AppScreen.FounderAbout },
                                     )
                                     PrimaryTab.LEARN -> CoursesScreen(
                                         categories = categories,
@@ -447,9 +471,9 @@ fun GuestPreviewAppShell(
                                     PrimaryTab.PROFILE -> ProfileScreen(
                                         brand = brand,
                                         strings = strings,
-                                        profile = previewUsers.first(),
+                                        profile = previewUsers.first().copy(displayName = displayName),
                                         userEmail = "Preview Mode — Sign in to sync to cloud",
-                                        userName = "Guest Explorer",
+                                        userName = displayName,
                                         role = UserRole.ADMIN,
                                         languageCode = languageCode,
                                         darkMode = darkMode,
@@ -465,8 +489,29 @@ fun GuestPreviewAppShell(
                                         },
                                         onSignOut = onExitGuestToSignIn,
                                         isGuestPreview = true,
+                                        userId = userId,
+                                        userBio = userBio,
+                                        founderPhotoBase64 = founderPhotoBase64,
+                                        onEditProfile = { name, bio ->
+                                            onEditProfile(name, bio)
+                                            showPreviewToast("Profile updated & saved locally!")
+                                        },
+                                        onOpenFounderAbout = { currentScreen = AppScreen.FounderAbout },
                                     )
                                 }
+                                AppScreen.FounderAbout -> FounderAboutScreen(
+                                    brand = brand,
+                                    founderPhotoBase64 = founderPhotoBase64,
+                                    onFounderPhotoUpdated = { b64 ->
+                                        onFounderPhotoUpdated(b64)
+                                        showPreviewToast(if (b64.isBlank()) "Restored default Founder photo" else "Founder photo saved!")
+                                    },
+                                    onAppLogoUpdated = { b64 ->
+                                        onAppLogoUpdated(b64)
+                                        showPreviewToast(if (b64.isBlank()) "Restored default Double RR logo" else "App logo updated everywhere!")
+                                    },
+                                    onBack = { currentScreen = AppScreen.Tab(PrimaryTab.HOME) },
+                                )
                                 AppScreen.AiMasterclass -> AiMasterclassScreen(
                                     flagshipCourse = publishedCourses.firstOrNull { it.categoryId == "ai_masterclass" } ?: publishedCourses.firstOrNull(),
                                     onStartCourse = { c -> currentScreen = AppScreen.CourseDetail(c) },
