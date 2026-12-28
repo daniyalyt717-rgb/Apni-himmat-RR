@@ -377,17 +377,15 @@ let __unsubTeacherApps = null;
 function getFirebaseBundle() {
   if (__firebaseBundlePromise) return __firebaseBundlePromise;
   __firebaseBundlePromise = (async () => {
-    const [appMod, authMod, fsMod, storageMod] = await Promise.all([
+    const [appMod, authMod, fsMod] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js')
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
     ]);
     const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
     const auth = authMod.getAuth(app);
     const db = fsMod.getFirestore(app);
-    const storage = storageMod.getStorage(app);
-    return { app, auth, db, storage, appMod, authMod, fsMod, storageMod };
+    return { app, auth, db, appMod, authMod, fsMod };
   })().catch((err) => {
     __firebaseBundlePromise = null;
     console.warn('Firebase CDN load failed:', err);
@@ -400,11 +398,13 @@ async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
   const fb = await getFirebaseBundle();
   if (!fb) return null;
   try {
-    const fileRef = fb.storageMod.ref(fb.storage, storagePath);
-    await fb.storageMod.uploadString(fileRef, dataUrl, 'data_url');
-    return await fb.storageMod.getDownloadURL(fileRef);
+    const storageMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js');
+    const storage = storageMod.getStorage(fb.app);
+    const fileRef = storageMod.ref(storage, storagePath);
+    await storageMod.uploadString(fileRef, dataUrl, 'data_url');
+    return await storageMod.getDownloadURL(fileRef);
   } catch (err) {
-    console.warn('Firebase Storage upload skipped (localStorage active):', err);
+    console.warn('Firebase Storage upload skipped:', err);
     return null;
   }
 }
@@ -443,35 +443,41 @@ async function deleteDocFromFirestore(collectionName, docId) {
 
 function friendlyAuthError(err) {
   const code = err?.code || '';
+  const suffix = code ? ` (${code})` : '';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-    return 'Incorrect email or password.';
+    return `Incorrect email or password.${suffix}`;
   }
   if (code === 'auth/email-already-in-use') {
-    return 'This email is already registered. Please Sign In.';
+    return `This email is already registered. Please Sign In.${suffix}`;
   }
   if (code === 'auth/weak-password') {
-    return 'Password must be at least 6 characters.';
+    return `Password must be at least 6 characters.${suffix}`;
   }
   if (code === 'auth/invalid-email') {
-    return 'Please enter a valid email address.';
+    return `Please enter a valid email address.${suffix}`;
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return `Email/Password Sign-In is disabled in Firebase Console. Enable it under Authentication > Sign-in method.${suffix}`;
   }
   if (code === 'auth/too-many-requests') {
-    return 'Too many attempts. Please wait a moment and try again.';
+    return `Too many attempts. Please wait a moment and try again.${suffix}`;
   }
   if (code === 'auth/popup-closed-by-user') {
-    return 'Sign-in popup was closed.';
+    return `Sign-in popup was closed.${suffix}`;
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return `This domain is not authorized in Firebase Console > Authentication > Settings > Authorized domains.${suffix}`;
   }
   if (code === 'auth/network-request-failed') {
-    return 'Network error. Please check your internet connection.';
+    return `Network error. Please check your internet connection.${suffix}`;
   }
-  return err?.message || 'Authentication failed. Please try again.';
+  return err?.message || `Authentication failed.${suffix}`;
 }
 
 /* ============================================================================
  * 2. STORAGE KEYS, SECURITY HELPERS & YOUTUBE VIDEO ID PARSER
  * ============================================================================ */
 const STORAGE_KEY = 'apni_himmat_rr_pwa_v3';
-const USERS_KEY = 'apni_himmat_rr_users_v2';
 
 function esc(value) {
   return String(value ?? '')
@@ -1698,17 +1704,7 @@ function saveState() {
   }
 }
 
-function loadUsers() {
-  try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; }
-}
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-async function ensureSeedAdminUser() {
-  // Real Firebase Auth & Firestore users/{uid} roles are used exclusively.
-  return;
-}
+// Legacy local-user storage removed: real Firebase Auth & Firestore users/{uid} are used exclusively.
 
 /* ============================================================================
  * 5. GLOBAL UI STATE, ROLE CHECKS & HELPERS
@@ -1734,6 +1730,9 @@ let paymentProofDraft = null; // { dataUrl, fileName }
 let upiCopiedFlag = false;
 let deferredInstallPrompt = null;
 let firebaseAuthInstance = null;
+let authErrorMsg = '';
+let authBusy = false;
+let pendingSignupName = '';
 
 function coursePriceText(c) {
   if (!c) return '₹99';
@@ -1884,6 +1883,8 @@ function navigate(newRoute, opts = {}) {
 
 function openAuthPage(tab = 'signin') {
   authTab = tab;
+  authErrorMsg = '';
+  authBusy = false;
   state.showAuthModalPage = true;
   render();
   window.scrollTo(0, 0);
@@ -2122,26 +2123,42 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
   if (__unsubUserDoc) { __unsubUserDoc(); __unsubUserDoc = null; }
   const userRef = fsMod.doc(db, 'users', fbUser.uid);
   const normEmail = (fbUser.email || '').toLowerCase();
+  const desiredName = String(fallbackName || pendingSignupName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner')).trim();
 
+  // Create users/{uid} with default role: "student" & serverTimestamp ONLY if doc does not already exist
+  let initialRole = 'student';
   try {
     const existing = await fsMod.getDoc(userRef);
     if (!existing.exists()) {
-      const initialProfile = {
+      await fsMod.setDoc(userRef, {
         uid: fbUser.uid,
-        name: fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
+        name: desiredName,
+        email: fbUser.email || normEmail,
         role: 'student',
         phone: '',
         bio: '',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      await fsMod.setDoc(userRef, initialProfile, { merge: true });
+        createdAt: fsMod.serverTimestamp()
+      });
+    } else {
+      const existingData = existing.data() || {};
+      const r = String(existingData.role || 'student').toLowerCase();
+      initialRole = r === 'admin' ? 'admin' : (r === 'teacher' ? 'teacher' : 'student');
     }
   } catch (err) {
-    console.warn('Initial users/{uid} check warning:', err);
+    console.warn('users/{uid} Firestore read/create warning:', err);
   }
 
   let prevIsAdmin = null;
+  state.sessionUser = {
+    uid: fbUser.uid,
+    name: desiredName,
+    email: normEmail,
+    role: initialRole,
+    phone: '',
+    bio: '',
+    provider: fbUser.providerData?.[0]?.providerId || 'firebase'
+  };
+
   __unsubUserDoc = fsMod.onSnapshot(
     userRef,
     (snap) => {
@@ -2150,7 +2167,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const safeRole = firestoreRole === 'admin' ? 'admin' : (firestoreRole === 'teacher' ? 'teacher' : 'student');
       state.sessionUser = {
         uid: fbUser.uid,
-        name: d.name || fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
+        name: d.name || desiredName,
         email: normEmail,
         role: safeRole,
         phone: d.phone || '',
@@ -2167,18 +2184,10 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
     },
     (err) => {
       console.warn('users/{uid} listener warning:', err);
-      state.sessionUser = {
-        uid: fbUser.uid,
-        name: fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
-        email: normEmail,
-        role: 'student',
-        phone: '',
-        bio: '',
-        provider: fbUser.providerData?.[0]?.providerId || 'firebase'
-      };
       render();
     }
   );
+  return initialRole;
 }
 
 async function attachAuthListener() {
@@ -2202,73 +2211,119 @@ async function attachAuthListener() {
 }
 
 async function handleSignUp(name, email, password) {
-  if (!name.trim() || !email.includes('@') || password.length < 6) {
-    return toast('Enter full name, valid email, and password (6+ characters).', true);
+  const cleanName = String(name || '').trim();
+  const normEmail = String(email || '').trim().toLowerCase();
+  authErrorMsg = '';
+  if (!cleanName || !normEmail.includes('@') || String(password || '').length < 6) {
+    authErrorMsg = 'Enter full name, valid email, and password (6+ characters).';
+    render();
+    return toast(authErrorMsg, true);
   }
-  const normEmail = email.trim().toLowerCase();
+  authBusy = true;
+  pendingSignupName = cleanName;
+  render();
   const fb = await getFirebaseBundle();
   if (!fb) {
-    return toast('Unable to reach Firebase. Please check your internet connection.', true);
+    authBusy = false;
+    pendingSignupName = '';
+    authErrorMsg = 'Firebase SDK failed to load from CDN. Check your internet connection or ad blocker.';
+    render();
+    return toast(authErrorMsg, true);
   }
   try {
     const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, normEmail, password);
-    await fb.authMod.updateProfile(cred.user, { displayName: name.trim() });
-    // Create Firestore users/{uid} with default role: "student" (never expose admin email)
-    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'users', cred.user.uid), {
-      uid: cred.user.uid,
-      name: name.trim(),
-      role: 'student',
-      phone: '',
-      bio: '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
+    try { await fb.authMod.updateProfile(cred.user, { displayName: cleanName }); } catch {}
+    // Ensure Firestore users/{uid} exists with default role: "student" & serverTimestamp (do not overwrite role if doc exists)
+    const userRef = fb.fsMod.doc(fb.db, 'users', cred.user.uid);
+    const snap = await fb.fsMod.getDoc(userRef);
+    if (!snap.exists()) {
+      await fb.fsMod.setDoc(userRef, {
+        uid: cred.user.uid,
+        name: cleanName,
+        email: cred.user.email || normEmail,
+        role: 'student',
+        phone: '',
+        bio: '',
+        createdAt: fb.fsMod.serverTimestamp()
+      });
+    }
+    pendingSignupName = '';
+    authBusy = false;
+    authErrorMsg = '';
     state.showAuthModalPage = false;
     route = 'home';
-    await syncSignedInUserProfile(fb, cred.user, name.trim());
+    await syncSignedInUserProfile(fb, cred.user, cleanName);
     render();
-    return toast(`Account created! ID: ${cred.user.uid.slice(0, 10)}`);
+    return toast(`Account created! UID: ${cred.user.uid.slice(0, 10)}`);
   } catch (err) {
-    return toast(friendlyAuthError(err), true);
+    pendingSignupName = '';
+    authBusy = false;
+    authErrorMsg = friendlyAuthError(err);
+    render();
+    return toast(authErrorMsg, true);
   }
 }
 
 async function handleSignIn(email, password) {
-  if (!email.includes('@') || !password) {
-    return toast('Enter your email and password.', true);
+  const normEmail = String(email || '').trim().toLowerCase();
+  authErrorMsg = '';
+  if (!normEmail.includes('@') || !password) {
+    authErrorMsg = 'Enter your email and password.';
+    render();
+    return toast(authErrorMsg, true);
   }
-  const normEmail = email.trim().toLowerCase();
+  authBusy = true;
+  render();
   const fb = await getFirebaseBundle();
   if (!fb) {
-    return toast('Unable to reach Firebase. Please check your internet connection.', true);
+    authBusy = false;
+    authErrorMsg = 'Firebase SDK failed to load from CDN. Check your internet connection or ad blocker.';
+    render();
+    return toast(authErrorMsg, true);
   }
   try {
     const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, normEmail, password);
+    const role = await syncSignedInUserProfile(fb, cred.user);
+    authBusy = false;
+    authErrorMsg = '';
     state.showAuthModalPage = false;
     route = 'home';
-    await syncSignedInUserProfile(fb, cred.user);
     render();
-    return toast('Signed in.');
+    return toast(role === 'admin' ? 'Signed in as Admin.' : 'Signed in.');
   } catch (err) {
-    return toast(friendlyAuthError(err), true);
+    authBusy = false;
+    authErrorMsg = friendlyAuthError(err);
+    render();
+    return toast(authErrorMsg, true);
   }
 }
 
 async function handleGoogleSignIn() {
+  authErrorMsg = '';
+  authBusy = true;
+  render();
   const fb = await getFirebaseBundle();
   if (!fb) {
-    return toast('Unable to reach Firebase. Please check your internet connection.', true);
+    authBusy = false;
+    authErrorMsg = 'Firebase SDK failed to load from CDN. Check your internet connection or ad blocker.';
+    render();
+    return toast(authErrorMsg, true);
   }
   try {
     const provider = new fb.authMod.GoogleAuthProvider();
     const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
+    const role = await syncSignedInUserProfile(fb, cred.user, cred.user.displayName || 'Learner');
+    authBusy = false;
+    authErrorMsg = '';
     state.showAuthModalPage = false;
     route = 'home';
-    await syncSignedInUserProfile(fb, cred.user, cred.user.displayName || 'Learner');
     render();
-    return toast('Signed in with Google.');
+    return toast(role === 'admin' ? 'Signed in as Admin.' : 'Signed in with Google.');
   } catch (err) {
-    return toast(friendlyAuthError(err), true);
+    authBusy = false;
+    authErrorMsg = friendlyAuthError(err);
+    render();
+    return toast(authErrorMsg, true);
   }
 }
 
@@ -2434,9 +2489,14 @@ function renderAuth() {
           </div>
 
           <div class="grid grid-cols-2 p-1 rounded-xl bg-navy/70 border border-white/10">
-            <button onclick="authTab='signin';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signin' ? 'bg-gold text-navy shadow' : 'text-slate-300'}">${esc(tr.signIn)}</button>
-            <button onclick="authTab='signup';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signup' ? 'bg-gold text-navy shadow' : 'text-slate-300'}">${esc(tr.signUp)}</button>
+            <button onclick="authTab='signin';authErrorMsg='';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signin' ? 'bg-gold text-navy shadow' : 'text-slate-300'}">${esc(tr.signIn)}</button>
+            <button onclick="authTab='signup';authErrorMsg='';render();" class="py-2 rounded-lg text-xs font-bold transition ${authTab==='signup' ? 'bg-gold text-navy shadow' : 'text-slate-300'}">${esc(tr.signUp)}</button>
           </div>
+
+          ${authErrorMsg ? `
+            <div role="alert" class="p-3 rounded-xl bg-red-600/20 border border-red-400/60 text-red-200 text-xs font-semibold leading-snug">
+              ⚠️ ${esc(authErrorMsg)}
+            </div>` : ''}
 
           <form onsubmit="event.preventDefault(); ${authTab==='signup'
             ? "handleSignUp(this.name.value, this.email.value, this.password.value)"
@@ -2457,9 +2517,11 @@ function renderAuth() {
               <input name="password" type="password" required minlength="6" placeholder="••••••••"
                 class="w-full h-12 px-4 rounded-xl bg-navy/75 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-gold text-sm" />
             </div>
-            <button type="submit"
-              class="w-full h-12 rounded-xl bg-gold hover:bg-amber-400 text-navy font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
-              ${authTab === 'signup' ? esc(tr.createAccountBtn) : esc(tr.signIn)}
+            <button type="submit" ${authBusy ? 'disabled' : ''}
+              class="w-full h-12 rounded-xl bg-gold hover:bg-amber-400 disabled:opacity-60 text-navy font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
+              ${authBusy
+                ? (authTab === 'signup' ? 'Creating account...' : 'Signing in...')
+                : (authTab === 'signup' ? esc(tr.createAccountBtn) : esc(tr.signIn))}
             </button>
           </form>
 
@@ -3114,11 +3176,7 @@ function renderAdmin() {
   const tr = t();
   const pendingApps = state.teacherApps.filter(a => a.status === 'PENDING');
   const pendingCourses = state.courses.filter(c => c.status === 'PENDING_HALAL_REVIEW');
-  const allUsers = loadUsers();
-  const approvedTeachers = Array.from(new Set([
-    ...(state.approvedTeacherKeys || []),
-    ...allUsers.filter(u => u.role === 'TEACHER').map(u => u.email)
-  ]));
+  const approvedTeachers = Array.from(new Set(state.approvedTeacherKeys || []));
 
   return `
     <div class="p-4 space-y-4 fade-in">
@@ -4122,10 +4180,16 @@ function render() {
     </div>`;
 }
 
-// Register updated v3 Service Worker
+// Register updated v8 Service Worker and force phones to refresh when a new version activates
 if ('serviceWorker' in navigator) {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
@@ -4140,6 +4204,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && activeVideoModal) closeVideoModal();
 });
+
+// Clear any legacy local-only demo user accounts (e.g. AHRR-...) so phones use real Firebase Auth exclusively
+try { localStorage.removeItem('apni_himmat_rr_users_v2'); } catch {}
 
 // Initialize live Firebase Auth & Firestore listeners and launch cleanly
 syncSplashText();
