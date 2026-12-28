@@ -363,16 +363,32 @@ const WHATSAPP_SUPPORT_URL =
 const OFFICIAL_UPI_ID = '7361904475@ybl';
 const UPI_QR_IMAGE = './assets/upi-qr-code.jpg';
 
-function buildPaymentWhatsAppUrl(courseTitle, priceText) {
-  const msg = `Hello Ragib Rehan, I have paid for the course [${courseTitle}] (${priceText}) via UPI (${OFFICIAL_UPI_ID}). I am attaching my payment screenshot for verification.`;
+const APP_SHARE_URL = 'https://daniyalyt717-rgb.github.io/Apni-himmat-RR/pwa/index.html';
+
+function buildPaymentWhatsAppUrl(courseTitle, priceText, extraNote = '') {
+  const suffix = extraNote ? ` ${extraNote}` : '';
+  const msg = `Hello Ragib Rehan, I have paid for the course [${courseTitle}] (${priceText}) via UPI (${OFFICIAL_UPI_ID}).${suffix} I am attaching my payment screenshot for verification.`;
   return `https://wa.me/917361904475?text=${encodeURIComponent(msg)}`;
+}
+
+function generateReferralCode(uid) {
+  const cleaned = String(uid || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  return 'RR' + (cleaned.slice(0, 6) || Math.random().toString(36).slice(2, 8).toUpperCase());
+}
+
+function buildReferralWhatsAppUrl(code) {
+  const msg = `Apni Himmat RR par mere referral code ${code} se sign up karein aur apne pehle course par ₹15 ki chhoot paayein! App link: ${APP_SHARE_URL}`;
+  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
 }
 
 let __firebaseBundlePromise = null;
 let __unsubDemoSetting = null;
+let __unsubBannerSetting = null;
 let __unsubCourses = null;
 let __unsubUserDoc = null;
 let __unsubTeacherApps = null;
+let __unsubReferrals = null;
+let __unsubAllUsers = null;
 
 function getFirebaseBundle() {
   if (__firebaseBundlePromise) return __firebaseBundlePromise;
@@ -681,7 +697,7 @@ const I18N = {
     adminPanelSub: 'Approve teachers, grant roles, and manage courses',
     adminAccessNote: 'Admin Panel',
     adminDemoHint: 'Sign in with an authorized account to access management tools.',
-    adminTabs: ['Overview', 'Teachers', 'Courses', 'Categories', 'Brand', 'Notices'],
+    adminTabs: ['Overview', 'Teachers', 'Courses', 'Categories', 'Brand', 'Notices', 'Referrals / Wallet'],
     manualGrantTitle: 'Manual Teacher Access (WhatsApp Approvals)',
     manualGrantSub: 'Enter an Email or User ID to immediately grant the Teacher role.',
     grantTeacherBtn: 'Grant Teacher Role',
@@ -774,7 +790,38 @@ const I18N = {
     trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... or https://youtu.be/...',
     trialAdminSave: 'Save',
     trialSavedToast: 'Trial video saved.',
-    trialInvalidToast: 'Please enter a valid YouTube link or Video ID.'
+    trialInvalidToast: 'Please enter a valid YouTube link or Video ID.',
+    referEarnTitle: 'Refer & Earn',
+    walletPointsLabel: 'Wallet Points',
+    walletValueSub: '1 Point = ₹1 Discount',
+    yourRefCodeLabel: 'Your Referral Code',
+    shareWhatsAppBtn: 'Share on WhatsApp',
+    referRuleText: 'Refer a friend: Your friend gets ₹15 off their first course, and you earn 15 points (₹15) once they buy!',
+    refCodeOptionalLabel: 'Referral Code (Optional)',
+    refCodePlaceholder: 'e.g., RR1A2B3C',
+    applyRefDiscount: 'Apply ₹15 First-Course Referral Discount',
+    useWalletPoints: 'Redeem Wallet Points',
+    finalPayableLabel: 'Final Payable',
+    bannerManagerTitle: 'Banner / Ad Manager',
+    bannerActiveLabel: 'Show Banner on Home Screen',
+    bannerTextLabel: 'Banner Text',
+    bannerImgLabel: 'Optional Banner Image URL',
+    bannerLinkLabel: 'Click Link URL (optional)',
+    bannerColorLabel: 'Background Color',
+    bannerSaveBtn: 'Save Banner',
+    bannerSavedToast: 'Banner settings saved.',
+    refTabTitle: 'Pending Referrals',
+    refApproveBtn: 'Approve (+15 Points)',
+    refApprovedBadge: 'Approved',
+    noReferralsYet: 'No referral records yet.',
+    walletAdjustTitle: 'Adjust User Wallet Points',
+    faqTitle: 'Frequently Asked Questions (FAQ)',
+    faqItems: [
+      ['How quickly is a course activated after payment?', 'After you send your payment screenshot on WhatsApp (+91 7361904475), our team verifies it and unlocks your course within 15–30 minutes (usually faster during daytime).'],
+      ['When and how do I get ₹15 referral points?', 'Share your referral code from Profile. When your friend enters it during Sign Up and completes their first paid course purchase, Admin approves the referral and 15 points (₹15) are added to your wallet.'],
+      ['Will the classes run smoothly on a mobile phone?', 'Yes! Apni Himmat RR is built mobile-first as a lightweight PWA so videos, lessons, and PDFs play smoothly inside the app on Android phones.'],
+      ['How can I contact support for help?', 'Tap the green WhatsApp button above or message +91 7361904475 anytime for enrollment, payment, or technical help.', true]
+    ]
   },
   hi: {
     dir: 'ltr',
@@ -870,7 +917,7 @@ const I18N = {
     adminPanelSub: 'शिक्षकों को स्वीकृति दें और कोर्स प्रबंधित करें',
     adminAccessNote: 'संस्थापक व्यवस्थापक पहुंच',
     adminDemoHint: 'डेमो मोड में व्यवस्थापक पैनल खोलने के लिए व्यवस्थापक खाते से साइन इन करें।',
-    adminTabs: ['सारांश', 'शिक्षक', 'कोर्स', 'श्रेणियां', 'ब्रांड', 'सूचनाएं'],
+    adminTabs: ['सारांश', 'शिक्षक', 'कोर्स', 'श्रेणियां', 'ब्रांड', 'सूचनाएं', 'रेफरल / वॉलेट'],
     manualGrantTitle: 'मैनुअल शिक्षक पहुंच (व्हाट्सएप अनुमोदन)',
     manualGrantSub: 'शिक्षक भूमिका तुरंत देने के लिए ईमेल या यूज़र आईडी दर्ज करें।',
     grantTeacherBtn: 'शिक्षक भूमिका दें',
@@ -963,7 +1010,38 @@ const I18N = {
     trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... या https://youtu.be/...',
     trialAdminSave: 'सेव करें',
     trialSavedToast: 'ट्रायल वीडियो सेव हो गया।',
-    trialInvalidToast: 'कृपया सही YouTube लिंक या वीडियो आईडी दर्ज करें।'
+    trialInvalidToast: 'कृपया सही YouTube लिंक या वीडियो आईडी दर्ज करें।',
+    referEarnTitle: 'रेफर करें और कमाएं',
+    walletPointsLabel: 'वॉलेट पॉइंट्स',
+    walletValueSub: '1 पॉइंट = ₹1 छूट',
+    yourRefCodeLabel: 'आपका रेफरल कोड',
+    shareWhatsAppBtn: 'WhatsApp पर शेयर करें',
+    referRuleText: 'अपने दोस्त को रेफर करें: दोस्त को पहले कोर्स पर ₹15 की छूट मिलेगी और कोर्स खरीदने पर आपको 15 पॉइंट्स (₹15) मिलेंगे!',
+    refCodeOptionalLabel: 'रेफरल कोड (वैकल्पिक)',
+    refCodePlaceholder: 'जैसे: RR1A2B3C',
+    applyRefDiscount: '₹15 प्रथम कोर्स रेफरल छूट लागू करें',
+    useWalletPoints: 'वॉलेट पॉइंट्स इस्तेमाल करें',
+    finalPayableLabel: 'अंतिम भुगतान राशि',
+    bannerManagerTitle: 'बैनर / विज्ञापन मैनेजर',
+    bannerActiveLabel: 'होम स्क्रीन पर बैनर दिखाएं',
+    bannerTextLabel: 'बैनर टेक्स्ट',
+    bannerImgLabel: 'वैकल्पिक बैनर इमेज URL',
+    bannerLinkLabel: 'क्लिक लिंक URL (वैकल्पिक)',
+    bannerColorLabel: 'बैकग्राउंड रंग',
+    bannerSaveBtn: 'बैनर सेव करें',
+    bannerSavedToast: 'बैनर सेटिंग्स सेव हो गईं।',
+    refTabTitle: 'लंबित रेफरल',
+    refApproveBtn: 'मंज़ूर करें (+15 पॉइंट्स)',
+    refApprovedBadge: 'मंज़ूर',
+    noReferralsYet: 'अभी कोई रेफरल रिकॉर्ड नहीं है।',
+    walletAdjustTitle: 'यूज़र वॉलेट पॉइंट्स बदलें',
+    faqTitle: 'अक्सर पूछे जाने वाले सवाल (FAQ)',
+    faqItems: [
+      ['पेमेंट के बाद कोर्स कितनी देर में चालू होगा?', 'WhatsApp (+91 7361904475) पर पेमेंट स्क्रीनशॉट भेजने के बाद हमारी टीम जांच करके 15–30 मिनट में आपका कोर्स चालू कर देती है।'],
+      ['रेफरल पॉइंट्स (₹15) कब और कैसे मिलते हैं?', 'प्रोफ़ाइल से अपना रेफरल कोड शेयर करें। जब आपका दोस्त साइन अप में कोड डालकर पहला कोर्स खरीदता है, तो एडमिन वेरिफिकेशन के बाद आपके वॉलेट में 15 पॉइंट्स (₹15) जुड़ जाते हैं।'],
+      ['क्या क्लास मोबाइल में आराम से चलेगी?', 'जी हाँ! Apni Himmat RR खासतौर पर मोबाइल के लिए बना हल्का PWA ऐप है, जिससे सभी वीडियो क्लास और नोट्स फोन में आसानी से चलते हैं।'],
+      ['मदद के लिए कैसे संपर्क करें?', 'किसी भी सहायता या पेमेंट वेरिफिकेशन के लिए ऊपर दिए गए हरे WhatsApp बटन पर क्लिक करें या +91 7361904475 पर मैसेज करें।', true]
+    ]
   },
   ur: {
     dir: 'rtl',
@@ -1059,7 +1137,7 @@ const I18N = {
     adminPanelSub: 'اساتذہ کی منظوری دیں اور کورسز سنبھالیں',
     adminAccessNote: 'بانی ایڈمن رسائی',
     adminDemoHint: 'ڈیمو موڈ میں ایڈمن پینل کھولنے کے لیے ایڈمن اکاؤنٹ سے لاگ ان کریں۔',
-    adminTabs: ['جائزہ', 'اساتذہ', 'کورسز', 'زمرے', 'برانڈ', 'اعلانات'],
+    adminTabs: ['جائزہ', 'اساتذہ', 'کورسز', 'زمرے', 'برانڈ', 'اعلانات', 'ریفرل / والٹ'],
     manualGrantTitle: 'دستی ٹیچر رسائی (واٹس ایپ منظوری)',
     manualGrantSub: 'ٹیچر رول فوری دینے کے لیے ای میل یا صارف آئی ڈی لکھیں۔',
     grantTeacherBtn: 'ٹیچر رول دیں',
@@ -1152,7 +1230,38 @@ const I18N = {
     trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... یا https://youtu.be/...',
     trialAdminSave: 'محفوظ کریں',
     trialSavedToast: 'ٹرائل ویڈیو محفوظ ہو گئی۔',
-    trialInvalidToast: 'براہ کرم درست YouTube لنک یا ویڈیو آئی ڈی درج کریں۔'
+    trialInvalidToast: 'براہ کرم درست YouTube لنک یا ویڈیو آئی ڈی درج کریں۔',
+    referEarnTitle: 'ریفر کریں اور کمائیں',
+    walletPointsLabel: 'والٹ پوائنٹس',
+    walletValueSub: '1 پوائنٹ = ₹1 رعایت',
+    yourRefCodeLabel: 'آپ کا ریفرل کوڈ',
+    shareWhatsAppBtn: 'WhatsApp پر شیئر کریں',
+    referRuleText: 'اپنے دوست کو ریفر کریں: دوست کو پہلے کورس پر ₹15 رعایت اور خریداری پر آپ کو 15 پوائنٹس (₹15) ملیں گے!',
+    refCodeOptionalLabel: 'ریفرل کوڈ (اختیاری)',
+    refCodePlaceholder: 'مثال: RR1A2B3C',
+    applyRefDiscount: '₹15 ریفرل رعایت لاگو کریں',
+    useWalletPoints: 'والٹ پوائنٹس استعمال کریں',
+    finalPayableLabel: 'آخری رقم',
+    bannerManagerTitle: 'بینر / اشتہار مینیجر',
+    bannerActiveLabel: 'ہوم اسکرین پر بینر دکھائیں',
+    bannerTextLabel: 'بینر متن',
+    bannerImgLabel: 'اختیاری بینر تصویر URL',
+    bannerLinkLabel: 'لنک URL (اختیاری)',
+    bannerColorLabel: 'پس منظر رنگ',
+    bannerSaveBtn: 'بینر محفوظ کریں',
+    bannerSavedToast: 'بینر محفوظ ہو گیا۔',
+    refTabTitle: 'زیر التوا ریفرلز',
+    refApproveBtn: 'منظور کریں (+15 پوائنٹس)',
+    refApprovedBadge: 'منظور شدہ',
+    noReferralsYet: 'ابھی کوئی ریفرل نہیں ہے۔',
+    walletAdjustTitle: 'والٹ پوائنٹس تبدیل کریں',
+    faqTitle: 'اکثر پوچھے گئے سوالات (FAQ)',
+    faqItems: [
+      ['پیمنٹ کے بعد کورس کتنی دیر میں چالو ہوگا؟', 'WhatsApp (+91 7361904475) پر اسکرین شاٹ بھیجنے کے بعد 15 سے 30 منٹ میں تصدیق کر کے کورس چالو کر دیا جاتا ہے۔'],
+      ['ریفرل پوائنٹس (₹15) کب اور کیسے ملتے ہیں؟', 'اپنا کوڈ دوست کے ساتھ شیئر کریں۔ جب وہ سائن اپ میں کوڈ لگا کر پہلا کورس خریدے گا تو ایڈمن کی منظوری کے بعد آپ کو 15 پوائنٹس (₹15) ملیں گے۔'],
+      ['کیا کلاس موبائل میں آسانی سے چلے گی؟', 'جی ہاں، یہ ہلکی موبائل فرسٹ ایپ ہے، ویڈیوز اور اسباق اینڈرائیڈ فون پر آسانی سے چلتے ہیں۔'],
+      ['مدد کے لیے کیسے رابطہ کریں؟', 'کسی بھی مدد کے لیے اوپر دیے گئے سبز WhatsApp بٹن پر کلک کریں یا +91 7361904475 پر میسج کریں۔', true]
+    ]
   },
   ar: {
     dir: 'rtl',
@@ -1248,7 +1357,7 @@ const I18N = {
     adminPanelSub: 'اعتماد المعلمين ومنح الصلاحيات وإدارة الدورات',
     adminAccessNote: 'دخول المؤسس والإدارة',
     adminDemoHint: 'سجّل الدخول بحساب الإدارة لفتح لوحة التحكم في الوضع التجريبي.',
-    adminTabs: ['نظرة عامة', 'المعلمون', 'الدورات', 'الأقسام', 'الهوية', 'الإعلانات'],
+    adminTabs: ['نظرة عامة', 'المعلمون', 'الدورات', 'الأقسام', 'الهوية', 'الإعلانات', 'الإحالات / المحفظة'],
     manualGrantTitle: 'منح صلاحية المعلم يدوياً',
     manualGrantSub: 'أدخل البريد أو المعرّف لمنح دور المعلم فوراً.',
     grantTeacherBtn: 'منح دور المعلم',
@@ -1341,7 +1450,38 @@ const I18N = {
     trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... أو https://youtu.be/...',
     trialAdminSave: 'حفظ',
     trialSavedToast: 'تم حفظ الفيديو التجريبي.',
-    trialInvalidToast: 'يرجى إدخال رابط YouTube أو معرف فيديو صحيح.'
+    trialInvalidToast: 'يرجى إدخال رابط YouTube أو معرف فيديو صحيح.',
+    referEarnTitle: 'ادعُ واربح',
+    walletPointsLabel: 'نقاط المحفظة',
+    walletValueSub: '1 نقطة = خصم ₹1',
+    yourRefCodeLabel: 'رمز الإحالة الخاص بك',
+    shareWhatsAppBtn: 'مشاركة عبر واتساب',
+    referRuleText: 'ادعُ صديقك: يحصل صديقك على خصم ₹15 على أول دورة وتحصل أنت على 15 نقطة (₹15) بعد الشراء!',
+    refCodeOptionalLabel: 'رمز الإحالة (اختياري)',
+    refCodePlaceholder: 'مثال: RR1A2B3C',
+    applyRefDiscount: 'تطبيق خصم الإحالة ₹15',
+    useWalletPoints: 'استخدام نقاط المحفظة',
+    finalPayableLabel: 'المبلغ النهائي',
+    bannerManagerTitle: 'إدارة البانر والإعلانات',
+    bannerActiveLabel: 'عرض البانر في الصفحة الرئيسية',
+    bannerTextLabel: 'نص البانر',
+    bannerImgLabel: 'رابط صورة البانر (اختياري)',
+    bannerLinkLabel: 'رابط النقر (اختياري)',
+    bannerColorLabel: 'لون الخلفية',
+    bannerSaveBtn: 'حفظ البانر',
+    bannerSavedToast: 'تم حفظ إعدادات البانر.',
+    refTabTitle: 'الإحالات المعلقة',
+    refApproveBtn: 'اعتماد (+15 نقطة)',
+    refApprovedBadge: 'معتمد',
+    noReferralsYet: 'لا توجد إحالات بعد.',
+    walletAdjustTitle: 'تعديل نقاط محفظة المستخدم',
+    faqTitle: 'الأسئلة الشائعة (FAQ)',
+    faqItems: [
+      ['كم يستغرق تفعيل الدورة بعد الدفع؟', 'بعد إرسال لقطة شاشة الدفع عبر واتساب (+91 7361904475)، يتم التحقق وتفعيل الدورة خلال 15–30 دقيقة.'],
+      ['متى وكيف أحصل على نقاط الإحالة (₹15)؟', 'شارك رمز الإحالة الخاص بك من الملف الشخصي، وعند شراء صديقك لأول دورة بعد التسجيل بالرمز يعتمد المشرف النقاط فتُضاف 15 نقطة لمحفظتك.'],
+      ['هل تعمل الدروس بسلاسة على الجوال؟', 'نعم، التطبيق مصمم للهاتف المحمول ويعمل بسلاسة داخل المتصفح أو كـ PWA على أندرويد.'],
+      ['كيف أتواصل مع الدعم للمساعدة؟', 'اضغط على زر واتساب الأخضر أعلاه أو راسلنا على +91 7361904475.', true]
+    ]
   }
 };
 
@@ -1584,6 +1724,9 @@ const DEFAULT_STATE = () => ({
   approvedTeacherKeys: [], // Emails or User IDs manually granted via WhatsApp approval or approved from queue
   paymentSubmissions: [],  // Saved UPI payment screenshot verifications (ready for Admin Dashboard later)
   trialVideoUrl: '',       // Admin-managed YouTube URL for Free Trial / Demo Class
+  topBanner: { active: false, text: '', imageUrl: '', linkUrl: '', bgColor: '#16a34a' },
+  referrals: [],
+  allUsersAdmin: [],
   qa: {},
   auditLogs: [
     { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v4 initialized.' }
@@ -1728,6 +1871,9 @@ let activePaymentCourseId = null;
 let prevRouteBeforePayment = 'learn';
 let paymentProofDraft = null; // { dataUrl, fileName }
 let upiCopiedFlag = false;
+let bannerDismissed = false;
+let checkoutApplyRefDiscount = false;
+let checkoutUseWalletPoints = false;
 let deferredInstallPrompt = null;
 let firebaseAuthInstance = null;
 let authErrorMsg = '';
@@ -2028,6 +2174,8 @@ async function initOptionalFirebaseAuth() {
 function stopPrivateListeners() {
   if (__unsubUserDoc) { __unsubUserDoc(); __unsubUserDoc = null; }
   if (__unsubTeacherApps) { __unsubTeacherApps(); __unsubTeacherApps = null; }
+  if (__unsubReferrals) { __unsubReferrals(); __unsubReferrals = null; }
+  if (__unsubAllUsers) { __unsubAllUsers(); __unsubAllUsers = null; }
 }
 
 async function startPublicFirestoreSync() {
@@ -2088,6 +2236,33 @@ async function startPublicFirestoreSync() {
       console.warn('courses subscribe skipped:', err);
     }
   }
+
+  // 3. Live Admin-Controlled Top Banner (settings/banner)
+  if (!__unsubBannerSetting) {
+    try {
+      __unsubBannerSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'banner'),
+        (snap) => {
+          if (snap.exists()) {
+            const b = snap.data() || {};
+            state.topBanner = {
+              active: Boolean(b.active),
+              text: String(b.text || ''),
+              imageUrl: String(b.imageUrl || ''),
+              linkUrl: String(b.linkUrl || ''),
+              bgColor: String(b.bgColor || '#16a34a')
+            };
+            bannerDismissed = false;
+            saveState();
+            render();
+          }
+        },
+        (err) => console.warn('settings/banner listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/banner subscribe skipped:', err);
+    }
+  }
 }
 
 async function attachTeacherAppsListener(fb, isUserAdmin, uid) {
@@ -2118,6 +2293,46 @@ async function attachTeacherAppsListener(fb, isUserAdmin, uid) {
   }
 }
 
+async function attachAdminReferralListeners(fb, isUserAdmin) {
+  if (__unsubReferrals) { __unsubReferrals(); __unsubReferrals = null; }
+  if (__unsubAllUsers) { __unsubAllUsers(); __unsubAllUsers = null; }
+  if (!isUserAdmin) {
+    state.referrals = [];
+    state.allUsersAdmin = [];
+    return;
+  }
+  const { db, fsMod } = fb;
+  try {
+    __unsubReferrals = fsMod.onSnapshot(
+      fsMod.collection(db, 'referrals'),
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ ...(d.data() || {}), id: d.id }));
+        list.sort((a, b) => String(b.createdAt?.seconds || b.createdAt || '').localeCompare(String(a.createdAt?.seconds || a.createdAt || '')));
+        state.referrals = list;
+        render();
+      },
+      (err) => console.warn('referrals listener warning:', err)
+    );
+  } catch (err) {
+    console.warn('referrals subscribe skipped:', err);
+  }
+  try {
+    __unsubAllUsers = fsMod.onSnapshot(
+      fsMod.collection(db, 'users'),
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ ...(d.data() || {}), uid: d.id }));
+        state.allUsersAdmin = list;
+        render();
+      },
+      (err) => console.warn('users admin listener warning:', err)
+    );
+  } catch (err) {
+    console.warn('users admin subscribe skipped:', err);
+  }
+}
+
 async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
   const { db, fsMod } = fb;
   if (__unsubUserDoc) { __unsubUserDoc(); __unsubUserDoc = null; }
@@ -2130,11 +2345,15 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
   try {
     const existing = await fsMod.getDoc(userRef);
     if (!existing.exists()) {
+      const ownCode = generateReferralCode(fbUser.uid);
       await fsMod.setDoc(userRef, {
         uid: fbUser.uid,
         name: desiredName,
         email: fbUser.email || normEmail,
         role: 'student',
+        referralCode: ownCode,
+        walletPoints: 0,
+        referredBy: '',
         phone: '',
         bio: '',
         createdAt: fsMod.serverTimestamp()
@@ -2143,6 +2362,14 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const existingData = existing.data() || {};
       const r = String(existingData.role || 'student').toLowerCase();
       initialRole = r === 'admin' ? 'admin' : (r === 'teacher' ? 'teacher' : 'student');
+      // Backfill referralCode / walletPoints / referredBy ONLY if missing (never touch role/createdAt)
+      const patch = {};
+      if (!existingData.referralCode) patch.referralCode = generateReferralCode(fbUser.uid);
+      if (typeof existingData.walletPoints !== 'number') patch.walletPoints = 0;
+      if (typeof existingData.referredBy !== 'string') patch.referredBy = '';
+      if (Object.keys(patch).length) {
+        await fsMod.setDoc(userRef, patch, { merge: true });
+      }
     }
   } catch (err) {
     console.warn('users/{uid} Firestore read/create warning:', err);
@@ -2154,6 +2381,9 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
     name: desiredName,
     email: normEmail,
     role: initialRole,
+    referralCode: generateReferralCode(fbUser.uid),
+    walletPoints: 0,
+    referredBy: '',
     phone: '',
     bio: '',
     provider: fbUser.providerData?.[0]?.providerId || 'firebase'
@@ -2170,6 +2400,9 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
         name: d.name || desiredName,
         email: normEmail,
         role: safeRole,
+        referralCode: d.referralCode || generateReferralCode(fbUser.uid),
+        walletPoints: Number(d.walletPoints || 0),
+        referredBy: String(d.referredBy || ''),
         phone: d.phone || '',
         bio: d.bio || '',
         provider: fbUser.providerData?.[0]?.providerId || 'firebase'
@@ -2177,6 +2410,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       if (prevIsAdmin !== (safeRole === 'admin')) {
         prevIsAdmin = (safeRole === 'admin');
         attachTeacherAppsListener(fb, prevIsAdmin, fbUser.uid);
+        attachAdminReferralListeners(fb, prevIsAdmin);
       }
       if (!prevIsAdmin && route === 'admin') route = 'home';
       saveState();
@@ -2210,9 +2444,10 @@ async function attachAuthListener() {
   });
 }
 
-async function handleSignUp(name, email, password) {
+async function handleSignUp(name, email, password, referralCode = '') {
   const cleanName = String(name || '').trim();
   const normEmail = String(email || '').trim().toLowerCase();
+  const cleanRefCode = String(referralCode || '').trim().toUpperCase();
   authErrorMsg = '';
   if (!cleanName || !normEmail.includes('@') || String(password || '').length < 6) {
     authErrorMsg = 'Enter full name, valid email, and password (6+ characters).';
@@ -2236,16 +2471,32 @@ async function handleSignUp(name, email, password) {
     // Ensure Firestore users/{uid} exists with default role: "student" & serverTimestamp (do not overwrite role if doc exists)
     const userRef = fb.fsMod.doc(fb.db, 'users', cred.user.uid);
     const snap = await fb.fsMod.getDoc(userRef);
+    const ownCode = generateReferralCode(cred.user.uid);
+    const safeReferredBy = cleanRefCode && cleanRefCode !== ownCode ? cleanRefCode : '';
     if (!snap.exists()) {
       await fb.fsMod.setDoc(userRef, {
         uid: cred.user.uid,
         name: cleanName,
         email: cred.user.email || normEmail,
         role: 'student',
+        referralCode: ownCode,
+        walletPoints: 0,
+        referredBy: safeReferredBy,
         phone: '',
         bio: '',
         createdAt: fb.fsMod.serverTimestamp()
       });
+    }
+    if (safeReferredBy) {
+      // Log pending referral ONLY (no free points awarded until Admin verifies a paid course purchase)
+      await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'referrals', cred.user.uid), {
+        referredUid: cred.user.uid,
+        referredName: cleanName,
+        referralCode: safeReferredBy,
+        status: 'PENDING',
+        rewardPoints: 15,
+        createdAt: fb.fsMod.serverTimestamp()
+      }, { merge: true }).catch((e) => console.warn('Referral log warning:', e));
     }
     pendingSignupName = '';
     authBusy = false;
@@ -2499,7 +2750,7 @@ function renderAuth() {
             </div>` : ''}
 
           <form onsubmit="event.preventDefault(); ${authTab==='signup'
-            ? "handleSignUp(this.name.value, this.email.value, this.password.value)"
+            ? "handleSignUp(this.name.value, this.email.value, this.password.value, this.referralCode ? this.referralCode.value : '')"
             : "handleSignIn(this.email.value, this.password.value)"};" class="space-y-3">
             ${authTab === 'signup' ? `
               <div>
@@ -2517,6 +2768,12 @@ function renderAuth() {
               <input name="password" type="password" required minlength="6" placeholder="••••••••"
                 class="w-full h-12 px-4 rounded-xl bg-navy/75 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-gold text-sm" />
             </div>
+            ${authTab === 'signup' ? `
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-300 mb-1">${esc(tr.refCodeOptionalLabel)}</label>
+                <input name="referralCode" type="text" maxlength="12" placeholder="${esc(tr.refCodePlaceholder)}"
+                  class="w-full h-11 px-4 rounded-xl bg-navy/75 border border-[#22c55e]/45 text-white placeholder-slate-400 uppercase font-mono focus:outline-none focus:border-[#22c55e] text-sm" />
+              </div>` : ''}
             <button type="submit" ${authBusy ? 'disabled' : ''}
               class="w-full h-12 rounded-xl bg-gold hover:bg-amber-400 disabled:opacity-60 text-navy font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
               ${authBusy
@@ -2549,8 +2806,23 @@ function renderHome() {
   const extraCats = state.categories.filter(c => c.enabled && !c.core);
   const trialYtId = extractYouTubeId(state.trialVideoUrl || '');
 
+  const tb = state.topBanner || { active: false };
+  const safeBannerLink = sanitizeExternalUrl(tb.linkUrl || '');
+  const safeBannerImg = sanitizeExternalUrl(tb.imageUrl || '');
+  const bannerBg = /^#[0-9a-fA-F]{3,8}$/.test(tb.bgColor || '') ? tb.bgColor : '#16a34a';
+  const showTopBanner = tb.active && !bannerDismissed && (tb.text || safeBannerImg);
+
   return `
     <div class="p-4 space-y-5 fade-in">
+      ${showTopBanner ? `
+        <div class="rounded-2xl overflow-hidden shadow-lg border border-white/20 relative text-white" style="background-color:${bannerBg};">
+          ${safeBannerLink ? `<a href="${safeBannerLink}" target="_blank" rel="noopener noreferrer" class="block pr-10">` : `<div class="pr-10">`}
+            ${safeBannerImg ? `<img src="${safeBannerImg}" alt="Banner" class="w-full max-h-36 object-cover" />` : ''}
+            ${tb.text ? `<p class="px-4 py-3 text-xs font-extrabold leading-snug">${esc(tb.text)}</p>` : ''}
+          ${safeBannerLink ? `</a>` : `</div>`}
+          <button onclick="bannerDismissed=true;render();" aria-label="Dismiss banner"
+            class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-black/35 hover:bg-black/55 text-white text-sm font-bold flex items-center justify-center">✕</button>
+        </div>` : ''}
       <!-- Clean Greeting (strictly active language script) -->
       <div class="flex items-start justify-between gap-3 pt-1">
         <div>
@@ -3303,13 +3575,76 @@ function renderAdmin() {
           </form>
         </div>`
 
-      : `
+      : adminTab === 5 ? `
         <form onsubmit="event.preventDefault();postAnnouncement(this);this.reset();" class="glow-card p-4 rounded-2xl space-y-3">
           <h4 class="text-sm font-bold text-gold">${esc(tr.announcements)}</h4>
           <input name="title" required placeholder="Title" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
           <textarea name="body" required rows="2" placeholder="Message..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm"></textarea>
           <button class="w-full h-11 rounded-xl bg-royal-emerald text-white font-bold text-sm">Broadcast</button>
-        </form>`}
+        </form>
+        <!-- Banner / Ad Manager (settings/banner) -->
+        <form onsubmit="event.preventDefault();saveTopBanner(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-3 mt-3">
+          <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.bannerManagerTitle)}</h4>
+          <label class="flex items-center gap-2.5 text-xs font-bold cursor-pointer">
+            <input name="active" type="checkbox" ${state.topBanner?.active ? 'checked' : ''} class="w-5 h-5 accent-[#16a34a]" />
+            <span>${esc(tr.bannerActiveLabel)}</span>
+          </label>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerTextLabel)}</label>
+            <input name="text" value="${esc(state.topBanner?.text || '')}" placeholder="Special offer or announcement..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerImgLabel)}</label>
+            <input name="imageUrl" value="${esc(state.topBanner?.imageUrl || '')}" placeholder="https://..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerLinkLabel)}</label>
+            <input name="linkUrl" value="${esc(state.topBanner?.linkUrl || '')}" placeholder="https://wa.me/917361904475" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerColorLabel)}</label>
+            <input name="bgColor" type="color" value="${esc(state.topBanner?.bgColor || '#16a34a')}" class="w-full h-11 p-1 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 cursor-pointer" />
+          </div>
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.bannerSaveBtn)}</button>
+        </form>`
+
+      : `
+        <!-- Referrals / Wallet Admin Tab -->
+        <div class="space-y-4">
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.refTabTitle)} (${(state.referrals || []).length})</h4>
+            ${(state.referrals || []).length ? (state.referrals || []).map(r => {
+              const referrer = (state.allUsersAdmin || []).find(usr => usr.referralCode && usr.referralCode.toUpperCase() === String(r.referralCode || '').toUpperCase());
+              const approved = r.status === 'APPROVED';
+              return `
+                <div class="glow-card p-4 rounded-2xl space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold truncate">${esc(r.referredName || 'Student')}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-300">Code: <span class="font-mono font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(r.referralCode)}</span></p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">Referrer: <strong>${esc(referrer ? referrer.name : 'Not found')}</strong></p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${approved ? 'bg-[#16a34a]/20 text-[#22c55e] border-[#22c55e]/40' : 'bg-amber-500/15 text-amber-400 border-amber-500/40'}">${approved ? esc(tr.refApprovedBadge) : 'PENDING'}</span>
+                  </div>
+                  ${!approved && referrer ? `
+                    <button onclick="approveReferral('${esc(r.id)}','${esc(referrer.uid)}')" class="btn-buy-green w-full h-10 rounded-xl text-xs">${esc(tr.refApproveBtn)}</button>` : ''}
+                </div>`;
+            }).join('') : `<div class="glow-card p-6 rounded-2xl text-center text-xs text-slate-500">${esc(tr.noReferralsYet)}</div>`}
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold">${esc(tr.walletAdjustTitle)} (${(state.allUsersAdmin || []).length})</h4>
+            ${(state.allUsersAdmin || []).map(usr => `
+              <form onsubmit="event.preventDefault();adminUpdateWalletPoints('${esc(usr.uid)}',this.pts.value);" class="glow-card p-3.5 rounded-2xl flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold truncate">${esc(usr.name || 'User')}</p>
+                  <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(usr.referralCode || '')}</p>
+                </div>
+                <input name="pts" type="number" min="0" value="${Number(usr.walletPoints || 0)}" class="w-20 h-9 px-2 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold text-center" />
+                <button type="submit" class="px-3 h-9 rounded-lg bg-[#16a34a] text-white text-xs font-bold shrink-0">Save</button>
+              </form>`).join('')}
+          </div>
+        </div>`}
     </div>`;
 }
 
@@ -3379,6 +3714,22 @@ function renderFounderAbout() {
           <span>${esc(tr.helpSupportBtn)}</span>
         </a>
         <p class="text-[11px] font-mono text-emerald-500 dark:text-emerald-300">+91 7361904475</p>
+      </div>
+
+      <!-- Compact Expandable FAQ Section (Hindi/English/Urdu/Arabic matched) -->
+      <div class="glow-card p-4 rounded-2xl space-y-2.5">
+        <h3 class="text-base font-bold text-[#16a34a] dark:text-[#22c55e]">❓ ${esc(tr.faqTitle)}</h3>
+        <div class="space-y-2">
+          ${(tr.faqItems || []).map(([q, a, hasWa]) => `
+            <details class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-navy/70 px-3.5 py-2.5 group">
+              <summary class="text-xs font-bold cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>${esc(q)}</span>
+                <span class="text-[#16a34a] dark:text-[#22c55e] text-sm font-extrabold shrink-0 group-open:rotate-45 transition">+</span>
+              </summary>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2 pt-2 border-t border-slate-200/70 dark:border-white/10">${esc(a)}</p>
+              ${hasWa ? `<a href="${WHATSAPP_SUPPORT_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex mt-2 text-xs font-bold text-[#16a34a] dark:text-[#22c55e] hover:underline">WhatsApp: +91 7361904475 →</a>` : ''}
+            </details>`).join('')}
+        </div>
       </div>
     </div>`;
 }
@@ -3477,6 +3828,8 @@ function openPaymentPage(courseId) {
   }
   paymentProofDraft = null;
   upiCopiedFlag = false;
+  checkoutApplyRefDiscount = false;
+  checkoutUseWalletPoints = false;
   route = 'payment';
   render();
   window.scrollTo(0, 0);
@@ -3574,7 +3927,18 @@ function renderPaymentScreen() {
   const priceDisplay = coursePriceText(c);
   const priceWa = coursePriceNumericText(c);
   const freeCourse = isCourseFree(c);
-  const waHref = buildPaymentWhatsAppUrl(c.title, priceWa);
+  const baseAmt = typeof c.priceAmount === 'number' ? c.priceAmount : (parseInt(String(priceWa).replace(/[^0-9]/g, ''), 10) || 0);
+  const u = state.sessionUser;
+  const hasRefCode = Boolean(u && u.referredBy);
+  const walletPts = Number(u?.walletPoints || 0);
+  const refDisc = (!freeCourse && hasRefCode && checkoutApplyRefDiscount) ? Math.min(15, baseAmt) : 0;
+  const walletDisc = (!freeCourse && walletPts > 0 && checkoutUseWalletPoints) ? Math.min(walletPts, Math.max(0, baseAmt - refDisc)) : 0;
+  const finalAmt = Math.max(0, baseAmt - refDisc - walletDisc);
+  const discountNotes = [];
+  if (refDisc > 0) discountNotes.push(`Referral Code: ${u.referredBy} (-₹${refDisc})`);
+  if (walletDisc > 0) discountNotes.push(`Wallet Redeemed: ${walletDisc} pts (-₹${walletDisc})`);
+  const finalPriceWa = freeCourse ? priceWa : (discountNotes.length ? `₹${finalAmt}` : priceWa);
+  const waHref = buildPaymentWhatsAppUrl(c.title, finalPriceWa, discountNotes.length ? `[${discountNotes.join(', ')}]` : '');
   const catName = c.isPlan ? c.categoryName : localizedCatNameById(c.categoryId, c.categoryName);
   const ytId = extractYouTubeId(c.youtubeVideoId || '');
   const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
@@ -3602,10 +3966,35 @@ function renderPaymentScreen() {
         </div>
         <div class="text-right shrink-0">
           <span class="inline-flex px-3 py-1.5 rounded-xl ${freeCourse ? 'bg-[#22c55e]/20 text-[#16a34a] dark:text-[#22c55e] border border-[#22c55e]/45' : 'bg-[#16a34a] text-white'} text-base font-extrabold shadow">
-            ${esc(priceDisplay)}
+            ${esc(discountNotes.length ? `₹${finalAmt}` : priceDisplay)}
           </span>
         </div>
       </div>
+
+      ${!freeCourse && (hasRefCode || walletPts > 0) ? `
+        <div class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
+          ${hasRefCode ? `
+            <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" ${checkoutApplyRefDiscount ? 'checked' : ''} onchange="checkoutApplyRefDiscount=this.checked;render();" class="w-4 h-4 accent-[#16a34a]" />
+                <span>${esc(tr.applyRefDiscount)}</span>
+              </span>
+              <span class="text-[#16a34a] dark:text-[#22c55e]">-₹15</span>
+            </label>` : ''}
+          ${walletPts > 0 ? `
+            <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" ${checkoutUseWalletPoints ? 'checked' : ''} onchange="checkoutUseWalletPoints=this.checked;render();" class="w-4 h-4 accent-[#16a34a]" />
+                <span>${esc(tr.useWalletPoints)} (${walletPts} pts)</span>
+              </span>
+              <span class="text-[#16a34a] dark:text-[#22c55e]">-₹${Math.min(walletPts, Math.max(0, baseAmt - refDisc))}</span>
+            </label>` : ''}
+          ${discountNotes.length ? `
+            <div class="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs font-extrabold">
+              <span>${esc(tr.finalPayableLabel)}</span>
+              <span class="text-[#16a34a] dark:text-[#22c55e] text-sm">₹${finalAmt}</span>
+            </div>` : ''}
+        </div>` : ''}
 
       ${freeCourse ? `
         <div class="glow-card glow-emerald p-5 rounded-2xl text-center space-y-3">
@@ -3745,6 +4134,42 @@ function renderProfile() {
             <button onclick="navigator.clipboard?.writeText('${esc(uid)}');toast('${esc(tr.copy)}!');" class="px-3 py-1.5 rounded-lg bg-gold/15 text-gold text-xs font-bold">${esc(tr.copy)}</button>
           </div>` : ''}
       </div>
+
+      ${u ? (() => {
+        const refCode = u.referralCode || generateReferralCode(u.uid);
+        const wPts = Number(u.walletPoints || 0);
+        const refWaUrl = buildReferralWhatsAppUrl(refCode);
+        return `
+        <!-- Refer & Earn Card (₹15 Reward / Wallet Points) -->
+        <div class="glow-card glow-emerald p-5 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base cinematic-title text-[#16a34a] dark:text-[#22c55e]">🎁 ${esc(tr.referEarnTitle)}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.walletValueSub)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] font-bold uppercase text-slate-500">${esc(tr.walletPointsLabel)}</p>
+              <p class="text-xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e]">${wPts} <span class="text-xs">(= ₹${wPts})</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy border border-[#22c55e]/45 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${esc(tr.yourRefCodeLabel)}</p>
+              <p class="text-sm font-mono font-extrabold text-[#16a34a] dark:text-[#22c55e] truncate">${esc(refCode)}</p>
+            </div>
+            <button type="button" onclick="navigator.clipboard?.writeText('${esc(refCode)}');toast('${esc(tr.copy)}!');"
+              class="px-3.5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold shrink-0">${esc(tr.copy)}</button>
+          </div>
+
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.referRuleText)}</p>
+
+          <a href="${refWaUrl}" target="_blank" rel="noopener noreferrer"
+            class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-xs flex items-center justify-center gap-2 glow-whatsapp transition active:scale-[0.99]">
+            <span>💬 ${esc(tr.shareWhatsAppBtn)}</span>
+          </a>
+        </div>`;
+      })() : ''}
 
       <!-- Unlocked Teacher Dashboard (ONLY visible to approved Teachers & Admin) -->
       ${isTeacherApproved(u) ? `
@@ -4069,6 +4494,58 @@ async function saveTrialVideoUrl(rawUrl) {
   });
   render();
   toast(synced ? t().trialSavedToast : `${t().trialSavedToast} (local)`);
+}
+
+async function saveTopBanner(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const banner = {
+    active: Boolean(form.active?.checked),
+    text: String(form.text?.value || '').trim(),
+    imageUrl: sanitizeExternalUrl(form.imageUrl?.value || ''),
+    linkUrl: sanitizeExternalUrl(form.linkUrl?.value || ''),
+    bgColor: /^#[0-9a-fA-F]{3,8}$/.test(form.bgColor?.value || '') ? form.bgColor.value : '#16a34a',
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  state.topBanner = banner;
+  bannerDismissed = false;
+  saveState();
+  const synced = await syncDocToFirestore('settings', 'banner', banner);
+  render();
+  toast(synced ? t().bannerSavedToast : `${t().bannerSavedToast} (local)`);
+}
+
+async function approveReferral(referralId, referrerUid) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  if (!referrerUid) return toast('Referrer not found.', true);
+  const fb = await getFirebaseBundle();
+  if (!fb) return toast('Firebase unavailable.', true);
+  try {
+    const refRef = fb.fsMod.doc(fb.db, 'referrals', referralId);
+    const refSnap = await fb.fsMod.getDoc(refRef);
+    if (!refSnap.exists() || refSnap.data()?.status === 'APPROVED') {
+      return toast('Referral already approved.');
+    }
+    await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', referrerUid), {
+      walletPoints: fb.fsMod.increment(15),
+      updatedAt: new Date().toISOString()
+    });
+    await fb.fsMod.setDoc(refRef, {
+      status: 'APPROVED',
+      approvedBy: state.sessionUser?.uid || '',
+      approvedAt: fb.fsMod.serverTimestamp()
+    }, { merge: true });
+    addAudit('REFERRAL_APPROVED', `+15 pts to ${referrerUid}`);
+    toast('Approved! +15 wallet points added.');
+  } catch (err) {
+    toast(err?.message || 'Failed to approve referral.', true);
+  }
+}
+
+async function adminUpdateWalletPoints(uid, rawPoints) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const pts = Math.max(0, Math.floor(Number(rawPoints) || 0));
+  const ok = await syncDocToFirestore('users', uid, { walletPoints: pts });
+  toast(ok ? `Wallet updated to ${pts} points.` : 'Failed to update wallet points.', !ok);
 }
 
 function postAnnouncement(form) {

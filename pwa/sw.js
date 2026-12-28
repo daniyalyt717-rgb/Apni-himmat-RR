@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apni-himmat-rr-v8-firebase';
+const CACHE_NAME = 'apni-himmat-rr-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
