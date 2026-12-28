@@ -384,6 +384,7 @@ function buildReferralWhatsAppUrl(code) {
 let __firebaseBundlePromise = null;
 let __unsubDemoSetting = null;
 let __unsubBannerSetting = null;
+let __unsubTopLearner = null;
 let __unsubCourses = null;
 let __unsubUserDoc = null;
 let __unsubTeacherApps = null;
@@ -821,7 +822,26 @@ const I18N = {
       ['When and how do I get ₹15 referral points?', 'Share your referral code from Profile. When your friend enters it during Sign Up and completes their first paid course purchase, Admin approves the referral and 15 points (₹15) are added to your wallet.'],
       ['Will the classes run smoothly on a mobile phone?', 'Yes! Apni Himmat RR is built mobile-first as a lightweight PWA so videos, lessons, and PDFs play smoothly inside the app on Android phones.'],
       ['How can I contact support for help?', 'Tap the green WhatsApp button above or message +91 7361904475 anytime for enrollment, payment, or technical help.', true]
-    ]
+    ],
+    completedPctSuffix: 'Completed',
+    markCompletedBtn: 'Mark as Completed',
+    lessonDoneLabel: 'Completed',
+    activeStudentsLabel: 'Active Students',
+    courseTrustAdminTitle: 'Rating & Students Badge',
+    ratingLabel: 'Rating (1–5)',
+    studentsCountLabel: 'Students Label',
+    saveTrustBtn: 'Save Rating',
+    trustSavedToast: 'Course rating & students badge updated.',
+    topLearnerSectionTitle: 'Top Learner / Star Student',
+    topLearnerDefaultTitle: 'Star Student of the Week',
+    topLearnerManagerTitle: 'Top Learner Manager',
+    topLearnerActiveLabel: 'Show Star Student Card on Home Screen',
+    topLearnerNameLabel: 'Student Name',
+    topLearnerTitleLabel: 'Badge / Title',
+    topLearnerAchievementLabel: 'Achievement Text',
+    topLearnerImgLabel: 'Optional Direct Photo URL (postimages.org / imgbb.com)',
+    topLearnerSaveBtn: 'Save Top Learner',
+    topLearnerSavedToast: 'Top Learner spotlight saved.'
   },
   hi: {
     dir: 'ltr',
@@ -1041,7 +1061,26 @@ const I18N = {
       ['रेफरल पॉइंट्स (₹15) कब और कैसे मिलते हैं?', 'प्रोफ़ाइल से अपना रेफरल कोड शेयर करें। जब आपका दोस्त साइन अप में कोड डालकर पहला कोर्स खरीदता है, तो एडमिन वेरिफिकेशन के बाद आपके वॉलेट में 15 पॉइंट्स (₹15) जुड़ जाते हैं।'],
       ['क्या क्लास मोबाइल में आराम से चलेगी?', 'जी हाँ! Apni Himmat RR खासतौर पर मोबाइल के लिए बना हल्का PWA ऐप है, जिससे सभी वीडियो क्लास और नोट्स फोन में आसानी से चलते हैं।'],
       ['मदद के लिए कैसे संपर्क करें?', 'किसी भी सहायता या पेमेंट वेरिफिकेशन के लिए ऊपर दिए गए हरे WhatsApp बटन पर क्लिक करें या +91 7361904475 पर मैसेज करें।', true]
-    ]
+    ],
+    completedPctSuffix: 'पूरा हुआ',
+    markCompletedBtn: 'पूरा हुआ चिह्नित करें',
+    lessonDoneLabel: 'पूरा हुआ',
+    activeStudentsLabel: 'सक्रिय छात्र',
+    courseTrustAdminTitle: 'रेटिंग और छात्र बैज',
+    ratingLabel: 'रेटिंग (1–5)',
+    studentsCountLabel: 'छात्र संख्या / लेबल',
+    saveTrustBtn: 'रेटिंग सेव करें',
+    trustSavedToast: 'कोर्स रेटिंग अपडेट हो गई।',
+    topLearnerSectionTitle: 'टॉप लर्नर / स्टार स्टूडेंट',
+    topLearnerDefaultTitle: 'सप्ताह का स्टार स्टूडेंट',
+    topLearnerManagerTitle: 'टॉप लर्नर मैनेजर',
+    topLearnerActiveLabel: 'होम स्क्रीन पर स्टार स्टूडेंट कार्ड दिखाएं',
+    topLearnerNameLabel: 'छात्र का नाम',
+    topLearnerTitleLabel: 'बैज / शीर्षक',
+    topLearnerAchievementLabel: 'उपलब्धि संदेश',
+    topLearnerImgLabel: 'वैकल्पिक फोटो लिंक (postimages.org / imgbb.com)',
+    topLearnerSaveBtn: 'टॉप लर्नर सेव करें',
+    topLearnerSavedToast: 'टॉप लर्नर कार्ड सेव हो गया।'
   },
   ur: {
     dir: 'rtl',
@@ -1261,7 +1300,26 @@ const I18N = {
       ['ریفرل پوائنٹس (₹15) کب اور کیسے ملتے ہیں؟', 'اپنا کوڈ دوست کے ساتھ شیئر کریں۔ جب وہ سائن اپ میں کوڈ لگا کر پہلا کورس خریدے گا تو ایڈمن کی منظوری کے بعد آپ کو 15 پوائنٹس (₹15) ملیں گے۔'],
       ['کیا کلاس موبائل میں آسانی سے چلے گی؟', 'جی ہاں، یہ ہلکی موبائل فرسٹ ایپ ہے، ویڈیوز اور اسباق اینڈرائیڈ فون پر آسانی سے چلتے ہیں۔'],
       ['مدد کے لیے کیسے رابطہ کریں؟', 'کسی بھی مدد کے لیے اوپر دیے گئے سبز WhatsApp بٹن پر کلک کریں یا +91 7361904475 پر میسج کریں۔', true]
-    ]
+    ],
+    completedPctSuffix: 'مکمل',
+    markCompletedBtn: 'مکمل نشان زد کریں',
+    lessonDoneLabel: 'مکمل',
+    activeStudentsLabel: 'فعال طلبہ',
+    courseTrustAdminTitle: 'ریٹنگ اور طلبہ بیج',
+    ratingLabel: 'ریٹنگ (1–5)',
+    studentsCountLabel: 'طلبہ تعداد / لیبل',
+    saveTrustBtn: 'ریٹنگ محفوظ کریں',
+    trustSavedToast: 'کورس ریٹنگ اپڈیٹ ہو گئی۔',
+    topLearnerSectionTitle: 'ٹاپ لرنر / اسٹار اسٹوڈنٹ',
+    topLearnerDefaultTitle: 'ہفتے کا اسٹار اسٹوڈنٹ',
+    topLearnerManagerTitle: 'ٹاپ لرنر مینیجر',
+    topLearnerActiveLabel: 'ہوم اسکرین پر اسٹار اسٹوڈنٹ دکھائیں',
+    topLearnerNameLabel: 'طالب علم کا نام',
+    topLearnerTitleLabel: 'بیج / عنوان',
+    topLearnerAchievementLabel: 'کامیابی کا متن',
+    topLearnerImgLabel: 'اختیاری تصویر لنک (postimages.org / imgbb.com)',
+    topLearnerSaveBtn: 'ٹاپ لرنر محفوظ کریں',
+    topLearnerSavedToast: 'ٹاپ لرنر کارڈ محفوظ ہو گیا۔'
   },
   ar: {
     dir: 'rtl',
@@ -1481,7 +1539,26 @@ const I18N = {
       ['متى وكيف أحصل على نقاط الإحالة (₹15)؟', 'شارك رمز الإحالة الخاص بك من الملف الشخصي، وعند شراء صديقك لأول دورة بعد التسجيل بالرمز يعتمد المشرف النقاط فتُضاف 15 نقطة لمحفظتك.'],
       ['هل تعمل الدروس بسلاسة على الجوال؟', 'نعم، التطبيق مصمم للهاتف المحمول ويعمل بسلاسة داخل المتصفح أو كـ PWA على أندرويد.'],
       ['كيف أتواصل مع الدعم للمساعدة؟', 'اضغط على زر واتساب الأخضر أعلاه أو راسلنا على +91 7361904475.', true]
-    ]
+    ],
+    completedPctSuffix: 'مكتمل',
+    markCompletedBtn: 'تحديد كمكتمل',
+    lessonDoneLabel: 'مكتمل',
+    activeStudentsLabel: 'طلاب نشطون',
+    courseTrustAdminTitle: 'التقييم وشارة الطلاب',
+    ratingLabel: 'التقييم (1–5)',
+    studentsCountLabel: 'عدد / وصف الطلاب',
+    saveTrustBtn: 'حفظ التقييم',
+    trustSavedToast: 'تم تحديث تقييم الدورة.',
+    topLearnerSectionTitle: 'أفضل متعلم / الطالب المتميز',
+    topLearnerDefaultTitle: 'طالب الأسبوع المتميز',
+    topLearnerManagerTitle: 'إدارة الطالب المتميز',
+    topLearnerActiveLabel: 'عرض بطاقة الطالب المتميز في الرئيسية',
+    topLearnerNameLabel: 'اسم الطالب',
+    topLearnerTitleLabel: 'الشارة / اللقب',
+    topLearnerAchievementLabel: 'الإنجاز',
+    topLearnerImgLabel: 'رابط صورة مباشر اختياري (postimages.org / imgbb.com)',
+    topLearnerSaveBtn: 'حفظ الطالب المتميز',
+    topLearnerSavedToast: 'تم حفظ الطالب المتميز.'
   }
 };
 
@@ -1725,6 +1802,8 @@ const DEFAULT_STATE = () => ({
   paymentSubmissions: [],  // Saved UPI payment screenshot verifications (ready for Admin Dashboard later)
   trialVideoUrl: '',       // Admin-managed YouTube URL for Free Trial / Demo Class
   topBanner: { active: false, text: '', imageUrl: '', linkUrl: '', bgColor: '#16a34a' },
+  topLearner: { active: false, name: '', title: 'Star Student of the Week', achievement: '', imageUrl: '' },
+  completedLessons: {},
   referrals: [],
   allUsersAdmin: [],
   qa: {},
@@ -1825,6 +1904,8 @@ function loadState() {
       courses: hydratedCourses,
       paymentSubmissions: cleanPayments,
       enrollments: parsed.enrollments || base.enrollments,
+      completedLessons: (parsed.completedLessons && typeof parsed.completedLessons === 'object') ? parsed.completedLessons : {},
+      topLearner: { ...base.topLearner, ...(parsed.topLearner || {}) },
       bookmarks: parsed.bookmarks || base.bookmarks,
       notifications: parsed.notifications || base.notifications,
       announcements: parsed.announcements || base.announcements,
@@ -2263,6 +2344,32 @@ async function startPublicFirestoreSync() {
       console.warn('settings/banner subscribe skipped:', err);
     }
   }
+
+  // 4. Live Top Learner / Star Student Highlight (settings/topLearner)
+  if (!__unsubTopLearner) {
+    try {
+      __unsubTopLearner = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'topLearner'),
+        (snap) => {
+          if (snap.exists()) {
+            const tl = snap.data() || {};
+            state.topLearner = {
+              active: Boolean(tl.active),
+              name: String(tl.name || ''),
+              title: String(tl.title || 'Star Student of the Week'),
+              achievement: String(tl.achievement || ''),
+              imageUrl: String(tl.imageUrl || '')
+            };
+            saveState();
+            render();
+          }
+        },
+        (err) => console.warn('settings/topLearner listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/topLearner subscribe skipped:', err);
+    }
+  }
 }
 
 async function attachTeacherAppsListener(fb, isUserAdmin, uid) {
@@ -2407,6 +2514,10 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
         bio: d.bio || '',
         provider: fbUser.providerData?.[0]?.providerId || 'firebase'
       };
+      if (d.completedLessons && typeof d.completedLessons === 'object') {
+        state.completedLessons = { ...(state.completedLessons || {}), ...d.completedLessons };
+        syncEnrollmentsFromCompletedMap();
+      }
       if (prevIsAdmin !== (safeRole === 'admin')) {
         prevIsAdmin = (safeRole === 'admin');
         attachTeacherAppsListener(fb, prevIsAdmin, fbUser.uid);
@@ -2648,9 +2759,14 @@ function courseCardHtml(c, options = {}) {
 
   const catObj = state.categories.find(x => x.id === c.categoryId);
   const cardGlow = catObj?.glow || (c.featured ? 'glow-gold' : '');
+  const prog = getCourseProgress(c);
 
   return `
     <div class="app-card glow-card ${cardGlow} rounded-2xl overflow-hidden flex flex-col">
+      <!-- Slim Top Course Progress Bar -->
+      <div class="h-1.5 w-full bg-slate-200/80 dark:bg-white/10">
+        <div class="h-full transition-all duration-500" style="width:${prog.pct}%;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
+      </div>
       ${thumb ? `
         <div onclick="${ytId ? `openVideoModal('${esc(c.id)}')` : `navigate('course',{courseId:'${esc(c.id)}'})`}"
              class="relative aspect-[16/9] w-full bg-navy cursor-pointer overflow-hidden group">
@@ -2672,6 +2788,7 @@ function courseCardHtml(c, options = {}) {
           <div class="cursor-pointer flex-1 min-w-0" onclick="navigate('course',{courseId:'${esc(c.id)}'})">
             <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
               ${halalBadge()}
+              ${courseTrustBadgeHtml(c)}
               ${!thumb ? `<span class="text-[10px] font-extrabold font-cinematic tracking-wide text-gold uppercase">${esc(catName)}</span>` : ''}
               ${showTeacherControls ? statusBadge(c.status) : ''}
             </div>
@@ -2683,6 +2800,17 @@ function courseCardHtml(c, options = {}) {
             class="touch-target rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 flex items-center justify-center text-lg text-gold shrink-0">
             ${saved ? '★' : '☆'}
           </button>
+        </div>
+
+        <!-- Course Completion Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="${prog.pct >= 100 ? 'text-[#16a34a] dark:text-[#22c55e]' : 'text-slate-500 dark:text-slate-300'}">${prog.pct}% ${esc(tr.completedPctSuffix)}</span>
+            <span class="text-slate-400">${prog.doneCount}/${prog.total}</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${prog.pct}%;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
@@ -2842,6 +2970,35 @@ function renderHome() {
           <div class="mt-2.5 flex items-center gap-2 text-gold text-xs font-bold">${esc(tr.exploreCurriculum)} →</div>
         </div>
       </div>
+
+      ${(() => {
+        const tl = state.topLearner || { active: false };
+        const safeTlImg = sanitizeExternalUrl(tl.imageUrl || '');
+        if (!tl.active || (!tl.name && !tl.achievement)) return '';
+        return `
+        <!-- Top Learner / Star Student Spotlight Card (settings/topLearner) -->
+        <section class="glow-card glow-emerald rounded-3xl p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16a34a]/15 border border-[#22c55e]/45 text-[10px] font-extrabold text-[#16a34a] dark:text-[#22c55e] uppercase tracking-wider">
+              🏆 ${esc(tl.title || tr.topLearnerDefaultTitle)}
+            </span>
+            <span class="text-[10px] font-bold text-gold uppercase tracking-wider">${esc(tr.topLearnerSectionTitle)}</span>
+          </div>
+          <div class="flex items-center gap-3.5">
+            ${safeTlImg ? `
+              <img src="${safeTlImg}" alt="${esc(tl.name || 'Star Student')}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                class="w-16 h-16 rounded-2xl object-cover border-2 border-[#22c55e] shadow-lg shrink-0" />
+              <div style="display:none" class="w-16 h-16 rounded-2xl bg-[#16a34a]/20 border-2 border-[#22c55e]/60 items-center justify-center text-2xl shrink-0">🌟</div>
+            ` : `
+              <div class="w-16 h-16 rounded-2xl bg-[#16a34a]/20 border-2 border-[#22c55e]/60 flex items-center justify-center text-2xl shrink-0">🌟</div>
+            `}
+            <div class="min-w-0 flex-1 space-y-1">
+              <h3 class="text-base font-serif font-bold leading-tight truncate">${esc(tl.name || tr.topLearnerDefaultTitle)}</h3>
+              ${tl.achievement ? `<p class="text-xs font-semibold text-[#16a34a] dark:text-[#22c55e] leading-snug">“${esc(tl.achievement)}”</p>` : ''}
+            </div>
+          </div>
+        </section>`;
+      })()}
 
       <!-- Free Trial / Demo Class Section (In-App YouTube Embed) -->
       <section class="glow-card glow-emerald rounded-3xl overflow-hidden">
@@ -3072,10 +3229,13 @@ function renderCourseDetail() {
   const lessons = c.lessons || [];
   const lesson = lessons[selectedLessonIdx] || lessons[0];
   const enr = state.enrollments[c.id];
-  const completed = enr?.completed || [];
+  const prog = getCourseProgress(c);
+  const completed = prog.completedIds;
   const qaList = state.qa[c.id] || [];
   const ytId = extractYouTubeId(c.youtubeVideoId);
   const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
+  const activeLessonId = lesson ? lesson.id : 'video_main';
+  const activeDone = completed.includes(activeLessonId);
 
   return `
     <div class="p-4 space-y-4 fade-in">
@@ -3097,8 +3257,11 @@ function renderCourseDetail() {
               allowfullscreen></iframe>
           </div>
           <div class="p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              ${halalBadge()}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${halalBadge()}
+                ${courseTrustBadgeHtml(c)}
+              </div>
               <span class="px-3 py-0.5 rounded-full text-xs font-extrabold font-cinematic bg-[#16a34a] text-white shadow">${esc(coursePriceText(c))}</span>
             </div>
             <h2 class="text-lg cinematic-title">${esc(c.title)}</h2>
@@ -3109,8 +3272,11 @@ function renderCourseDetail() {
         </div>` : `
         <div class="glow-card glow-gold rounded-3xl overflow-hidden bg-navy text-white">
           <div class="p-5 flex flex-col justify-between min-h-[190px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
-            <div class="flex items-center justify-between gap-2">
-              ${halalBadge()}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${halalBadge()}
+                ${courseTrustBadgeHtml(c)}
+              </div>
               <span class="text-xs font-extrabold font-cinematic text-white px-3 py-0.5 rounded-full bg-[#16a34a] shadow">${esc(coursePriceText(c))}</span>
             </div>
             <div class="my-3">
@@ -3129,18 +3295,28 @@ function renderCourseDetail() {
           </div>
         </div>`}
 
+      <!-- Sleek Green Course Progress Bar & Active Lesson Completion Toggle -->
+      <div class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-[#16a34a] dark:text-[#22c55e]">${prog.pct}% ${esc(tr.completedPctSuffix)}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">${prog.doneCount} / ${prog.total} ${esc(tr.allLessons)}</p>
+          </div>
+          <button onclick="toggleLessonComplete('${esc(c.id)}','${esc(activeLessonId)}',${prog.total})"
+            class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition active:scale-95 shrink-0 ${activeDone ? 'bg-[#16a34a] text-white border-[#22c55e] shadow' : 'bg-[#16a34a]/10 text-[#16a34a] dark:text-[#22c55e] border-[#22c55e]/50'}">
+            <span>${activeDone ? '✓' : '○'}</span>
+            <span>${activeDone ? esc(tr.lessonDoneLabel) : esc(tr.markCompletedBtn)}</span>
+          </button>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-500" style="width:${prog.pct}%;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
+        </div>
+      </div>
+
       ${!enr ? `
         <button onclick="openPaymentPage('${esc(c.id)}')" class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99]">
           ${esc(tr.buyNow)} • ${esc(coursePriceText(c))}
-        </button>` : `
-        <div class="glow-card glow-emerald p-3.5 rounded-2xl flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-emerald-500 dark:text-emerald-300">${enr.pct}% ${enr.cert ? `• ${esc(tr.completed)}` : ''}</span>
-          ${lesson ? `<button onclick="markLessonDone('${esc(c.id)}','${esc(lesson.id)}',${lessons.length})" class="px-3.5 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold shrink-0">
-            ${completed.includes(lesson.id) ? `✓ ${esc(tr.completed)}` : esc(tr.markComplete)}
-          </button>` : `<button onclick="markLessonDone('${esc(c.id)}','video_main',1)" class="px-3.5 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold shrink-0">
-            ${completed.includes('video_main') ? `✓ ${esc(tr.completed)}` : esc(tr.markComplete)}
-          </button>`}
-        </div>`}
+        </button>` : ''}
 
       ${lesson ? `
         <div class="glow-card p-4 rounded-2xl space-y-2">
@@ -3164,15 +3340,23 @@ function renderCourseDetail() {
       ${lessons.length ? `
         <div class="space-y-2">
           <h3 class="text-sm font-bold">${esc(tr.allLessons)} (${lessons.length})</h3>
-          ${lessons.map((l, i) => `
-            <button onclick="selectedLessonIdx=${i};playProgress=0;stopPlayer();render();"
-              class="w-full p-3.5 rounded-2xl flex items-center justify-between text-start ${i===selectedLessonIdx?'glow-card glow-gold':'glow-card'}">
-              <div>
-                <p class="text-xs font-bold">${esc(l.title)}</p>
+          ${lessons.map((l, i) => {
+            const isDone = completed.includes(l.id);
+            return `
+            <div class="w-full p-3 rounded-2xl flex items-center gap-3 ${i===selectedLessonIdx?'glow-card glow-gold':'glow-card'}">
+              <button onclick="selectedLessonIdx=${i};playProgress=0;stopPlayer();render();" class="flex-1 min-w-0 text-start">
+                <p class="text-xs font-bold truncate ${isDone ? 'text-[#16a34a] dark:text-[#22c55e]' : ''}">${esc(l.title)}</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(l.dur)}</p>
-              </div>
-              <span class="text-xs font-bold ${completed.includes(l.id)?'text-emerald-400':'text-slate-400'}">${completed.includes(l.id)?'✓':'▶'}</span>
-            </button>`).join('')}
+              </button>
+              <button onclick="event.stopPropagation();toggleLessonComplete('${esc(c.id)}','${esc(l.id)}',${lessons.length});"
+                aria-label="${esc(tr.markCompletedBtn)}"
+                title="${esc(tr.markCompletedBtn)}"
+                class="min-w-[44px] h-10 px-2.5 rounded-xl flex items-center justify-center gap-1 border text-xs font-extrabold transition active:scale-95 shrink-0 ${isDone ? 'bg-[#16a34a] text-white border-[#22c55e] shadow' : 'bg-slate-100 dark:bg-white/5 text-slate-400 border-slate-300 dark:border-white/15 hover:border-[#22c55e]'}">
+                <span>${isDone ? '✓' : '○'}</span>
+                <span class="hidden sm:inline text-[10px]">${isDone ? esc(tr.lessonDoneLabel) : esc(tr.markCompletedBtn)}</span>
+              </button>
+            </div>`;
+          }).join('')}
         </div>` : ''}
 
       <div class="glow-card p-4 rounded-2xl space-y-3">
@@ -3542,6 +3726,20 @@ function renderAdmin() {
                 </div>
                 ${statusBadge(c.status)}
               </div>
+              <form onsubmit="event.preventDefault();adminSaveCourseTrust('${esc(c.id)}',this);" class="pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+                <p class="text-[10px] font-bold text-[#16a34a] dark:text-[#22c55e] uppercase tracking-wider">${esc(tr.courseTrustAdminTitle)}</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">${esc(tr.ratingLabel)}</label>
+                    <input name="rating" type="number" step="0.1" min="1" max="5" value="${esc(c.rating ?? '4.9')}" placeholder="4.9" class="w-full h-9 px-2.5 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">${esc(tr.studentsCountLabel)}</label>
+                    <input name="studentsCount" type="text" value="${esc(c.studentsCount ?? '')}" placeholder="${esc(tr.activeStudentsLabel)}" class="w-full h-9 px-2.5 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-buy-green w-full h-9 rounded-lg text-[11px]">${esc(tr.saveTrustBtn)}</button>
+              </form>
               <div class="flex gap-2">
                 ${c.status !== 'PUBLISHED' ? `<button onclick="reviewCourse('${esc(c.id)}',true)" class="flex-1 h-9 rounded-xl bg-emerald-500 text-navy font-extrabold text-xs">${esc(tr.approveBtn)}</button>` : ''}
                 <button onclick="deleteCourse('${esc(c.id)}')" class="flex-1 h-9 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 font-bold text-xs">${esc(tr.deleteBtn)}</button>
@@ -3606,6 +3804,31 @@ function renderAdmin() {
             <input name="bgColor" type="color" value="${esc(state.topBanner?.bgColor || '#16a34a')}" class="w-full h-11 p-1 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 cursor-pointer" />
           </div>
           <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.bannerSaveBtn)}</button>
+        </form>
+        <!-- Top Learner / Star Student Manager (settings/topLearner) -->
+        <form onsubmit="event.preventDefault();saveTopLearner(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-3 mt-3">
+          <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">🏆 ${esc(tr.topLearnerManagerTitle)}</h4>
+          <label class="flex items-center gap-2.5 text-xs font-bold cursor-pointer">
+            <input name="active" type="checkbox" ${state.topLearner?.active ? 'checked' : ''} class="w-5 h-5 accent-[#16a34a]" />
+            <span>${esc(tr.topLearnerActiveLabel)}</span>
+          </label>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.topLearnerNameLabel)}</label>
+            <input name="name" value="${esc(state.topLearner?.name || '')}" placeholder="e.g., Ayaan Khan" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.topLearnerTitleLabel)}</label>
+            <input name="title" value="${esc(state.topLearner?.title || 'Star Student of the Week')}" placeholder="Star Student of the Week" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.topLearnerAchievementLabel)}</label>
+            <input name="achievement" value="${esc(state.topLearner?.achievement || '')}" placeholder="Completed 100% Course!" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.topLearnerImgLabel)}</label>
+            <input name="imageUrl" value="${esc(state.topLearner?.imageUrl || '')}" placeholder="https://i.postimg.cc/..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.topLearnerSaveBtn)}</button>
         </form>`
 
       : `
@@ -4265,15 +4488,83 @@ function enrollCourse(id) {
   saveState(); render(); toast('Enrolled.');
 }
 
+function getCourseProgress(course) {
+  const c = course || {};
+  const lessons = Array.isArray(c.lessons) ? c.lessons : [];
+  const total = Math.max(1, lessons.length || 1);
+  const validIds = lessons.length ? new Set(lessons.map(l => l.id)) : new Set(['video_main']);
+  const fromMap = (state.completedLessons && Array.isArray(state.completedLessons[c.id])) ? state.completedLessons[c.id] : null;
+  const fromEnr = (state.enrollments && Array.isArray(state.enrollments[c.id]?.completed)) ? state.enrollments[c.id].completed : [];
+  const merged = Array.from(new Set([...(fromMap || fromEnr)])).filter(id => validIds.has(id));
+  const doneCount = merged.length;
+  const pct = Math.min(100, Math.round((doneCount / total) * 100));
+  return { completedIds: merged, doneCount, total, pct };
+}
+
+function syncEnrollmentsFromCompletedMap() {
+  const map = state.completedLessons || {};
+  Object.keys(map).forEach((courseId) => {
+    const c = state.courses.find(x => x.id === courseId);
+    if (!c) return;
+    const prog = getCourseProgress(c);
+    if (prog.doneCount > 0 || state.enrollments[courseId]) {
+      state.enrollments[courseId] = {
+        courseId,
+        completed: prog.completedIds,
+        total: prog.total,
+        pct: prog.pct,
+        cert: prog.pct >= 100
+      };
+    }
+  });
+}
+
+function courseTrustBadgeHtml(c) {
+  const tr = t();
+  const numRating = Number(c?.rating);
+  const ratingStr = (!Number.isNaN(numRating) && numRating >= 1 && numRating <= 5) ? numRating.toFixed(1) : '4.9';
+  const rawStudents = String(c?.studentsCount || '').trim();
+  const studentsStr = rawStudents ? (/^\d+$/.test(rawStudents) ? `${rawStudents}+ ${tr.activeStudentsLabel}` : rawStudents) : tr.activeStudentsLabel;
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#16a34a]/15 text-[#16a34a] dark:text-[#22c55e] border border-[#22c55e]/35">⭐ ${esc(ratingStr)} • ${esc(studentsStr)}</span>`;
+}
+
+async function toggleLessonComplete(courseId, lessonId, total, forceComplete = false) {
+  const c = state.courses.find(x => x.id === courseId);
+  const prog = getCourseProgress(c || { id: courseId, lessons: [] });
+  const set = new Set(prog.completedIds);
+  let nowDone;
+  if (forceComplete) {
+    set.add(lessonId);
+    nowDone = true;
+  } else if (set.has(lessonId)) {
+    set.delete(lessonId);
+    nowDone = false;
+  } else {
+    set.add(lessonId);
+    nowDone = true;
+  }
+  const updatedList = Array.from(set);
+  if (!state.completedLessons || typeof state.completedLessons !== 'object') state.completedLessons = {};
+  state.completedLessons[courseId] = updatedList;
+
+  const safeTotal = Math.max(1, total || prog.total);
+  const pct = Math.min(100, Math.round((updatedList.length / safeTotal) * 100));
+  const cert = pct >= 100;
+  state.enrollments[courseId] = { courseId, completed: updatedList, total: safeTotal, pct, cert };
+
+  saveState();
+  render();
+  toast(cert ? '100% Completed! Certificate unlocked!' : (nowDone ? t().lessonDoneLabel : 'Unmarked'));
+
+  if (state.sessionUser?.uid) {
+    await syncDocToFirestore('users', state.sessionUser.uid, {
+      completedLessons: { [courseId]: updatedList }
+    });
+  }
+}
+
 function markLessonDone(courseId, lessonId, total) {
-  if (!state.enrollments[courseId]) enrollCourse(courseId);
-  const enr = state.enrollments[courseId];
-  if (!enr.completed.includes(lessonId)) enr.completed.push(lessonId);
-  enr.total = Math.max(1, total);
-  enr.pct = Math.min(100, Math.round((enr.completed.length / enr.total) * 100));
-  if (enr.pct >= 100) enr.cert = true;
-  saveState(); render();
-  toast(enr.cert ? 'Certificate unlocked!' : 'Completed!');
+  return toggleLessonComplete(courseId, lessonId, total, true);
 }
 
 function answerQuiz(courseId, lessonId, total, picked, correct) {
@@ -4512,6 +4803,38 @@ async function saveTopBanner(form) {
   const synced = await syncDocToFirestore('settings', 'banner', banner);
   render();
   toast(synced ? t().bannerSavedToast : `${t().bannerSavedToast} (local)`);
+}
+
+async function adminSaveCourseTrust(courseId, form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return;
+  const rawRating = parseFloat(form.rating?.value);
+  const rating = (!Number.isNaN(rawRating) && rawRating >= 1 && rawRating <= 5) ? Number(rawRating.toFixed(1)) : 4.9;
+  const studentsCount = String(form.studentsCount?.value || '').trim();
+  c.rating = rating;
+  c.studentsCount = studentsCount;
+  saveState();
+  const synced = await syncDocToFirestore('courses', courseId, { rating, studentsCount });
+  render();
+  toast(synced ? t().trustSavedToast : `${t().trustSavedToast} (local)`);
+}
+
+async function saveTopLearner(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const tl = {
+    active: Boolean(form.active?.checked),
+    name: String(form.name?.value || '').trim(),
+    title: String(form.title?.value || '').trim() || 'Star Student of the Week',
+    achievement: String(form.achievement?.value || '').trim(),
+    imageUrl: sanitizeExternalUrl(form.imageUrl?.value || ''),
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  state.topLearner = tl;
+  saveState();
+  const synced = await syncDocToFirestore('settings', 'topLearner', tl);
+  render();
+  toast(synced ? t().topLearnerSavedToast : `${t().topLearnerSavedToast} (local)`);
 }
 
 async function approveReferral(referralId, referrerUid) {
