@@ -341,18 +341,17 @@
 
 <script>
 /* ============================================================================
- * 1. OPTIONAL FIREBASE CONFIGURATION & FIRESTORE HOOKS
- *    Paste your Firebase Web App config below to enable live Firebase Auth &
- *    Firestore sync. While apiKey stays empty, the entire flow works instantly
- *    in Local Demo Mode backed by localStorage.
+ * 1. LIVE FIREBASE CONFIGURATION & MODULAR CDN (v10.12.2)
+ *    Connects directly over HTTPS CDN with zero npm build required.
  * ============================================================================ */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBVUL1jac74PIwHUidaPGvLrNKG1k9M-tI",
+  authDomain: "apni-himmat-rr.firebaseapp.com",
+  projectId: "apni-himmat-rr",
+  storageBucket: "apni-himmat-rr.firebasestorage.app",
+  messagingSenderId: "992135584082",
+  appId: "1:992135584082:web:85c50b0afa43aa0ba1028b",
+  measurementId: "G-M89CQJ3Y4T"
 };
 
 const WHATSAPP_APPROVAL_URL =
@@ -369,18 +368,41 @@ function buildPaymentWhatsAppUrl(courseTitle, priceText) {
   return `https://wa.me/917361904475?text=${encodeURIComponent(msg)}`;
 }
 
-async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
-  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.storageBucket) return null;
-  try {
-    const [{ initializeApp, getApps }, { getStorage, ref, uploadString, getDownloadURL }] = await Promise.all([
+let __firebaseBundlePromise = null;
+let __unsubDemoSetting = null;
+let __unsubCourses = null;
+let __unsubUserDoc = null;
+let __unsubTeacherApps = null;
+
+function getFirebaseBundle() {
+  if (__firebaseBundlePromise) return __firebaseBundlePromise;
+  __firebaseBundlePromise = (async () => {
+    const [appMod, authMod, fsMod, storageMod] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js')
     ]);
-    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-    const storage = getStorage(app);
-    const fileRef = ref(storage, storagePath);
-    await uploadString(fileRef, dataUrl, 'data_url');
-    return await getDownloadURL(fileRef);
+    const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.getFirestore(app);
+    const storage = storageMod.getStorage(app);
+    return { app, auth, db, storage, appMod, authMod, fsMod, storageMod };
+  })().catch((err) => {
+    __firebaseBundlePromise = null;
+    console.warn('Firebase CDN load failed:', err);
+    return null;
+  });
+  return __firebaseBundlePromise;
+}
+
+async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
+  const fb = await getFirebaseBundle();
+  if (!fb) return null;
+  try {
+    const fileRef = fb.storageMod.ref(fb.storage, storagePath);
+    await fb.storageMod.uploadString(fileRef, dataUrl, 'data_url');
+    return await fb.storageMod.getDownloadURL(fileRef);
   } catch (err) {
     console.warn('Firebase Storage upload skipped (localStorage active):', err);
     return null;
@@ -388,21 +410,10 @@ async function uploadImageToFirebaseStorage(dataUrl, storagePath) {
 }
 
 async function getOptionalFirestore() {
-  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) return null;
-  try {
-    const [{ initializeApp, getApps }, fsMod] = await Promise.all([
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-    ]);
-    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-    return { db: fsMod.getFirestore(app), mod: fsMod };
-  } catch (err) {
-    console.warn('Firestore unavailable (localStorage active):', err);
-    return null;
-  }
+  const fb = await getFirebaseBundle();
+  return fb ? { db: fb.db, mod: fb.fsMod } : null;
 }
 
-// Clean Firestore write hooks (no-ops until FIREBASE_CONFIG is populated)
 async function syncDocToFirestore(collectionName, docId, payload) {
   const fs = await getOptionalFirestore();
   if (!fs) return false;
@@ -413,9 +424,47 @@ async function syncDocToFirestore(collectionName, docId, payload) {
     }, { merge: true });
     return true;
   } catch (err) {
-    console.warn(`Firestore sync failed for ${collectionName}/${docId}:`, err);
+    console.warn(`Firestore write failed for ${collectionName}/${docId}:`, err);
     return false;
   }
+}
+
+async function deleteDocFromFirestore(collectionName, docId) {
+  const fs = await getOptionalFirestore();
+  if (!fs) return false;
+  try {
+    await fs.mod.deleteDoc(fs.mod.doc(fs.db, collectionName, docId));
+    return true;
+  } catch (err) {
+    console.warn(`Firestore delete failed for ${collectionName}/${docId}:`, err);
+    return false;
+  }
+}
+
+function friendlyAuthError(err) {
+  const code = err?.code || '';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Incorrect email or password.';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return 'This email is already registered. Please Sign In.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password must be at least 6 characters.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Please enter a valid email address.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Sign-in popup was closed.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error. Please check your internet connection.';
+  }
+  return err?.message || 'Authentication failed. Please try again.';
 }
 
 /* ============================================================================
@@ -423,8 +472,6 @@ async function syncDocToFirestore(collectionName, docId, payload) {
  * ============================================================================ */
 const STORAGE_KEY = 'apni_himmat_rr_pwa_v3';
 const USERS_KEY = 'apni_himmat_rr_users_v2';
-const ADMIN_DEMO_EMAIL = 'admin@apnihimmatrr.local';
-const ADMIN_DEMO_PASS_DEFAULT = 'Admin@123';
 
 function esc(value) {
   return String(value ?? '')
@@ -626,8 +673,8 @@ const I18N = {
     deleteBtn: 'Delete',
     adminPanelBtn: 'Admin Panel',
     adminPanelSub: 'Approve teachers, grant roles, and manage courses',
-    adminAccessNote: 'Founder Admin Access',
-    adminDemoHint: 'Sign in with admin@apnihimmatrr.local to open the Founder Admin Panel in demo mode.',
+    adminAccessNote: 'Admin Panel',
+    adminDemoHint: 'Sign in with an authorized account to access management tools.',
     adminTabs: ['Overview', 'Teachers', 'Courses', 'Categories', 'Brand', 'Notices'],
     manualGrantTitle: 'Manual Teacher Access (WhatsApp Approvals)',
     manualGrantSub: 'Enter an Email or User ID to immediately grant the Teacher role.',
@@ -1632,9 +1679,9 @@ function loadState() {
       bookmarks: parsed.bookmarks || base.bookmarks,
       notifications: parsed.notifications || base.notifications,
       announcements: parsed.announcements || base.announcements,
-      teacherApps: parsed.teacherApps || [],
+      teacherApps: [],
       approvedTeacherKeys: parsed.approvedTeacherKeys || [],
-      paymentSubmissions: parsed.paymentSubmissions || [],
+      sessionUser: null,
       qa: parsed.qa || {},
       auditLogs: parsed.auditLogs || base.auditLogs,
     };
@@ -1659,23 +1706,8 @@ function saveUsers(users) {
 }
 
 async function ensureSeedAdminUser() {
-  if (FIREBASE_CONFIG.apiKey) return;
-  const users = loadUsers();
-  const exists = users.some(u => u.email === ADMIN_DEMO_EMAIL);
-  if (!exists) {
-    const passHash = await hashPass(ADMIN_DEMO_PASS_DEFAULT);
-    users.push({
-      uid: 'AHRR-FOUNDER',
-      name: 'Ragib Rehan',
-      email: ADMIN_DEMO_EMAIL,
-      passHash,
-      role: 'ADMIN',
-      bio: 'Founder & Administrator',
-      phone: '+91 7361904475',
-      provider: 'local-admin'
-    });
-    saveUsers(users);
-  }
+  // Real Firebase Auth & Firestore users/{uid} roles are used exclusively.
+  return;
 }
 
 /* ============================================================================
@@ -1755,13 +1787,14 @@ function localizedCatNameById(id, fallback) {
 function logoSrc() { return state.brand.logoDataUrl || './icons/logo-official.png'; }
 function hasCustomFounderPhoto() { return Boolean(state.brand.founderPhotoUrl); }
 
-// Strict role checks: guests and students NEVER get Admin or Teacher access
+// Strict role checks: Admin Panel unlocks ONLY when Firestore users/{uid}.role === "admin"
 function isAdmin() {
-  return Boolean(state.sessionUser && state.sessionUser.role === 'ADMIN');
+  return Boolean(state.sessionUser && state.sessionUser.role === 'admin');
 }
 function isTeacherApproved(user = state.sessionUser) {
   if (!user) return false;
-  if (user.role === 'ADMIN' || user.role === 'TEACHER') return true;
+  const r = String(user.role || '').toLowerCase();
+  if (r === 'admin' || r === 'teacher') return true;
   const email = (user.email || '').toLowerCase();
   const uid = (user.uid || '').toLowerCase();
   return (state.approvedTeacherKeys || []).some(k => {
@@ -1771,9 +1804,10 @@ function isTeacherApproved(user = state.sessionUser) {
 }
 function roleLabel(role) {
   const tr = t();
-  if (role === 'ADMIN') return tr.adminRole;
-  if (role === 'TEACHER') return tr.teacherRole;
-  if (role === 'STUDENT') return tr.studentRole;
+  const r = String(role || '').toLowerCase();
+  if (r === 'admin') return tr.adminRole;
+  if (r === 'teacher') return tr.teacherRole;
+  if (r === 'student') return tr.studentRole;
   return tr.previewRole;
 }
 
@@ -1978,34 +2012,193 @@ document.getElementById('paymentProofInput').addEventListener('change', (e) => {
 });
 
 /* ============================================================================
- * 7. CLEAN SINGLE LOGIN / SIGN-UP (ALWAYS DEFAULT STUDENT ROLE)
+ * 7. REAL FIREBASE AUTHENTICATION & LIVE FIRESTORE SYNC
+ *    - Single clean Login / Sign-Up screen (no public Admin Login button)
+ *    - Role lives strictly in Firestore users/{uid} ("student" default, "admin" unlocks panel)
+ *    - Live sync for settings/demo, courses, teacher_applications, users/{uid}
  * ============================================================================ */
 async function initOptionalFirebaseAuth() {
-  if (!FIREBASE_CONFIG.apiKey) return null;
-  if (firebaseAuthInstance) return firebaseAuthInstance;
-  try {
-    const [{ initializeApp, getApps }, authMod] = await Promise.all([
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
-    ]);
-    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-    firebaseAuthInstance = { auth: authMod.getAuth(app), mod: authMod };
-    return firebaseAuthInstance;
-  } catch (err) {
-    console.warn('Firebase Auth unavailable, using Local Demo Mode:', err);
-    return null;
+  const fb = await getFirebaseBundle();
+  if (!fb) return null;
+  firebaseAuthInstance = { auth: fb.auth, mod: fb.authMod };
+  return firebaseAuthInstance;
+}
+
+function stopPrivateListeners() {
+  if (__unsubUserDoc) { __unsubUserDoc(); __unsubUserDoc = null; }
+  if (__unsubTeacherApps) { __unsubTeacherApps(); __unsubTeacherApps = null; }
+}
+
+async function startPublicFirestoreSync() {
+  const fb = await getFirebaseBundle();
+  if (!fb) return;
+  const { db, fsMod } = fb;
+
+  // 1. Live Free Trial / Demo Video URL (settings/demo)
+  if (!__unsubDemoSetting) {
+    try {
+      __unsubDemoSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'demo'),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            const remoteUrl = String(data.trialVideoUrl || data.videoUrl || '').trim();
+            if (remoteUrl !== state.trialVideoUrl) {
+              state.trialVideoUrl = remoteUrl;
+              saveState();
+              render();
+            }
+          }
+        },
+        (err) => console.warn('settings/demo listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/demo subscribe skipped:', err);
+    }
+  }
+
+  // 2. Live Courses Catalog (courses)
+  if (!__unsubCourses) {
+    try {
+      __unsubCourses = fsMod.onSnapshot(
+        fsMod.collection(db, 'courses'),
+        (snap) => {
+          if (snap.empty) return;
+          const liveCourses = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            liveCourses.push({
+              ...d,
+              id: docSnap.id,
+              status: d.status || 'PUBLISHED',
+              halalApproved: d.halalApproved !== false,
+              lessons: Array.isArray(d.lessons) ? d.lessons : []
+            });
+          });
+          // Keep newest items first if createdAt present
+          liveCourses.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          state.courses = liveCourses;
+          saveState();
+          render();
+        },
+        (err) => console.warn('courses listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('courses subscribe skipped:', err);
+    }
   }
 }
 
-function resolveUserRole(email, uid, currentRole = 'STUDENT') {
-  if (currentRole === 'ADMIN') return 'ADMIN';
-  const lowEmail = (email || '').toLowerCase();
-  const lowUid = (uid || '').toLowerCase();
-  const granted = (state.approvedTeacherKeys || []).some(k => {
-    const lk = String(k).toLowerCase();
-    return lk && (lk === lowEmail || lk === lowUid);
+async function attachTeacherAppsListener(fb, isUserAdmin, uid) {
+  if (__unsubTeacherApps) { __unsubTeacherApps(); __unsubTeacherApps = null; }
+  const { db, fsMod } = fb;
+  try {
+    const q = isUserAdmin
+      ? fsMod.collection(db, 'teacher_applications')
+      : fsMod.query(fsMod.collection(db, 'teacher_applications'), fsMod.where('userUid', '==', uid));
+    __unsubTeacherApps = fsMod.onSnapshot(
+      q,
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          // Privacy guard: non-admin users never retain other users' email/details
+          if (!isUserAdmin && data.userUid !== uid) return;
+          list.push({ ...data, id: d.id });
+        });
+        list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        state.teacherApps = list;
+        render();
+      },
+      (err) => console.warn('teacher_applications listener warning:', err)
+    );
+  } catch (err) {
+    console.warn('teacher_applications subscribe skipped:', err);
+  }
+}
+
+async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
+  const { db, fsMod } = fb;
+  if (__unsubUserDoc) { __unsubUserDoc(); __unsubUserDoc = null; }
+  const userRef = fsMod.doc(db, 'users', fbUser.uid);
+  const normEmail = (fbUser.email || '').toLowerCase();
+
+  try {
+    const existing = await fsMod.getDoc(userRef);
+    if (!existing.exists()) {
+      const initialProfile = {
+        uid: fbUser.uid,
+        name: fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
+        role: 'student',
+        phone: '',
+        bio: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      await fsMod.setDoc(userRef, initialProfile, { merge: true });
+    }
+  } catch (err) {
+    console.warn('Initial users/{uid} check warning:', err);
+  }
+
+  let prevIsAdmin = null;
+  __unsubUserDoc = fsMod.onSnapshot(
+    userRef,
+    (snap) => {
+      const d = snap.exists() ? (snap.data() || {}) : {};
+      const firestoreRole = String(d.role || 'student').toLowerCase();
+      const safeRole = firestoreRole === 'admin' ? 'admin' : (firestoreRole === 'teacher' ? 'teacher' : 'student');
+      state.sessionUser = {
+        uid: fbUser.uid,
+        name: d.name || fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
+        email: normEmail,
+        role: safeRole,
+        phone: d.phone || '',
+        bio: d.bio || '',
+        provider: fbUser.providerData?.[0]?.providerId || 'firebase'
+      };
+      if (prevIsAdmin !== (safeRole === 'admin')) {
+        prevIsAdmin = (safeRole === 'admin');
+        attachTeacherAppsListener(fb, prevIsAdmin, fbUser.uid);
+      }
+      if (!prevIsAdmin && route === 'admin') route = 'home';
+      saveState();
+      render();
+    },
+    (err) => {
+      console.warn('users/{uid} listener warning:', err);
+      state.sessionUser = {
+        uid: fbUser.uid,
+        name: fallbackName || fbUser.displayName || (normEmail ? normEmail.split('@')[0] : 'Learner'),
+        email: normEmail,
+        role: 'student',
+        phone: '',
+        bio: '',
+        provider: fbUser.providerData?.[0]?.providerId || 'firebase'
+      };
+      render();
+    }
+  );
+}
+
+async function attachAuthListener() {
+  const fb = await getFirebaseBundle();
+  if (!fb) return;
+  firebaseAuthInstance = { auth: fb.auth, mod: fb.authMod };
+  startPublicFirestoreSync();
+
+  fb.authMod.onAuthStateChanged(fb.auth, async (fbUser) => {
+    if (!fbUser) {
+      stopPrivateListeners();
+      state.sessionUser = null;
+      state.teacherApps = [];
+      if (route === 'admin' || route === 'teacher') route = 'home';
+      saveState();
+      render();
+      return;
+    }
+    await syncSignedInUserProfile(fb, fbUser);
   });
-  return granted ? 'TEACHER' : (currentRole || 'STUDENT');
 }
 
 async function handleSignUp(name, email, password) {
@@ -2013,52 +2206,31 @@ async function handleSignUp(name, email, password) {
     return toast('Enter full name, valid email, and password (6+ characters).', true);
   }
   const normEmail = email.trim().toLowerCase();
-  const fb = await initOptionalFirebaseAuth();
-  if (fb) {
-    try {
-      const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, normEmail, password);
-      await fb.mod.updateProfile(cred.user, { displayName: name.trim() });
-      const role = resolveUserRole(normEmail, cred.user.uid, 'STUDENT');
-      const u = { uid: cred.user.uid, name: name.trim(), email: normEmail, role, bio: '', phone: '', provider: 'firebase-email' };
-      await syncDocToFirestore('users', u.uid, u);
-      state.sessionUser = u;
-      state.showAuthModalPage = false;
-      saveState();
-      route = 'home';
-      render();
-      return toast(`Account created! ID: ${u.uid.slice(0, 10)}`);
-    } catch (err) {
-      return toast(err.message || 'Sign-Up error.', true);
-    }
+  const fb = await getFirebaseBundle();
+  if (!fb) {
+    return toast('Unable to reach Firebase. Please check your internet connection.', true);
   }
-  await ensureSeedAdminUser();
-  const users = loadUsers();
-  if (users.some(u => u.email === normEmail)) {
-    return toast('Email already registered. Please Sign In.', true);
+  try {
+    const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, normEmail, password);
+    await fb.authMod.updateProfile(cred.user, { displayName: name.trim() });
+    // Create Firestore users/{uid} with default role: "student" (never expose admin email)
+    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'users', cred.user.uid), {
+      uid: cred.user.uid,
+      name: name.trim(),
+      role: 'student',
+      phone: '',
+      bio: '',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    state.showAuthModalPage = false;
+    route = 'home';
+    await syncSignedInUserProfile(fb, cred.user, name.trim());
+    render();
+    return toast(`Account created! ID: ${cred.user.uid.slice(0, 10)}`);
+  } catch (err) {
+    return toast(friendlyAuthError(err), true);
   }
-  const passHash = await hashPass(password);
-  const uid = genId('AHRR');
-  const role = resolveUserRole(normEmail, uid, 'STUDENT');
-  const newUser = {
-    uid,
-    name: name.trim(),
-    email: normEmail,
-    passHash,
-    role,
-    bio: '',
-    phone: '',
-    provider: 'local-demo'
-  };
-  users.push(newUser);
-  saveUsers(users);
-  const { passHash: _, ...safeUser } = newUser;
-  state.sessionUser = safeUser;
-  state.showAuthModalPage = false;
-  addAudit('USER_SIGNUP', `${safeUser.name} (${safeUser.uid}) • ${safeUser.role}`);
-  saveState();
-  route = 'home';
-  render();
-  toast(`Welcome ${safeUser.name}! ID: ${safeUser.uid}`);
 }
 
 async function handleSignIn(email, password) {
@@ -2066,119 +2238,48 @@ async function handleSignIn(email, password) {
     return toast('Enter your email and password.', true);
   }
   const normEmail = email.trim().toLowerCase();
-  const fb = await initOptionalFirebaseAuth();
-  if (fb) {
-    try {
-      const cred = await fb.mod.signInWithEmailAndPassword(fb.auth, normEmail, password);
-      const role = resolveUserRole(normEmail, cred.user.uid, 'STUDENT');
-      state.sessionUser = {
-        uid: cred.user.uid,
-        name: cred.user.displayName || normEmail.split('@')[0],
-        email: cred.user.email,
-        role,
-        bio: '',
-        phone: '',
-        provider: 'firebase-email'
-      };
-      state.showAuthModalPage = false;
-      saveState();
-      route = 'home';
-      render();
-      return toast('Signed in.');
-    } catch (err) {
-      return toast(err.message || 'Invalid credentials.', true);
-    }
+  const fb = await getFirebaseBundle();
+  if (!fb) {
+    return toast('Unable to reach Firebase. Please check your internet connection.', true);
   }
-  await ensureSeedAdminUser();
-  const users = loadUsers();
-  const found = users.find(u => u.email === normEmail);
-  if (!found) return toast('No account found. Please Sign Up first.', true);
-  const passHash = await hashPass(password);
-  if (found.passHash !== passHash) return toast('Incorrect password.', true);
-  const effectiveRole = resolveUserRole(found.email, found.uid, found.role);
-  found.role = effectiveRole;
-  saveUsers(users);
-  const { passHash: _, ...safeUser } = found;
-  state.sessionUser = safeUser;
-  state.showAuthModalPage = false;
-  saveState();
-  route = 'home';
-  render();
-  toast(`Welcome back, ${safeUser.name}!`);
+  try {
+    const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, normEmail, password);
+    state.showAuthModalPage = false;
+    route = 'home';
+    await syncSignedInUserProfile(fb, cred.user);
+    render();
+    return toast('Signed in.');
+  } catch (err) {
+    return toast(friendlyAuthError(err), true);
+  }
 }
 
 async function handleGoogleSignIn() {
-  const fb = await initOptionalFirebaseAuth();
-  if (fb) {
-    try {
-      const provider = new fb.mod.GoogleAuthProvider();
-      const cred = await fb.mod.signInWithPopup(fb.auth, provider);
-      const email = (cred.user.email || '').toLowerCase();
-      const role = resolveUserRole(email, cred.user.uid, 'STUDENT');
-      state.sessionUser = {
-        uid: cred.user.uid,
-        name: cred.user.displayName || 'Learner',
-        email,
-        role,
-        bio: '',
-        phone: '',
-        provider: 'firebase-google'
-      };
-      await syncDocToFirestore('users', state.sessionUser.uid, state.sessionUser);
-      state.showAuthModalPage = false;
-      saveState();
-      route = 'home';
-      render();
-      return toast('Signed in with Google.');
-    } catch (err) {
-      return toast(err.message || 'Google Sign-In cancelled.', true);
-    }
+  const fb = await getFirebaseBundle();
+  if (!fb) {
+    return toast('Unable to reach Firebase. Please check your internet connection.', true);
   }
-  const demoId = 'AHRR-G' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const demoEmail = 'student@apnihimmatrr.local';
-  const role = resolveUserRole(demoEmail, demoId, 'STUDENT');
-  state.sessionUser = {
-    uid: demoId,
-    name: 'Learner',
-    email: demoEmail,
-    role,
-    bio: '',
-    phone: '',
-    provider: 'demo-google'
-  };
-  state.showAuthModalPage = false;
-  saveState();
-  route = 'home';
-  render();
-  toast(`Signed in as Student • ID: ${demoId}`);
-}
-
-async function quickDemoAdminSignIn() {
-  if (FIREBASE_CONFIG.apiKey) {
-    openAuthPage('signin');
-    return;
-  }
-  await ensureSeedAdminUser();
-  const users = loadUsers();
-  const admin = users.find(u => u.email === ADMIN_DEMO_EMAIL);
-  if (admin) {
-    const { passHash: _, ...safeAdmin } = admin;
-    state.sessionUser = safeAdmin;
+  try {
+    const provider = new fb.authMod.GoogleAuthProvider();
+    const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
     state.showAuthModalPage = false;
-    saveState();
-    route = 'admin';
-    adminTab = 1;
+    route = 'home';
+    await syncSignedInUserProfile(fb, cred.user, cred.user.displayName || 'Learner');
     render();
-    window.scrollTo(0, 0);
-    toast('Admin Panel unlocked.');
+    return toast('Signed in with Google.');
+  } catch (err) {
+    return toast(friendlyAuthError(err), true);
   }
 }
 
 async function handleSignOut() {
-  if (firebaseAuthInstance) {
-    try { await firebaseAuthInstance.mod.signOut(firebaseAuthInstance.auth); } catch {}
+  stopPrivateListeners();
+  const fb = await getFirebaseBundle();
+  if (fb) {
+    try { await fb.authMod.signOut(fb.auth); } catch {}
   }
   state.sessionUser = null;
+  state.teacherApps = [];
   state.showAuthModalPage = false;
   if (route === 'admin' || route === 'teacher') route = 'home';
   saveState();
@@ -2823,10 +2924,7 @@ function renderBecomeTeacher() {
   const u = state.sessionUser;
   const approved = isTeacherApproved(u);
   const myApps = u
-    ? state.teacherApps.filter(a => {
-        const key = String(a.emailOrUid || '').toLowerCase();
-        return key === (u.email || '').toLowerCase() || key === (u.uid || '').toLowerCase();
-      })
+    ? state.teacherApps.filter(a => a.userUid === u.uid)
     : [];
 
   return `
@@ -3566,7 +3664,7 @@ function renderProfile() {
   const uid = u?.uid || 'GUEST';
   const name = u?.name || tr.guestName;
   const email = u?.email || tr.demoAccountSavedNote;
-  const displayRole = roleLabel(isTeacherApproved(u) && u?.role !== 'ADMIN' ? 'TEACHER' : (u?.role || 'GUEST'));
+  const displayRole = roleLabel(isTeacherApproved(u) && !isAdmin() ? 'teacher' : (u?.role || 'guest'));
 
   return `
     <div class="p-4 space-y-4 fade-in">
@@ -3639,20 +3737,15 @@ function renderProfile() {
         </div>
       </div>
 
-      <!-- Subtle Tucked-Away "Teachers" Link Inside Profile / Settings Menu -->
-      <div class="glow-card rounded-2xl divide-y divide-slate-200/70 dark:divide-white/10">
-        <button onclick="navigate('become_teacher')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-start hover:bg-white/5 transition rounded-t-2xl">
+      <!-- Subtle Tucked-Away "Teachers" Link Inside Profile / Settings Menu (No public Admin Login button) -->
+      <div class="glow-card rounded-2xl">
+        <button onclick="navigate('become_teacher')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-start hover:bg-white/5 transition rounded-2xl">
           <div>
             <p class="text-sm font-semibold">${esc(tr.teachersLink)}</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.teachersLinkSub)}</p>
           </div>
           <span class="text-slate-400 text-sm">→</span>
         </button>
-        ${!isAdmin() && !FIREBASE_CONFIG.apiKey ? `
-          <button onclick="quickDemoAdminSignIn()" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-start hover:bg-white/5 transition rounded-b-2xl">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${esc(tr.adminAccessNote)}</span>
-            <span class="text-[11px] font-bold text-gold">Demo →</span>
-          </button>` : ''}
       </div>
 
       ${deferredInstallPrompt ? `
@@ -3743,7 +3836,7 @@ async function submitTeacherApp(form) {
   state.teacherApps.unshift(app);
   addAudit('TEACHER_APP', `${app.name} (${app.subject} • ${app.ageGroup})`);
   saveState();
-  await syncDocToFirestore('teacherApplications', app.id, app);
+  await syncDocToFirestore('teacher_applications', app.id, app);
   render();
   toast('Application submitted!');
 }
@@ -3755,27 +3848,18 @@ function applyTeacherGrantByKey(rawKey) {
   if (!state.approvedTeacherKeys.some(k => k.toLowerCase() === key)) {
     state.approvedTeacherKeys.push(key);
   }
-  const users = loadUsers();
-  let updatedUser = null;
-  users.forEach(u => {
-    if ((u.email && u.email.toLowerCase() === key) || (u.uid && u.uid.toLowerCase() === key)) {
-      if (u.role !== 'ADMIN') u.role = 'TEACHER';
-      updatedUser = u;
-    }
-  });
-  saveUsers(users);
   if (state.sessionUser && (
     (state.sessionUser.email && state.sessionUser.email.toLowerCase() === key) ||
     (state.sessionUser.uid && state.sessionUser.uid.toLowerCase() === key)
   )) {
-    if (state.sessionUser.role !== 'ADMIN') state.sessionUser.role = 'TEACHER';
+    if (state.sessionUser.role !== 'admin') state.sessionUser.role = 'teacher';
   }
-  syncDocToFirestore('approvedTeachers', key.replace(/[^a-z0-9_-]/gi, '_'), { key, role: 'TEACHER' });
-  if (updatedUser) syncDocToFirestore('users', updatedUser.uid, { role: updatedUser.role });
+  syncDocToFirestore('approvedTeachers', key.replace(/[^a-z0-9_-]/gi, '_'), { key, role: 'teacher' });
   return true;
 }
 
 function manualGrantTeacher(rawKey) {
+  if (!isAdmin()) return toast('Admin access required.', true);
   const key = String(rawKey || '').trim();
   if (!key) return toast('Enter a valid Email or User ID.', true);
   applyTeacherGrantByKey(key);
@@ -3785,20 +3869,14 @@ function manualGrantTeacher(rawKey) {
 }
 
 function revokeTeacherRole(rawKey) {
+  if (!isAdmin()) return toast('Admin access required.', true);
   const key = String(rawKey || '').trim().toLowerCase();
   state.approvedTeacherKeys = (state.approvedTeacherKeys || []).filter(k => k.toLowerCase() !== key);
-  const users = loadUsers();
-  users.forEach(u => {
-    if ((u.email && u.email.toLowerCase() === key) || (u.uid && u.uid.toLowerCase() === key)) {
-      if (u.role === 'TEACHER') u.role = 'STUDENT';
-    }
-  });
-  saveUsers(users);
-  if (state.sessionUser && state.sessionUser.role === 'TEACHER' && (
+  if (state.sessionUser && state.sessionUser.role === 'teacher' && (
     (state.sessionUser.email && state.sessionUser.email.toLowerCase() === key) ||
     (state.sessionUser.uid && state.sessionUser.uid.toLowerCase() === key)
   )) {
-    state.sessionUser.role = 'STUDENT';
+    state.sessionUser.role = 'student';
   }
   addAudit('TEACHER_REVOKED', `Role revoked: ${key}`);
   saveState(); render();
@@ -3806,12 +3884,16 @@ function revokeTeacherRole(rawKey) {
 }
 
 function reviewTeacherApp(appId, approve) {
+  if (!isAdmin()) return toast('Admin access required.', true);
   const app = state.teacherApps.find(a => a.id === appId);
   if (!app) return;
   app.status = approve ? 'APPROVED' : 'REJECTED';
   if (approve) {
     applyTeacherGrantByKey(app.emailOrUid);
-    if (app.userUid) applyTeacherGrantByKey(app.userUid);
+    if (app.userUid) {
+      applyTeacherGrantByKey(app.userUid);
+      syncDocToFirestore('users', app.userUid, { role: 'teacher' });
+    }
     state.notifications.unshift({
       id: genId('NOTIF'),
       title: 'Teacher Application Approved',
@@ -3821,10 +3903,11 @@ function reviewTeacherApp(appId, approve) {
     });
   } else {
     revokeTeacherRole(app.emailOrUid);
+    if (app.userUid) syncDocToFirestore('users', app.userUid, { role: 'student' });
   }
-  addAudit(approve ? 'TEACHER_APPROVED' : 'TEACHER_REJECTED', `${app.name} (${app.emailOrUid})`);
+  addAudit(approve ? 'TEACHER_APPROVED' : 'TEACHER_REJECTED', `${app.name}`);
   saveState();
-  syncDocToFirestore('teacherApplications', app.id, { status: app.status });
+  syncDocToFirestore('teacher_applications', app.id, { status: app.status });
   render();
   toast(approve ? 'Approved! Teacher Dashboard unlocked.' : 'Application rejected.');
 }
@@ -3853,7 +3936,8 @@ async function createYouTubeCourse(form) {
     thumbnailUrl: ytThumbUrl(videoId),
     status: 'PUBLISHED',
     halalApproved: true,
-    lessons: []
+    lessons: [],
+    createdAt: new Date().toISOString()
   };
   state.courses.unshift(course);
   addAudit('COURSE_CREATED', `${course.title} (${videoId})`);
@@ -3863,22 +3947,25 @@ async function createYouTubeCourse(form) {
   toast('Course card published!');
 }
 
-function deleteCourse(id) {
+async function deleteCourse(id) {
   state.courses = state.courses.filter(c => c.id !== id);
   state.bookmarks = state.bookmarks.filter(b => b !== id);
   delete state.enrollments[id];
   addAudit('COURSE_DELETED', id);
   saveState(); render();
+  await deleteDocFromFirestore('courses', id);
   toast('Course deleted.');
 }
 
-function reviewCourse(id, approve) {
+async function reviewCourse(id, approve) {
+  if (!isAdmin()) return toast('Admin access required.', true);
   const c = state.courses.find(x => x.id === id);
   if (!c) return;
   c.status = approve ? 'PUBLISHED' : 'REJECTED';
   c.halalApproved = approve;
   addAudit(approve ? 'COURSE_APPROVED' : 'COURSE_REJECTED', c.title);
   saveState(); render();
+  await syncDocToFirestore('courses', c.id, { status: c.status, halalApproved: c.halalApproved });
   toast(approve ? 'Course published.' : 'Course rejected.');
 }
 
@@ -3905,7 +3992,7 @@ function saveBrandForm(form) {
   saveState(); render(); toast('Brand settings saved.');
 }
 
-function saveTrialVideoUrl(rawUrl) {
+async function saveTrialVideoUrl(rawUrl) {
   if (!isAdmin()) {
     toast('Admin access required.', true);
     return;
@@ -3918,8 +4005,12 @@ function saveTrialVideoUrl(rawUrl) {
   state.trialVideoUrl = trimmed;
   addAudit('TRIAL_VIDEO_UPDATED', trimmed ? extractYouTubeId(trimmed) : 'Cleared');
   saveState();
+  const synced = await syncDocToFirestore('settings', 'demo', {
+    trialVideoUrl: trimmed,
+    updatedBy: state.sessionUser?.uid || ''
+  });
   render();
-  toast(t().trialSavedToast);
+  toast(synced ? t().trialSavedToast : `${t().trialSavedToast} (local)`);
 }
 
 function postAnnouncement(form) {
@@ -3928,18 +4019,21 @@ function postAnnouncement(form) {
   saveState(); render(); toast('Announcement sent.');
 }
 
-function updateUserProfile(form) {
+async function updateUserProfile(form) {
   if (!state.sessionUser) return;
   state.sessionUser.name = form.name.value.trim() || state.sessionUser.name;
   state.sessionUser.phone = form.phone.value.trim();
   state.sessionUser.bio = form.bio.value.trim();
-  const users = loadUsers();
-  const idx = users.findIndex(u => u.uid === state.sessionUser.uid);
-  if (idx >= 0) {
-    users[idx] = { ...users[idx], name: state.sessionUser.name, phone: state.sessionUser.phone, bio: state.sessionUser.bio };
-    saveUsers(users);
-  }
-  saveState(); render(); toast('Profile saved.');
+  saveState();
+  // Sync basic profile fields ONLY (never overwrite role from client)
+  await syncDocToFirestore('users', state.sessionUser.uid, {
+    uid: state.sessionUser.uid,
+    name: state.sessionUser.name,
+    phone: state.sessionUser.phone,
+    bio: state.sessionUser.bio
+  });
+  render();
+  toast('Profile saved.');
 }
 
 async function installPwa() {
@@ -4047,10 +4141,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && activeVideoModal) closeVideoModal();
 });
 
-// Initialize seed admin user (demo mode only) & launch cleanly
-ensureSeedAdminUser();
+// Initialize live Firebase Auth & Firestore listeners and launch cleanly
 syncSplashText();
 render();
+attachAuthListener();
 setTimeout(() => {
   const splash = document.getElementById('splashScreen');
   if (!splash) return;
