@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and preferences. Never allows self-assigned ADMIN role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "INSTITUTION", "ADMIN"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ur", "ar", "hi"] },
+        "darkMode": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "accountDeletionRequested": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "role", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "BrandSettings": {
+      "title": "BrandSettings",
+      "description": "Singleton platform branding settings controlled by Founder/Admin.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "founderName": { "type": "string" },
+        "logoBase64": { "type": "string" },
+        "appIconBase64": { "type": "string" },
+        "primaryHex": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "navyHex": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "tagline", "founderName", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Course category including independent Admin toggle for Hindi.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameUrdu": { "type": "string" },
+        "nameArabic": { "type": "string" },
+        "nameHindi": { "type": "string" },
+        "slug": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "comingSoon": { "type": "boolean" },
+        "hiringOpen": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "enabled", "comingSoon", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Educational course subject to mandatory halal content moderation before publication.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "level": { "type": "string" },
+        "language": { "type": "string" },
+        "durationLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "PENDING_HALAL_REVIEW", "PUBLISHED", "REJECTED"] },
+        "halalApproved": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "lessonCount": { "type": "integer" },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "categoryId", "teacherId", "teacherName", "status", "halalApproved", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Lesson belonging to a course with denormalized courseStatus and teacherId for secure listing.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseStatus": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "notesSummary": { "type": "string" },
+        "resourceLabel": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "sortOrder": { "type": "integer" },
+        "quizQuestion": { "type": "string" },
+        "quizOptions": { "type": "array" },
+        "quizCorrectIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseStatus", "teacherId", "title", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ModeratedQA": {
+      "title": "ModeratedQA",
+      "description": "Moderated doubt-solving question and teacher answer for a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "teacherId", "authorId", "authorName", "question", "status", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Student enrollment and progress under /users/{userId}/enrollments/{courseId}.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "completedLessonIds": { "type": "array" },
+        "totalLessons": { "type": "integer" },
+        "progressPercent": { "type": "integer" },
+        "lastLessonId": { "type": "string" },
+        "quizScore": { "type": "integer" },
+        "certificateIssued": { "type": "boolean" },
+        "enrolledAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseTitle", "progressPercent", "enrolledAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "User course bookmark.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseTitle", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-scoped in-app notification.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "type", "read", "createdAt"]
+    },
+    "TeacherApplication": {
+      "title": "TeacherApplication",
+      "description": "Private teacher hiring application containing contact info and resume reference.",
+      "type": "object",
+      "properties": {
+        "applicantId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "gender": { "type": "string" },
+        "subject": { "type": "string" },
+        "qualification": { "type": "string" },
+        "experienceYears": { "type": "integer" },
+        "classPreference": { "type": "string" },
+        "languages": { "type": "array" },
+        "bio": { "type": "string" },
+        "demoVideoUrl": { "type": "string" },
+        "resumeFileName": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "UNDER_REVIEW", "SHORTLISTED", "INTERVIEW", "APPROVED", "REJECTED"] },
+        "adminNotes": { "type": "string" },
+        "interviewDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantId", "fullName", "email", "subject", "qualification", "experienceYears", "status", "createdAt", "updatedAt"]
+    },
+    "Institution": {
+      "title": "Institution",
+      "description": "Educational institution profile requiring admin verification before publishing jobs.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "institutionType": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "website": { "type": "string" },
+        "representativeName": { "type": "string" },
+        "verificationDocName": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED", "REJECTED", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "institutionType", "email", "representativeName", "status", "createdAt", "updatedAt"]
+    },
+    "JobPost": {
+      "title": "JobPost",
+      "description": "Teaching vacancy published by a verified institution.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string" },
+        "institutionOwnerId": { "type": "string" },
+        "institutionName": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "location": { "type": "string" },
+        "workMode": { "type": "string", "enum": ["ONLINE", "OFFLINE", "HYBRID"] },
+        "employmentType": { "type": "string", "enum": ["FULL_TIME", "PART_TIME", "CONTRACT"] },
+        "qualification": { "type": "string" },
+        "experienceLabel": { "type": "string" },
+        "salaryRange": { "type": "string" },
+        "deadline": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "PENDING", "PUBLISHED", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["institutionId", "institutionOwnerId", "institutionName", "title", "subject", "workMode", "employmentType", "status", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Teacher application to an institutional job vacancy.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "institutionId": { "type": "string" },
+        "institutionOwnerId": { "type": "string" },
+        "institutionName": { "type": "string" },
+        "applicantId": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "experienceSummary": { "type": "string" },
+        "resumeFileName": { "type": "string" },
+        "coverNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "SHORTLISTED", "INTERVIEW", "ACCEPTED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "institutionId", "institutionOwnerId", "applicantId", "applicantName", "status", "createdAt", "updatedAt"]
+    },
+    "HalalReviewLog": {
+      "title": "HalalReviewLog",
+      "description": "Mandatory halal content moderation checklist record created by Admin.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "reviewerId": { "type": "string" },
+        "reviewerName": { "type": "string" },
+        "checkRespectfulLanguage": { "type": "boolean" },
+        "checkAppropriateVisuals": { "type": "boolean" },
+        "checkAppropriateAudio": { "type": "boolean" },
+        "checkEducationalAccuracy": { "type": "boolean" },
+        "checkNoVulgarMaterial": { "type": "boolean" },
+        "checkNoMisleadingClaims": { "type": "boolean" },
+        "checkNoSpam": { "type": "boolean" },
+        "checkNoHarmfulContent": { "type": "boolean" },
+        "allChecksPassed": { "type": "boolean" },
+        "decision": { "type": "string", "enum": ["APPROVED", "REJECTED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseTitle", "reviewerId", "allChecksPassed", "decision", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform announcement visible to authenticated users.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "audience": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "audience", "authorName", "createdAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "User-submitted report for content moderation.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable record of administrative actions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetType", "targetId", "createdAt"]
+    },
+    "BootstrapConfig": {
+      "title": "BootstrapConfig",
+      "description": "Immutable single-claim record assigning the very first verified signed-in user as Founder/Admin.",
+      "type": "object",
+      "properties": {
+        "founderUid": { "type": "string" },
+        "founderEmail": { "type": "string" },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["founderUid", "claimedAt"]
+    }
+  },
+  "firestore": {
+    "/config/bootstrap": { "schema": { "$ref": "BootstrapConfig" }, "description": "Single-claim first verified Founder/Admin bootstrap document." },
+    "/admins/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Admin role grants." },
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "User profiles." },
+    "/users/{userId}/bookmarks/{bookmarkId}": { "schema": { "$ref": "Bookmark" }, "description": "Saved course bookmarks." },
+    "/users/{userId}/enrollments/{courseId}": { "schema": { "$ref": "Enrollment" }, "description": "Student enrollments and progress." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": { "$ref": "NotificationItem" }, "description": "In-app notifications." },
+    "/brand_settings/{settingId}": { "schema": { "$ref": "BrandSettings" }, "description": "Brand configuration." },
+    "/categories/{categoryId}": { "schema": { "$ref": "Category" }, "description": "Course categories." },
+    "/courses/{courseId}": { "schema": { "$ref": "Course" }, "description": "Courses." },
+    "/courses/{courseId}/lessons/{lessonId}": { "schema": { "$ref": "Lesson" }, "description": "Course lessons." },
+    "/courses/{courseId}/qa/{qaId}": { "schema": { "$ref": "ModeratedQA" }, "description": "Moderated Q&A." },
+    "/teacher_applications/{applicationId}": { "schema": { "$ref": "TeacherApplication" }, "description": "Private teacher recruitment applications." },
+    "/institutions/{institutionId}": { "schema": { "$ref": "Institution" }, "description": "Educational institutions." },
+    "/job_posts/{jobId}": { "schema": { "$ref": "JobPost" }, "description": "Verified institution job vacancies." },
+    "/job_applications/{appId}": { "schema": { "$ref": "JobApplication" }, "description": "Applications to job vacancies." },
+    "/halal_review_logs/{logId}": { "schema": { "$ref": "HalalReviewLog" }, "description": "Halal review checklist audit records." },
+    "/announcements/{announcementId}": { "schema": { "$ref": "Announcement" }, "description": "Platform announcements." },
+    "/reports/{reportId}": { "schema": { "$ref": "ContentReport" }, "description": "Moderation reports." },
+    "/admin_audit_logs/{logId}": { "schema": { "$ref": "AdminAuditLog" }, "description": "Admin audit trail." }
+  }
+}

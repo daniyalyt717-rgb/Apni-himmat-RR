@@ -1,0 +1,667 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (exists(/databases/$(database)/documents/config/bootstrap) &&
+          get(/databases/$(database)/documents/config/bootstrap).data.founderUid == request.auth.uid &&
+          'email_verified' in request.auth.token &&
+          request.auth.token.email_verified == true) ||
+        ('email_verified' in request.auth.token &&
+          request.auth.token.email_verified == true &&
+          'email' in request.auth.token &&
+          request.auth.token.email == 'daniyalyt717@gmail.com')
+      );
+    }
+    function isValidTs(val) {
+      return val is timestamp && val <= request.time;
+    }
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+    function isOptInt(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+    function isOptStrList(data, key, maxSize) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxSize &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.role in ['STUDENT', 'TEACHER', 'INSTITUTION', 'ADMIN'] &&
+        data.preferredLanguage in ['en', 'ur', 'ar', 'hi'] &&
+        isOptStr(data, 'email', 160) &&
+        isOptStr(data, 'photoUrl', 500) &&
+        isOptBool(data, 'darkMode') &&
+        isOptBool(data, 'suspended') &&
+        isOptBool(data, 'accountDeletionRequested') &&
+        isOptBool(data, 'onboardingCompleted') &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidBrandSettings(data) {
+      return data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80 &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 160 &&
+        data.founderName is string && data.founderName.size() >= 2 && data.founderName.size() <= 80 &&
+        isOptStr(data, 'logoBase64', 260000) &&
+        isOptStr(data, 'appIconBase64', 200000) &&
+        isOptStr(data, 'primaryHex', 16) &&
+        isOptStr(data, 'accentHex', 16) &&
+        isOptStr(data, 'navyHex', 16) &&
+        isOptStr(data, 'updatedBy', 128) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 &&
+        data.enabled is bool &&
+        data.comingSoon is bool &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        isOptStr(data, 'nameUrdu', 120) &&
+        isOptStr(data, 'nameArabic', 120) &&
+        isOptStr(data, 'nameHindi', 120) &&
+        isOptStr(data, 'subtitle', 160) &&
+        isOptStr(data, 'description', 600) &&
+        isOptStr(data, 'iconKey', 60) &&
+        isOptBool(data, 'hiringOpen') &&
+        isOptBool(data, 'featured') &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidCourse(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
+        data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128 &&
+        data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 100 &&
+        data.status in ['DRAFT', 'PENDING_HALAL_REVIEW', 'PUBLISHED', 'REJECTED'] &&
+        data.halalApproved is bool &&
+        isOptStr(data, 'subtitle', 200) &&
+        isOptStr(data, 'description', 2000) &&
+        isOptStr(data, 'categoryName', 100) &&
+        isOptStr(data, 'level', 50) &&
+        isOptStr(data, 'language', 40) &&
+        isOptStr(data, 'durationLabel', 60) &&
+        isOptBool(data, 'featured') &&
+        isOptInt(data, 'lessonCount', 0, 500) &&
+        isOptStr(data, 'rejectionReason', 500) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidLesson(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+        data.courseStatus in ['DRAFT', 'PENDING_HALAL_REVIEW', 'PUBLISHED', 'REJECTED'] &&
+        data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500 &&
+        isOptStr(data, 'description', 1500) &&
+        isOptStr(data, 'videoUrl', 500) &&
+        isOptStr(data, 'notesSummary', 2500) &&
+        isOptStr(data, 'resourceLabel', 160) &&
+        isOptInt(data, 'durationMinutes', 0, 600) &&
+        isOptStr(data, 'quizQuestion', 400) &&
+        isOptStrList(data, 'quizOptions', 6) &&
+        isOptInt(data, 'quizCorrectIndex', 0, 5) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidQa(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+        data.teacherId is string && data.teacherId.size() >= 1 && data.teacherId.size() <= 128 &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.question is string && data.question.size() >= 3 && data.question.size() <= 800 &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        isOptStr(data, 'answer', 1200) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidEnrollment(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+        data.courseTitle is string && data.courseTitle.size() >= 1 && data.courseTitle.size() <= 160 &&
+        data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        isOptStr(data, 'categoryId', 128) &&
+        isOptStrList(data, 'completedLessonIds', 200) &&
+        isOptInt(data, 'totalLessons', 0, 500) &&
+        isOptStr(data, 'lastLessonId', 128) &&
+        isOptInt(data, 'quizScore', 0, 100) &&
+        isOptBool(data, 'certificateIssued') &&
+        isValidTs(data.enrolledAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidBookmark(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+        data.courseTitle is string && data.courseTitle.size() >= 1 && data.courseTitle.size() <= 160 &&
+        isOptStr(data, 'categoryName', 100) &&
+        isValidTs(data.createdAt);
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 800 &&
+        data.type is string && data.type.size() >= 1 && data.type.size() <= 60 &&
+        data.read is bool &&
+        isValidTs(data.createdAt);
+    }
+
+    function isValidTeacherApplication(data) {
+      return data.applicantId is string && data.applicantId.size() >= 1 && data.applicantId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+        data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 160 &&
+        data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60 &&
+        data.status in ['SUBMITTED', 'UNDER_REVIEW', 'SHORTLISTED', 'INTERVIEW', 'APPROVED', 'REJECTED'] &&
+        isOptStr(data, 'phone', 40) &&
+        isOptStr(data, 'gender', 40) &&
+        isOptStr(data, 'classPreference', 80) &&
+        isOptStrList(data, 'languages', 10) &&
+        isOptStr(data, 'bio', 1200) &&
+        isOptStr(data, 'demoVideoUrl', 500) &&
+        isOptStr(data, 'resumeFileName', 160) &&
+        isOptStr(data, 'adminNotes', 1000) &&
+        isOptStr(data, 'interviewDate', 100) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidInstitution(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+        data.institutionType is string && data.institutionType.size() >= 2 && data.institutionType.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.representativeName is string && data.representativeName.size() >= 2 && data.representativeName.size() <= 120 &&
+        data.status in ['PENDING_VERIFICATION', 'VERIFIED', 'REJECTED', 'SUSPENDED'] &&
+        isOptStr(data, 'phone', 40) &&
+        isOptStr(data, 'address', 300) &&
+        isOptStr(data, 'website', 240) &&
+        isOptStr(data, 'verificationDocName', 160) &&
+        isOptStr(data, 'description', 1200) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidJobPost(data) {
+      return data.institutionId is string && data.institutionId.size() >= 1 && data.institutionId.size() <= 128 &&
+        data.institutionOwnerId is string && data.institutionOwnerId.size() >= 1 && data.institutionOwnerId.size() <= 128 &&
+        data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 140 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+        data.workMode in ['ONLINE', 'OFFLINE', 'HYBRID'] &&
+        data.employmentType in ['FULL_TIME', 'PART_TIME', 'CONTRACT'] &&
+        data.status in ['DRAFT', 'PENDING', 'PUBLISHED', 'SUSPENDED'] &&
+        isOptStr(data, 'location', 160) &&
+        isOptStr(data, 'qualification', 200) &&
+        isOptStr(data, 'experienceLabel', 80) &&
+        isOptStr(data, 'salaryRange', 100) &&
+        isOptStr(data, 'deadline', 60) &&
+        isOptStr(data, 'description', 1800) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidJobApplication(data) {
+      return data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+        data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 140 &&
+        data.institutionId is string && data.institutionId.size() >= 1 && data.institutionId.size() <= 128 &&
+        data.institutionOwnerId is string && data.institutionOwnerId.size() >= 1 && data.institutionOwnerId.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() >= 1 && data.applicantId.size() <= 128 &&
+        data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120 &&
+        data.status in ['SUBMITTED', 'SHORTLISTED', 'INTERVIEW', 'ACCEPTED', 'REJECTED'] &&
+        isOptStr(data, 'institutionName', 140) &&
+        isOptStr(data, 'applicantEmail', 160) &&
+        isOptStr(data, 'subject', 80) &&
+        isOptStr(data, 'experienceSummary', 500) &&
+        isOptStr(data, 'resumeFileName', 160) &&
+        isOptStr(data, 'coverNote', 1000) &&
+        isValidTs(data.createdAt) &&
+        isValidTs(data.updatedAt);
+    }
+
+    function isValidHalalReviewLog(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+        data.courseTitle is string && data.courseTitle.size() >= 1 && data.courseTitle.size() <= 140 &&
+        data.reviewerId is string && data.reviewerId.size() >= 1 && data.reviewerId.size() <= 128 &&
+        data.checkRespectfulLanguage is bool &&
+        data.checkAppropriateVisuals is bool &&
+        data.checkAppropriateAudio is bool &&
+        data.checkEducationalAccuracy is bool &&
+        data.checkNoVulgarMaterial is bool &&
+        data.checkNoMisleadingClaims is bool &&
+        data.checkNoSpam is bool &&
+        data.checkNoHarmfulContent is bool &&
+        data.allChecksPassed is bool &&
+        data.decision in ['APPROVED', 'REJECTED'] &&
+        isOptStr(data, 'reviewerName', 100) &&
+        isOptStr(data, 'notes', 1000) &&
+        isValidTs(data.createdAt);
+    }
+
+    function isValidAnnouncement(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 1200 &&
+        data.audience is string && data.audience.size() >= 2 && data.audience.size() <= 40 &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidTs(data.createdAt);
+    }
+
+    function isValidReport(data) {
+      return data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+        data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 800 &&
+        data.status in ['OPEN', 'REVIEWED', 'RESOLVED'] &&
+        isOptStr(data, 'targetTitle', 160) &&
+        isValidTs(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 100 &&
+        data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        isOptStr(data, 'actorEmail', 160) &&
+        isOptStr(data, 'details', 800) &&
+        isValidTs(data.createdAt);
+    }
+
+    // ---- Single-Claim First Founder Bootstrap ----
+    match /config/bootstrap {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        !exists(/databases/$(database)/documents/config/bootstrap) &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        incoming().keys().hasAll(['founderUid', 'createdAt']) &&
+        incoming().keys().hasOnly(['founderUid', 'founderEmail', 'createdAt']) &&
+        incoming().founderUid == request.auth.uid &&
+        isOptStr(incoming(), 'founderEmail', 160) &&
+        isValidTs(incoming().createdAt);
+      allow update, delete: if false;
+    }
+
+    // ---- Admins Registry ----
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ---- Users & Private Subcollections ----
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isValidId(userId) && isOwner(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'displayName', 'role', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'role', 'preferredLanguage', 'darkMode', 'suspended', 'accountDeletionRequested', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming()) &&
+        (incoming().role in ['STUDENT', 'TEACHER', 'INSTITUTION'] || isAdmin());
+
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isOwner(userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().role == existing().role &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'preferredLanguage', 'darkMode', 'accountDeletionRequested', 'onboardingCompleted', 'updatedAt'])) ||
+        (isAdmin() &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'suspended', 'preferredLanguage', 'updatedAt']))
+      );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId) &&
+          incoming().keys().hasAll(['courseId', 'courseTitle', 'createdAt']) &&
+          incoming().keys().hasOnly(['courseId', 'courseTitle', 'categoryName', 'createdAt']) &&
+          isValidBookmark(incoming());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+      }
+
+      match /enrollments/{courseId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(courseId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(courseId) && isOwner(userId) &&
+          incoming().courseId == courseId &&
+          incoming().keys().hasAll(['courseId', 'courseTitle', 'progressPercent', 'enrolledAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['courseId', 'courseTitle', 'categoryId', 'completedLessonIds', 'totalLessons', 'progressPercent', 'lastLessonId', 'quizScore', 'certificateIssued', 'enrolledAt', 'updatedAt']) &&
+          isValidEnrollment(incoming());
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(courseId) && isValidEnrollment(incoming()) &&
+          isOwner(userId) &&
+          incoming().courseId == existing().courseId &&
+          incoming().enrolledAt == existing().enrolledAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completedLessonIds', 'totalLessons', 'progressPercent', 'lastLessonId', 'quizScore', 'certificateIssued', 'updatedAt']);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && (isAdmin() || isOwner(userId)) &&
+          incoming().keys().hasAll(['title', 'body', 'type', 'read', 'createdAt']) &&
+          incoming().keys().hasOnly(['title', 'body', 'type', 'read', 'createdAt']) &&
+          isValidNotification(incoming());
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && isValidNotification(incoming()) &&
+          isOwner(userId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // ---- Brand Settings ----
+    match /brand_settings/{settingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(settingId) &&
+        incoming().keys().hasAll(['appName', 'tagline', 'founderName', 'updatedAt']) &&
+        incoming().keys().hasOnly(['appName', 'tagline', 'founderName', 'logoBase64', 'appIconBase64', 'primaryHex', 'accentHex', 'navyHex', 'updatedBy', 'updatedAt']) &&
+        isValidBrandSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && isValidBrandSettings(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'tagline', 'founderName', 'logoBase64', 'appIconBase64', 'primaryHex', 'accentHex', 'navyHex', 'updatedBy', 'updatedAt']);
+    }
+
+    // ---- Categories ----
+    match /categories/{categoryId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(categoryId) &&
+        incoming().keys().hasAll(['name', 'slug', 'enabled', 'comingSoon', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'nameUrdu', 'nameArabic', 'nameHindi', 'slug', 'subtitle', 'description', 'iconKey', 'enabled', 'comingSoon', 'hiringOpen', 'featured', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameUrdu', 'nameArabic', 'nameHindi', 'slug', 'subtitle', 'description', 'iconKey', 'enabled', 'comingSoon', 'hiringOpen', 'featured', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // ---- Courses & Lessons & Moderated Q&A ----
+    match /courses/{courseId} {
+      allow get: if isSignedIn() && isValidId(courseId) && (
+        existing().status == 'PUBLISHED' ||
+        existing().teacherId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().status == 'PUBLISHED' ||
+        existing().teacherId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(courseId) &&
+        incoming().keys().hasAll(['title', 'categoryId', 'teacherId', 'teacherName', 'status', 'halalApproved', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'subtitle', 'description', 'categoryId', 'categoryName', 'teacherId', 'teacherName', 'level', 'language', 'durationLabel', 'status', 'halalApproved', 'featured', 'lessonCount', 'rejectionReason', 'createdAt', 'updatedAt']) &&
+        isValidCourse(incoming()) && (
+          isAdmin() ||
+          (incoming().teacherId == request.auth.uid && incoming().status == 'PENDING_HALAL_REVIEW' && incoming().halalApproved == false)
+        );
+      allow update: if isSignedIn() && isValidId(courseId) && isValidCourse(incoming()) && (
+        (existing().teacherId == request.auth.uid &&
+          incoming().teacherId == existing().teacherId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().status in ['DRAFT', 'PENDING_HALAL_REVIEW'] &&
+          incoming().halalApproved == false &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'level', 'language', 'durationLabel', 'status', 'lessonCount', 'updatedAt'])) ||
+        (isAdmin() &&
+          incoming().teacherId == existing().teacherId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'status', 'halalApproved', 'featured', 'lessonCount', 'rejectionReason', 'updatedAt']))
+      );
+      allow delete: if isAdmin() && isValidId(courseId);
+
+      match /lessons/{lessonId} {
+        allow get: if isSignedIn() && isValidId(courseId) && isValidId(lessonId) && (
+          existing().courseStatus == 'PUBLISHED' ||
+          existing().teacherId == request.auth.uid ||
+          isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          existing().courseStatus == 'PUBLISHED' ||
+          existing().teacherId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isSignedIn() && isValidId(courseId) && isValidId(lessonId) &&
+          incoming().courseId == courseId &&
+          incoming().keys().hasAll(['courseId', 'courseStatus', 'teacherId', 'title', 'sortOrder', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['courseId', 'courseStatus', 'teacherId', 'title', 'description', 'videoUrl', 'notesSummary', 'resourceLabel', 'durationMinutes', 'sortOrder', 'quizQuestion', 'quizOptions', 'quizCorrectIndex', 'createdAt', 'updatedAt']) &&
+          isValidLesson(incoming()) && (
+            isAdmin() ||
+            (incoming().teacherId == request.auth.uid &&
+              get(/databases/$(database)/documents/courses/$(courseId)).data.teacherId == request.auth.uid)
+          );
+        allow update: if isSignedIn() && isValidId(courseId) && isValidId(lessonId) && isValidLesson(incoming()) && (
+          isAdmin() ||
+          (existing().teacherId == request.auth.uid &&
+            incoming().teacherId == existing().teacherId &&
+            incoming().courseId == existing().courseId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'videoUrl', 'notesSummary', 'resourceLabel', 'durationMinutes', 'sortOrder', 'quizQuestion', 'quizOptions', 'quizCorrectIndex', 'updatedAt']))
+        );
+        allow delete: if isAdmin() && isValidId(courseId) && isValidId(lessonId);
+      }
+
+      match /qa/{qaId} {
+        allow get: if isSignedIn() && isValidId(courseId) && isValidId(qaId) && (
+          existing().status == 'APPROVED' ||
+          existing().authorId == request.auth.uid ||
+          existing().teacherId == request.auth.uid ||
+          isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          existing().status == 'APPROVED' ||
+          existing().authorId == request.auth.uid ||
+          existing().teacherId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isSignedIn() && isValidId(courseId) && isValidId(qaId) &&
+          incoming().courseId == courseId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().status == 'PENDING' &&
+          incoming().keys().hasAll(['courseId', 'teacherId', 'authorId', 'authorName', 'question', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['courseId', 'teacherId', 'authorId', 'authorName', 'question', 'answer', 'status', 'createdAt', 'updatedAt']) &&
+          isValidQa(incoming());
+        allow update: if isSignedIn() && isValidId(courseId) && isValidId(qaId) && isValidQa(incoming()) && (
+          isAdmin() ||
+          (existing().teacherId == request.auth.uid &&
+            incoming().authorId == existing().authorId &&
+            incoming().courseId == existing().courseId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['answer', 'status', 'updatedAt']))
+        );
+      }
+    }
+
+    // ---- Teacher Recruitment Applications (Strictly Private) ----
+    match /teacher_applications/{applicationId} {
+      allow get: if isSignedIn() && isValidId(applicationId) && (existing().applicantId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().applicantId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(applicationId) &&
+        incoming().applicantId == request.auth.uid &&
+        incoming().status == 'SUBMITTED' &&
+        incoming().keys().hasAll(['applicantId', 'fullName', 'email', 'subject', 'qualification', 'experienceYears', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['applicantId', 'fullName', 'email', 'phone', 'gender', 'subject', 'qualification', 'experienceYears', 'classPreference', 'languages', 'bio', 'demoVideoUrl', 'resumeFileName', 'status', 'adminNotes', 'interviewDate', 'createdAt', 'updatedAt']) &&
+        isValidTeacherApplication(incoming());
+      allow update: if isAdmin() && isValidId(applicationId) && isValidTeacherApplication(incoming()) &&
+        incoming().applicantId == existing().applicantId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'interviewDate', 'updatedAt']);
+    }
+
+    // ---- Educational Institutions ----
+    match /institutions/{institutionId} {
+      allow get: if isSignedIn() && isValidId(institutionId) && (
+        existing().status == 'VERIFIED' ||
+        existing().ownerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().status == 'VERIFIED' ||
+        existing().ownerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(institutionId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'PENDING_VERIFICATION' &&
+        incoming().keys().hasAll(['ownerId', 'name', 'institutionType', 'email', 'representativeName', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'name', 'institutionType', 'email', 'phone', 'address', 'website', 'representativeName', 'verificationDocName', 'description', 'status', 'createdAt', 'updatedAt']) &&
+        isValidInstitution(incoming());
+      allow update: if isSignedIn() && isValidId(institutionId) && isValidInstitution(incoming()) && (
+        (existing().ownerId == request.auth.uid &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().status == existing().status &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'website', 'representativeName', 'verificationDocName', 'description', 'updatedAt'])) ||
+        (isAdmin() &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
+    }
+
+    // ---- Teacher Job Marketplace ----
+    match /job_posts/{jobId} {
+      allow get: if isSignedIn() && isValidId(jobId) && (
+        existing().status == 'PUBLISHED' ||
+        existing().institutionOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().status == 'PUBLISHED' ||
+        existing().institutionOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(jobId) &&
+        incoming().keys().hasAll(['institutionId', 'institutionOwnerId', 'institutionName', 'title', 'subject', 'workMode', 'employmentType', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['institutionId', 'institutionOwnerId', 'institutionName', 'title', 'subject', 'location', 'workMode', 'employmentType', 'qualification', 'experienceLabel', 'salaryRange', 'deadline', 'description', 'status', 'createdAt', 'updatedAt']) &&
+        isValidJobPost(incoming()) && (
+          isAdmin() ||
+          (incoming().institutionOwnerId == request.auth.uid &&
+            exists(/databases/$(database)/documents/institutions/$(incoming().institutionId)) &&
+            get(/databases/$(database)/documents/institutions/$(incoming().institutionId)).data.ownerId == request.auth.uid &&
+            (incoming().status in ['DRAFT', 'PENDING'] ||
+              (incoming().status == 'PUBLISHED' &&
+                get(/databases/$(database)/documents/institutions/$(incoming().institutionId)).data.status == 'VERIFIED')))
+        );
+      allow update: if isSignedIn() && isValidId(jobId) && isValidJobPost(incoming()) && (
+        (existing().institutionOwnerId == request.auth.uid &&
+          existing().status != 'SUSPENDED' &&
+          incoming().institutionOwnerId == existing().institutionOwnerId &&
+          incoming().institutionId == existing().institutionId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().status != 'SUSPENDED' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'location', 'workMode', 'employmentType', 'qualification', 'experienceLabel', 'salaryRange', 'deadline', 'description', 'status', 'updatedAt'])) ||
+        (isAdmin() &&
+          incoming().institutionId == existing().institutionId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
+    }
+
+    // ---- Job Applications ----
+    match /job_applications/{appId} {
+      allow get: if isSignedIn() && isValidId(appId) && (
+        existing().applicantId == request.auth.uid ||
+        existing().institutionOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().applicantId == request.auth.uid ||
+        existing().institutionOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(appId) &&
+        incoming().applicantId == request.auth.uid &&
+        incoming().status == 'SUBMITTED' &&
+        incoming().keys().hasAll(['jobId', 'jobTitle', 'institutionId', 'institutionOwnerId', 'applicantId', 'applicantName', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['jobId', 'jobTitle', 'institutionId', 'institutionOwnerId', 'institutionName', 'applicantId', 'applicantName', 'applicantEmail', 'subject', 'experienceSummary', 'resumeFileName', 'coverNote', 'status', 'createdAt', 'updatedAt']) &&
+        isValidJobApplication(incoming()) &&
+        exists(/databases/$(database)/documents/job_posts/$(incoming().jobId));
+      allow update: if isSignedIn() && isValidId(appId) && isValidJobApplication(incoming()) && (
+        isAdmin() ||
+        (existing().institutionOwnerId == request.auth.uid &&
+          incoming().applicantId == existing().applicantId &&
+          incoming().jobId == existing().jobId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
+    }
+
+    // ---- Halal Content Review Logs ----
+    match /halal_review_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) &&
+        incoming().keys().hasAll(['courseId', 'courseTitle', 'reviewerId', 'checkRespectfulLanguage', 'checkAppropriateVisuals', 'checkAppropriateAudio', 'checkEducationalAccuracy', 'checkNoVulgarMaterial', 'checkNoMisleadingClaims', 'checkNoSpam', 'checkNoHarmfulContent', 'allChecksPassed', 'decision', 'createdAt']) &&
+        incoming().keys().hasOnly(['courseId', 'courseTitle', 'reviewerId', 'reviewerName', 'checkRespectfulLanguage', 'checkAppropriateVisuals', 'checkAppropriateAudio', 'checkEducationalAccuracy', 'checkNoVulgarMaterial', 'checkNoMisleadingClaims', 'checkNoSpam', 'checkNoHarmfulContent', 'allChecksPassed', 'decision', 'notes', 'createdAt']) &&
+        isValidHalalReviewLog(incoming()) &&
+        (incoming().decision == 'REJECTED' || incoming().allChecksPassed == true);
+    }
+
+    // ---- Announcements ----
+    match /announcements/{announcementId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(announcementId) &&
+        incoming().keys().hasAll(['title', 'body', 'audience', 'authorName', 'createdAt']) &&
+        incoming().keys().hasOnly(['title', 'body', 'audience', 'authorName', 'createdAt']) &&
+        isValidAnnouncement(incoming());
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // ---- Content Reports ----
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().reporterId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(reportId) &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'OPEN' &&
+        incoming().keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'status', 'createdAt']) &&
+        incoming().keys().hasOnly(['reporterId', 'targetType', 'targetId', 'targetTitle', 'reason', 'status', 'createdAt']) &&
+        isValidReport(incoming());
+      allow update: if isAdmin() && isValidId(reportId) && isValidReport(incoming()) &&
+        incoming().reporterId == existing().reporterId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+
+    // ---- Immutable Admin Audit Logs ----
+    match /admin_audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) &&
+        incoming().keys().hasAll(['actorId', 'action', 'targetType', 'targetId', 'createdAt']) &&
+        incoming().keys().hasOnly(['actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        isValidAuditLog(incoming());
+    }
+  }
+}
