@@ -713,7 +713,15 @@ const I18N = {
     ageGroupLabel: 'Age Group / Class Range',
     primarySubjectLabel: 'Primary Subject Category',
     screenshotWaNote: 'Tap the green WhatsApp button below and send your payment screenshot directly on WhatsApp (+91 7361904475) for verification.',
-    openGalleryBtn: 'Pick Screenshot from Gallery (Optional Preview)'
+    openGalleryBtn: 'Pick Screenshot from Gallery (Optional Preview)',
+    freeTrialTitle: 'Free Trial / Demo Class',
+    freeTrialSub: 'Watch a sample lesson right here inside the app.',
+    freeTrialEmpty: 'Demo video coming soon. Check back shortly.',
+    trialAdminLabel: 'Trial Video URL (YouTube)',
+    trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... or https://youtu.be/...',
+    trialAdminSave: 'Save',
+    trialSavedToast: 'Trial video saved.',
+    trialInvalidToast: 'Please enter a valid YouTube link or Video ID.'
   },
   hi: {
     dir: 'ltr',
@@ -894,7 +902,15 @@ const I18N = {
     ageGroupLabel: 'आयु वर्ग / कक्षा सीमा',
     primarySubjectLabel: 'मुख्य विषय श्रेणी',
     screenshotWaNote: 'नीचे दिए गए हरे व्हाट्सएप बटन पर टैप करें और सत्यापन के लिए भुगतान स्क्रीनशॉट सीधे व्हाट्सएप पर भेजें।',
-    openGalleryBtn: 'गैलरी से स्क्रीनशॉट चुनें (वैकल्पिक पूर्वावलोकन)'
+    openGalleryBtn: 'गैलरी से स्क्रीनशॉट चुनें (वैकल्पिक पूर्वावलोकन)',
+    freeTrialTitle: 'फ्री ट्रायल / डेमो क्लास',
+    freeTrialSub: 'यहीं ऐप के अंदर एक डेमो क्लास देखें।',
+    freeTrialEmpty: 'डेमो वीडियो जल्द आ रहा है। कृपया बाद में देखें।',
+    trialAdminLabel: 'ट्रायल वीडियो URL (YouTube)',
+    trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... या https://youtu.be/...',
+    trialAdminSave: 'सेव करें',
+    trialSavedToast: 'ट्रायल वीडियो सेव हो गया।',
+    trialInvalidToast: 'कृपया सही YouTube लिंक या वीडियो आईडी दर्ज करें।'
   },
   ur: {
     dir: 'rtl',
@@ -1075,7 +1091,15 @@ const I18N = {
     ageGroupLabel: 'عمر کا گروپ / کلاس رینج',
     primarySubjectLabel: 'بنیادی مضمون زمرہ',
     screenshotWaNote: 'نیچے دیے گئے سبز واٹس ایپ بٹن پر کلک کریں اور تصدیق کے لیے ادائیگی کا اسکرین شاٹ براہِ راست واٹس ایپ پر بھیجیں۔',
-    openGalleryBtn: 'گیلری سے اسکرین شاٹ منتخب کریں (اختیاری)'
+    openGalleryBtn: 'گیلری سے اسکرین شاٹ منتخب کریں (اختیاری)',
+    freeTrialTitle: 'فری ٹرائل / ڈیمو کلاس',
+    freeTrialSub: 'یہیں ایپ کے اندر ایک ڈیمو سبق دیکھیں۔',
+    freeTrialEmpty: 'ڈیمو ویڈیو جلد آ رہا ہے۔ بعد میں دیکھیں۔',
+    trialAdminLabel: 'ٹرائل ویڈیو لنک (YouTube)',
+    trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... یا https://youtu.be/...',
+    trialAdminSave: 'محفوظ کریں',
+    trialSavedToast: 'ٹرائل ویڈیو محفوظ ہو گئی۔',
+    trialInvalidToast: 'براہ کرم درست YouTube لنک یا ویڈیو آئی ڈی درج کریں۔'
   },
   ar: {
     dir: 'rtl',
@@ -1256,7 +1280,15 @@ const I18N = {
     ageGroupLabel: 'الفئة العمرية / الصفوف',
     primarySubjectLabel: 'التخصص الرئيسي',
     screenshotWaNote: 'اضغط على زر واتساب الأخضر أدناه وأرسل لقطة شاشة الدفع مباشرة عبر واتساب للتحقق.',
-    openGalleryBtn: 'اختر صورة من المعرض (معاينة اختيارية)'
+    openGalleryBtn: 'اختر صورة من المعرض (معاينة اختيارية)',
+    freeTrialTitle: 'حصة تجريبية مجانية / عرض توضيحي',
+    freeTrialSub: 'شاهد درساً تجريبياً مباشرة داخل التطبيق.',
+    freeTrialEmpty: 'الفيديو التجريبي قريباً. يرجى العودة لاحقاً.',
+    trialAdminLabel: 'رابط الفيديو التجريبي (YouTube)',
+    trialAdminPlaceholder: 'https://www.youtube.com/watch?v=... أو https://youtu.be/...',
+    trialAdminSave: 'حفظ',
+    trialSavedToast: 'تم حفظ الفيديو التجريبي.',
+    trialInvalidToast: 'يرجى إدخال رابط YouTube أو معرف فيديو صحيح.'
   }
 };
 
@@ -1498,6 +1530,7 @@ const DEFAULT_STATE = () => ({
   teacherApps: [],
   approvedTeacherKeys: [], // Emails or User IDs manually granted via WhatsApp approval or approved from queue
   paymentSubmissions: [],  // Saved UPI payment screenshot verifications (ready for Admin Dashboard later)
+  trialVideoUrl: '',       // Admin-managed YouTube URL for Free Trial / Demo Class
   qa: {},
   auditLogs: [
     { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v4 initialized.' }
@@ -1878,7 +1911,7 @@ function renderVideoModal() {
         <div class="p-4 space-y-3 bg-navy-surface">
           <p class="text-xs text-slate-300 leading-relaxed">${esc(activeVideoModal.desc)}</p>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-gold/15 text-gold border border-gold/40">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#16a34a]/15 text-[#16a34a] dark:text-[#22c55e] border border-[#22c55e]/45">
               ${esc(activeVideoModal.priceLabel)}
             </span>
             <button onclick="closeVideoModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
@@ -2223,7 +2256,7 @@ function courseCardHtml(c, options = {}) {
           </div>
           <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-black/70 border border-gold/50 text-[10px] font-bold text-gold backdrop-blur-sm truncate">${esc(catName)}</span>
-            <span class="px-2.5 py-0.5 rounded-full ${freeCourse ? 'bg-emerald-500 text-navy' : 'bg-gold text-navy'} text-[11px] font-extrabold shadow">${esc(priceTxt)}</span>
+            <span class="px-2.5 py-0.5 rounded-full ${freeCourse ? 'bg-[#22c55e] text-white' : 'bg-[#16a34a] text-white'} text-[11px] font-extrabold shadow">${esc(priceTxt)}</span>
           </div>
         </div>` : ''}
 
@@ -2247,7 +2280,7 @@ function courseCardHtml(c, options = {}) {
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
           <div class="flex items-center gap-1.5">
-            <span class="px-3 py-1 rounded-xl ${freeCourse ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border-emerald-500/40' : 'bg-gold/15 text-gold border-gold/45'} border text-sm font-extrabold font-cinematic tracking-tight">
+            <span class="px-3 py-1 rounded-xl ${freeCourse ? 'bg-[#22c55e]/15 text-[#16a34a] dark:text-[#22c55e] border-[#22c55e]/45' : 'bg-[#16a34a]/15 text-[#16a34a] dark:text-[#22c55e] border-[#22c55e]/50'} border text-sm font-extrabold font-cinematic tracking-tight">
               ${esc(priceTxt)}
             </span>
           </div>
@@ -2351,6 +2384,7 @@ function renderHome() {
   const enrolledList = Object.values(state.enrollments);
   const coreCats = state.categories.filter(c => c.enabled && c.core);
   const extraCats = state.categories.filter(c => c.enabled && !c.core);
+  const trialYtId = extractYouTubeId(state.trialVideoUrl || '');
 
   return `
     <div class="p-4 space-y-5 fade-in">
@@ -2374,6 +2408,27 @@ function renderHome() {
         </div>
       </div>
 
+      <!-- Free Trial / Demo Class Section (In-App YouTube Embed) -->
+      <section class="glow-card glow-emerald rounded-3xl overflow-hidden">
+        <div class="p-4 pb-3">
+          <h3 class="text-lg cinematic-title">${esc(tr.freeTrialTitle)}</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(tr.freeTrialSub)}</p>
+        </div>
+        ${trialYtId ? `
+          <div class="relative w-full aspect-video bg-black">
+            <iframe
+              src="https://www.youtube.com/embed/${trialYtId}?rel=0&modestbranding=1&playsinline=1"
+              title="${esc(tr.freeTrialTitle)}"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>` : `
+          <div class="mx-4 mb-4 rounded-2xl aspect-video bg-navy/90 border border-[#22c55e]/35 flex flex-col items-center justify-center gap-2 text-center p-4">
+            <div class="w-12 h-12 rounded-full bg-[#16a34a]/20 border border-[#22c55e]/50 flex items-center justify-center text-[#22c55e] text-xl">▶</div>
+            <p class="text-xs font-semibold text-slate-200">${esc(tr.freeTrialEmpty)}</p>
+          </div>`}
+      </section>
+
       <!-- All-Access Combo Subscription Plans -->
       <section class="space-y-3">
         <div>
@@ -2394,7 +2449,7 @@ function renderHome() {
                     <h4 class="text-base cinematic-title">${esc(titleTxt)}</h4>
                     <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(tr.comboIncludes)}</p>
                   </div>
-                  <span class="text-xl font-extrabold font-cinematic text-gold shrink-0">${esc(plan.priceLabel)}</span>
+                  <span class="text-xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e] shrink-0">${esc(plan.priceLabel)}</span>
                 </div>
                 <button onclick="openPaymentPage('${esc(plan.id)}')"
                   class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic tracking-wide active:scale-[0.99]">
@@ -2609,7 +2664,7 @@ function renderCourseDetail() {
           <div class="p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold font-cinematic bg-gold text-navy shadow">${esc(coursePriceText(c))}</span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold font-cinematic bg-[#16a34a] text-white shadow">${esc(coursePriceText(c))}</span>
             </div>
             <h2 class="text-lg cinematic-title">${esc(c.title)}</h2>
             <p class="text-xs text-slate-300">${esc(c.teacher)} • ${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
@@ -2621,7 +2676,7 @@ function renderCourseDetail() {
           <div class="p-5 flex flex-col justify-between min-h-[190px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="text-xs font-extrabold font-cinematic text-navy px-3 py-0.5 rounded-full bg-gold shadow">${esc(coursePriceText(c))}</span>
+              <span class="text-xs font-extrabold font-cinematic text-white px-3 py-0.5 rounded-full bg-[#16a34a] shadow">${esc(coursePriceText(c))}</span>
             </div>
             <div class="my-3">
               <h2 class="text-lg cinematic-title leading-snug">${lesson ? esc(lesson.title) : esc(c.title)}</h2>
@@ -2989,6 +3044,12 @@ function renderAdmin() {
           <div class="glow-card glow-blue p-4 rounded-2xl"><p class="text-[11px] text-slate-500">${esc(tr.approvedTeachersTitle)}</p><p class="text-2xl font-extrabold text-sky-400">${approvedTeachers.length}</p></div>
           <div class="glow-card p-4 rounded-2xl"><p class="text-[11px] text-slate-500">${esc(tr.coreCategories)}</p><p class="text-2xl font-extrabold">${state.categories.filter(c=>c.enabled).length}</p></div>
         </div>
+        <form onsubmit="event.preventDefault();saveTrialVideoUrl(this.trialVideoUrl.value);" class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
+          <label class="block text-xs font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.trialAdminLabel)}</label>
+          <input name="trialVideoUrl" type="text" value="${esc(state.trialVideoUrl || '')}" placeholder="${esc(tr.trialAdminPlaceholder)}"
+            class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm focus:outline-none focus:border-[#22c55e]" />
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic active:scale-[0.99]">${esc(tr.trialAdminSave)}</button>
+        </form>
         <div class="glow-card p-4 rounded-2xl space-y-1.5">
           <h4 class="text-xs font-bold text-gold uppercase">Audit Log</h4>
           ${state.auditLogs.slice(0,8).map(l=>`<p class="text-[11px] text-slate-500 dark:text-slate-300">• <strong>${esc(l.action)}</strong> — ${esc(l.detail)}</p>`).join('')}
@@ -3239,8 +3300,8 @@ function renderKidsZone() {
 
       <!-- Monthly Subscription Card with Green Buy Now Button -->
       <div class="glow-card glow-gold p-5 rounded-3xl text-center space-y-3">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-gold">${esc(tr.kidsMonthlyLabel)}</p>
-        <p class="text-3xl font-extrabold font-cinematic text-gold">${esc(tr.kidsMonthlyPrice)}</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-[#16a34a] dark:text-[#22c55e]">${esc(tr.kidsMonthlyLabel)}</p>
+        <p class="text-3xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e]">${esc(tr.kidsMonthlyPrice)}</p>
         <p class="text-xs text-slate-500 dark:text-slate-300">${esc(tr.kidsBannerSub)}</p>
         <button onclick="openPaymentPage('${KIDS_PASS_ITEM.id}')"
           class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99]">
@@ -3384,7 +3445,7 @@ function renderPaymentScreen() {
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(c.teacher)}</p>
         </div>
         <div class="text-right shrink-0">
-          <span class="inline-flex px-3 py-1.5 rounded-xl ${freeCourse ? 'bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/40' : 'bg-gold text-navy'} text-base font-extrabold shadow">
+          <span class="inline-flex px-3 py-1.5 rounded-xl ${freeCourse ? 'bg-[#22c55e]/20 text-[#16a34a] dark:text-[#22c55e] border border-[#22c55e]/45' : 'bg-[#16a34a] text-white'} text-base font-extrabold shadow">
             ${esc(priceDisplay)}
           </span>
         </div>
@@ -3424,24 +3485,24 @@ function renderPaymentScreen() {
         <!-- QR Code + Official UPI ID Card -->
         <div class="glow-card glow-gold p-5 rounded-3xl space-y-4 text-center">
           <div class="space-y-1">
-            <span class="inline-flex px-3 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-[10px] font-extrabold uppercase tracking-wider">
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-[#16a34a]/15 border border-[#22c55e]/45 text-[#16a34a] dark:text-[#22c55e] text-[10px] font-extrabold uppercase tracking-wider">
               ${esc(tr.scanQrTitle)}
             </span>
             <p class="text-xs text-slate-500 dark:text-slate-300">${esc(founderDisplayName())} • ${esc(priceDisplay)}</p>
           </div>
 
-          <div class="mx-auto w-56 max-w-[78%] p-3 rounded-2xl bg-white border-2 border-gold/60 shadow-2xl">
+          <div class="mx-auto w-56 max-w-[78%] p-3 rounded-2xl bg-white border-2 border-[#22c55e]/60 shadow-2xl">
             <img src="${UPI_QR_IMAGE}" alt="UPI QR Code ${OFFICIAL_UPI_ID}" class="w-full h-auto rounded-lg object-contain" />
           </div>
 
           <!-- Official UPI ID + One-Tap Copy Button -->
-          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-navy border border-gold/45 flex items-center justify-between gap-2 text-start">
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-navy border border-[#22c55e]/45 flex items-center justify-between gap-2 text-start">
             <div class="min-w-0">
               <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(tr.officialUpiLabel)}</p>
-              <p class="text-sm font-mono font-extrabold text-slate-900 dark:text-gold truncate">${OFFICIAL_UPI_ID}</p>
+              <p class="text-sm font-mono font-extrabold text-slate-900 dark:text-[#22c55e] truncate">${OFFICIAL_UPI_ID}</p>
             </div>
             <button type="button" onclick="copyUpiId()"
-              class="min-h-[42px] px-3.5 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 ${upiCopiedFlag ? 'bg-emerald-500 text-navy shadow-md' : 'bg-gold text-navy shadow-md'}">
+              class="min-h-[42px] px-3.5 py-2 rounded-xl font-extrabold text-xs shrink-0 transition active:scale-95 ${upiCopiedFlag ? 'bg-[#22c55e] text-white shadow-md' : 'bg-[#16a34a] hover:bg-[#15803d] text-white shadow-md'}">
               ${upiCopiedFlag ? `✓ ${esc(tr.copiedText)}` : esc(tr.copyUpi)}
             </button>
           </div>
@@ -3458,7 +3519,7 @@ function renderPaymentScreen() {
 
         <!-- Clear WhatsApp Screenshot Verification Instruction + Optional Gallery Preview -->
         <div class="glow-card p-4 rounded-2xl space-y-3">
-          <h4 class="text-sm cinematic-title text-gold">${esc(tr.uploadProofTitle)}</h4>
+          <h4 class="text-sm cinematic-title text-[#16a34a] dark:text-[#22c55e]">${esc(tr.uploadProofTitle)}</h4>
           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.screenshotWaNote)}</p>
 
           ${paymentProofDraft ? `
@@ -3470,15 +3531,15 @@ function renderPaymentScreen() {
                   <p class="text-[10px] text-slate-300 truncate">${esc(paymentProofDraft.fileName)}</p>
                 </div>
                 <div class="flex gap-1.5 shrink-0">
-                  <button type="button" onclick="triggerPaymentProofPicker()" class="px-2.5 py-1.5 rounded-lg bg-gold/20 border border-gold/45 text-gold text-[10px] font-bold">${esc(tr.changeScreenshot)}</button>
+                  <button type="button" onclick="triggerPaymentProofPicker()" class="px-2.5 py-1.5 rounded-lg bg-[#16a34a]/15 border border-[#22c55e]/45 text-[#16a34a] dark:text-[#22c55e] text-[10px] font-bold">${esc(tr.changeScreenshot)}</button>
                   <button type="button" onclick="if(paymentProofDraft?.previewUrl)URL.revokeObjectURL(paymentProofDraft.previewUrl);paymentProofDraft=null;render();" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 border border-red-500/45 text-red-400 text-[10px] font-bold">${esc(tr.removeScreenshot)}</button>
                 </div>
               </div>
             </div>` : `
             <button type="button" onclick="triggerPaymentProofPicker()"
-              class="w-full py-4 px-4 rounded-2xl border border-dashed border-gold/50 bg-gold/5 hover:bg-gold/10 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              class="w-full py-4 px-4 rounded-2xl border border-dashed border-[#22c55e]/50 bg-[#16a34a]/10 hover:bg-[#16a34a]/15 flex items-center justify-center gap-2 transition active:scale-[0.99]">
               <span class="text-xl">🖼️</span>
-              <span class="text-xs font-bold text-gold">${esc(tr.openGalleryBtn)}</span>
+              <span class="text-xs font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.openGalleryBtn)}</span>
             </button>`}
 
           <!-- Prominent Green WhatsApp Verification Button -->
@@ -3842,6 +3903,23 @@ function saveBrandForm(form) {
   state.brand.founderName = form.founderName.value.trim() || 'Ragib Rehan';
   addAudit('BRAND_SAVED', `${state.brand.appName} • ${state.brand.founderName}`);
   saveState(); render(); toast('Brand settings saved.');
+}
+
+function saveTrialVideoUrl(rawUrl) {
+  if (!isAdmin()) {
+    toast('Admin access required.', true);
+    return;
+  }
+  const trimmed = String(rawUrl || '').trim();
+  if (trimmed && !extractYouTubeId(trimmed)) {
+    toast(t().trialInvalidToast, true);
+    return;
+  }
+  state.trialVideoUrl = trimmed;
+  addAudit('TRIAL_VIDEO_UPDATED', trimmed ? extractYouTubeId(trimmed) : 'Cleared');
+  saveState();
+  render();
+  toast(t().trialSavedToast);
 }
 
 function postAnnouncement(form) {
