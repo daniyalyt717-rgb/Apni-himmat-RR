@@ -32,9 +32,10 @@
             ivory: '#F4F6FA',
           },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Poppins"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Montserrat"', '"Poppins"', 'sans-serif'],
             serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            hindi: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'sans-serif'],
+            hindi: ['"Noto Sans Devanagari"', '"Poppins"', 'sans-serif'],
             urdu: ['"Noto Nastaliq Urdu"', 'serif'],
             arabic: ['"Noto Naskh Arabic"', 'serif'],
           },
@@ -43,10 +44,10 @@
     };
   </script>
 
-  <!-- Multilingual Google Fonts -->
+  <!-- Cinematic + Multilingual Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -165,7 +166,41 @@
       box-shadow: 0 10px 28px rgba(37, 211, 102, 0.34), 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
-    body.lang-hi { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; line-height: 1.55; }
+    /* Vibrant emerald green Buy Now buttons */
+    .btn-buy-green {
+      background-color: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: background-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+    }
+    .btn-buy-green:hover,
+    .btn-buy-green:active {
+      background-color: #15803d;
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.48);
+    }
+
+    /* Cinematic bold typography for course cards */
+    .font-cinematic {
+      font-family: 'Montserrat', 'Poppins', sans-serif;
+    }
+    .dark .cinematic-title {
+      font-family: 'Montserrat', 'Poppins', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.08);
+    }
+    .cinematic-title {
+      font-family: 'Montserrat', 'Poppins', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .glow-cyan {
+      border-color: rgba(34, 211, 238, 0.46) !important;
+      box-shadow: 0 10px 28px rgba(6, 182, 212, 0.18), 0 4px 14px rgba(0, 0, 0, 0.24) !important;
+    }
+
+    body.lang-hi { font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif; line-height: 1.55; }
     body.lang-ur { font-family: 'Noto Nastaliq Urdu', serif; line-height: 1.95; }
     body.lang-ar { font-family: 'Noto Naskh Arabic', serif; line-height: 1.75; }
 
@@ -270,7 +305,7 @@
   <!-- Hidden global file pickers for optional photo/logo upload ("+" icons) -->
   <input id="founderPhotoInput" type="file" accept="image/*" class="hidden" aria-label="Upload Optional Photo" />
   <input id="appLogoInput" type="file" accept="image/*" class="hidden" aria-label="Upload App Logo" />
-  <input id="paymentProofInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Submit Payment Screenshot" />
+  <input id="paymentProofInput" type="file" accept="image/*" class="hidden" aria-label="Choose Payment Screenshot from Gallery" />
 
   <!-- Animated Startup Splash Screen (~2.3s) -->
   <div id="splashScreen" class="splash-overlay safe-top safe-bottom" role="status" aria-label="Loading">
@@ -658,7 +693,27 @@ const I18N = {
     freeCourseNote: 'This course is currently free for students. Enroll instantly below.',
     helpSupportTitle: 'Need Help or Found an Issue?',
     helpSupportBody: 'Facing any doubt, login glitch, or course question? Message directly on WhatsApp for quick student support.',
-    helpSupportBtn: 'Help & Support on WhatsApp'
+    helpSupportBtn: 'Help & Support on WhatsApp',
+    navKids: 'Kids',
+    comboSectionTitle: 'All-Access Plans',
+    comboSectionSub: 'Unlock every course with one simple pass',
+    combo4mTitle: '4-Month All-Courses Pass',
+    combo1yTitle: '1-Year All-Courses Pass',
+    comboBestValue: 'Best Value / Most Popular',
+    comboIncludes: 'Includes all Islamic Design, Editing, AI & Language courses',
+    kidsZoneTitle: 'Kids Zone (Under 10)',
+    kidsZoneSub: 'Safe Islamic (Deeni) & Academic (Duniyawi) learning for ages 5–10',
+    kidsAgeFilterLabel: 'Select Child Age',
+    kidsIslamicHeading: 'Islamic Studies (Deeni)',
+    kidsAcademicHeading: 'Academic Basics (Duniyawi)',
+    kidsMonthlyLabel: 'Kids Monthly Plan',
+    kidsMonthlyPrice: '₹199/month',
+    kidsBannerSub: 'Qaida, Namaz, Duas, Letters & Simple Math',
+    teachersEarnNote: 'Teach Editing, Design & Islamic Skills and earn up to 70%–80% on every course sale!',
+    ageGroupLabel: 'Age Group / Class Range',
+    primarySubjectLabel: 'Primary Subject Category',
+    screenshotWaNote: 'Tap the green WhatsApp button below and send your payment screenshot directly on WhatsApp (+91 7361904475) for verification.',
+    openGalleryBtn: 'Pick Screenshot from Gallery (Optional Preview)'
   },
   hi: {
     dir: 'ltr',
@@ -819,7 +874,27 @@ const I18N = {
     freeCourseNote: 'यह कोर्स छात्रों के लिए निःशुल्क है। नीचे से तुरंत नामांकन करें।',
     helpSupportTitle: 'मदद चाहिए या कोई समस्या है?',
     helpSupportBody: 'किसी भी शंका या तकनीकी समस्या के लिए सीधे व्हाट्सएप पर संदेश भेजें।',
-    helpSupportBtn: 'व्हाट्सएप पर सहायता और समर्थन'
+    helpSupportBtn: 'व्हाट्सएप पर सहायता और समर्थन',
+    navKids: 'बच्चे',
+    comboSectionTitle: 'ऑल-एक्सेस प्लान',
+    comboSectionSub: 'एक पास में सभी कोर्स अनलॉक करें',
+    combo4mTitle: '4-माह ऑल-कोर्स पास',
+    combo1yTitle: '1-वर्ष ऑल-कोर्स पास',
+    comboBestValue: 'सर्वश्रेष्ठ मूल्य / सबसे लोकप्रिय',
+    comboIncludes: 'इस्लामिक डिज़ाइन, एडिटिंग, एआई और सभी भाषा कोर्स शामिल',
+    kidsZoneTitle: 'किड्स ज़ोन (10 वर्ष से कम)',
+    kidsZoneSub: '5 से 10 वर्ष के बच्चों के लिए सुरक्षित दीनी और दुनियावी शिक्षा',
+    kidsAgeFilterLabel: 'बच्चे की उम्र चुनें',
+    kidsIslamicHeading: 'इस्लामी शिक्षा (दीनी)',
+    kidsAcademicHeading: 'बुनियादी शिक्षा (दुनियावी)',
+    kidsMonthlyLabel: 'बच्चों का मासिक प्लान',
+    kidsMonthlyPrice: '₹199/माह',
+    kidsBannerSub: 'क़ायदा, नमाज़, दुआएं, अक्षर और सरल गणित',
+    teachersEarnNote: 'एडिटिंग, डिज़ाइन और इस्लामिक स्किल्स पढ़ाएं और हर कोर्स बिक्री पर 70%–80% तक कमाएं!',
+    ageGroupLabel: 'आयु वर्ग / कक्षा सीमा',
+    primarySubjectLabel: 'मुख्य विषय श्रेणी',
+    screenshotWaNote: 'नीचे दिए गए हरे व्हाट्सएप बटन पर टैप करें और सत्यापन के लिए भुगतान स्क्रीनशॉट सीधे व्हाट्सएप पर भेजें।',
+    openGalleryBtn: 'गैलरी से स्क्रीनशॉट चुनें (वैकल्पिक पूर्वावलोकन)'
   },
   ur: {
     dir: 'rtl',
@@ -980,7 +1055,27 @@ const I18N = {
     freeCourseNote: 'یہ کورس طلباء کے لیے مفت ہے۔ نیچے سے فوراً داخلہ لیں۔',
     helpSupportTitle: 'مدد درکار ہے یا کوئی مسئلہ ہے؟',
     helpSupportBody: 'کسی بھی سوال یا تکنیکی مسئلے کے لیے براہِ راست واٹس ایپ پر رابطہ کریں۔',
-    helpSupportBtn: 'واٹس ایپ پر مدد اور سپورٹ'
+    helpSupportBtn: 'واٹس ایپ پر مدد اور سپورٹ',
+    navKids: 'بچے',
+    comboSectionTitle: 'آل ایکسیس پلانز',
+    comboSectionSub: 'ایک پاس سے تمام کورسز حاصل کریں',
+    combo4mTitle: '4 ماہ آل کورسز پاس',
+    combo1yTitle: '1 سال آل کورسز پاس',
+    comboBestValue: 'بہترین قیمت / سب سے مقبول',
+    comboIncludes: 'اسلامک ڈیزائن، ایڈیٹنگ، اے آئی اور تمام زبان کے کورسز شامل',
+    kidsZoneTitle: 'کڈز زون (10 سال سے کم)',
+    kidsZoneSub: '5 سے 10 سال کے بچوں کے لیے دینی اور دنیاوی تعلیم',
+    kidsAgeFilterLabel: 'بچے کی عمر منتخب کریں',
+    kidsIslamicHeading: 'اسلامی تعلیم (دینی)',
+    kidsAcademicHeading: 'بنیادی تعلیم (دنیاوی)',
+    kidsMonthlyLabel: 'بچوں کا ماہانہ پلان',
+    kidsMonthlyPrice: '₹199/ماہ',
+    kidsBannerSub: 'قاعدہ، نماز، دعائیں، حروف اور آسان ریاضی',
+    teachersEarnNote: 'ایڈیٹنگ، ڈیزائن اور اسلامک اسکلز پڑھائیں اور ہر کورس فروخت پر 70%–80% تک کمائیں!',
+    ageGroupLabel: 'عمر کا گروپ / کلاس رینج',
+    primarySubjectLabel: 'بنیادی مضمون زمرہ',
+    screenshotWaNote: 'نیچے دیے گئے سبز واٹس ایپ بٹن پر کلک کریں اور تصدیق کے لیے ادائیگی کا اسکرین شاٹ براہِ راست واٹس ایپ پر بھیجیں۔',
+    openGalleryBtn: 'گیلری سے اسکرین شاٹ منتخب کریں (اختیاری)'
   },
   ar: {
     dir: 'rtl',
@@ -1141,7 +1236,27 @@ const I18N = {
     freeCourseNote: 'هذه الدورة مجانية حالياً. يمكنك التسجيل مباشرة أدناه.',
     helpSupportTitle: 'هل تحتاج مساعدة أو تواجه مشكلة؟',
     helpSupportBody: 'لأي استفسار أو مشكلة تقنية راسلنا مباشرة عبر واتساب للدعم السريع.',
-    helpSupportBtn: 'المساعدة والدعم عبر واتساب'
+    helpSupportBtn: 'المساعدة والدعم عبر واتساب',
+    navKids: 'الأطفال',
+    comboSectionTitle: 'باقات الوصول الشامل',
+    comboSectionSub: 'افتح جميع الدورات بباقة واحدة',
+    combo4mTitle: 'باقة 4 أشهر لجميع الدورات',
+    combo1yTitle: 'باقة سنة لجميع الدورات',
+    comboBestValue: 'أفضل قيمة / الأكثر شيوعاً',
+    comboIncludes: 'تشمل التصميم الإسلامي والمونتاج والذكاء الاصطناعي واللغات',
+    kidsZoneTitle: 'ركن الأطفال (دون 10 سنوات)',
+    kidsZoneSub: 'تعليم ديني ودنيوي آمن للأطفال من 5 إلى 10 سنوات',
+    kidsAgeFilterLabel: 'اختر عمر الطفل',
+    kidsIslamicHeading: 'الدراسات الإسلامية (ديني)',
+    kidsAcademicHeading: 'الأساسيات الدراسية (دنيوي)',
+    kidsMonthlyLabel: 'الباقة الشهرية للأطفال',
+    kidsMonthlyPrice: '₹199/شهر',
+    kidsBannerSub: 'القاعدة والصلاة والأدعية والحروف والحساب البسيط',
+    teachersEarnNote: 'درّس المونتاج والتصميم والمهارات الإسلامية واربح حتى 70%–80% من كل عملية بيع!',
+    ageGroupLabel: 'الفئة العمرية / الصفوف',
+    primarySubjectLabel: 'التخصص الرئيسي',
+    screenshotWaNote: 'اضغط على زر واتساب الأخضر أدناه وأرسل لقطة شاشة الدفع مباشرة عبر واتساب للتحقق.',
+    openGalleryBtn: 'اختر صورة من المعرض (معاينة اختيارية)'
   }
 };
 
@@ -1150,14 +1265,63 @@ const I18N = {
  *    + Additional Optional Tracks
  * ============================================================================ */
 const DEFAULT_CATEGORIES = [
+  { id: 'islamic_design', core: true, glow: 'glow-emerald', name: 'Islamic Design & Editing', hi: 'इस्लामिक डिज़ाइन और एडिटिंग', ur: 'اسلامک ڈیزائن اور ایڈیٹنگ', ar: 'التصميم والمونتاج الإسلامي', subtitle: 'Calligraphy, Wedding Cards & Naat Editing', hiSub: 'कैलीग्राफी, कार्ड और नात/बयान एडिटिंग', urSub: 'خطاطی، شادی کارڈ اور نعت ایڈیٹنگ', arSub: 'الخط العربي والبطاقات ومونتاج الأناشيد', icon: '🕌', enabled: true, comingSoon: false },
+  { id: 'thumbnail_editors', core: true, glow: 'glow-violet', name: 'Thumbnail Editing', hi: 'थंबनेल एडिटिंग', ur: 'تھمب نیل ایڈیٹنگ', ar: 'تصميم الصور المصغرة', subtitle: '₹99 • High-Contrast Clean Design', hiSub: '₹99 • आकर्षक और साफ़ डिज़ाइन', urSub: '₹99 • پرکشش اور صاف ڈیزائن', arSub: '₹99 • تصميم نظيف وجذاب', icon: '🎨', enabled: true, comingSoon: false },
+  { id: 'ai_masterclass', core: true, glow: 'glow-blue', name: 'AI Master Class', hi: 'एआई मास्टर क्लास', ur: 'اے آئی ماسٹر کلاس', ar: 'إتقان الذكاء الاصطناعي', subtitle: '₹199 • Flagship Prompting & Ethical AI', hiSub: '₹199 • प्रॉम्प्टिंग और नैतिक एआई', urSub: '₹199 • پرامپٹنگ اور اخلاقی اے آئی', arSub: '₹199 • هندسة الأوامر والذكاء الأخلاقي', icon: '✨', enabled: true, comingSoon: false, featured: true },
+  { id: 'video_editing', core: true, glow: 'glow-rose', name: 'Video Editing', hi: 'वीडियो एडिटिंग', ur: 'ویڈیو ایڈیٹنگ', ar: 'تحرير الفيديو', subtitle: '₹399 • Storytelling, Cuts & Audio', hiSub: '₹399 • स्टोरीटेलिंग, कट्स और ऑडियो', urSub: '₹399 • کہانی، کٹس اور آواز', arSub: '₹399 • السرد والمونتاج والصوت', icon: '🎬', enabled: true, comingSoon: false },
   { id: 'hindi', core: true, glow: 'glow-amber', name: 'Hindi', hi: 'हिन्दी', ur: 'ہندی', ar: 'اللغة الهندية', subtitle: 'Reading, Grammar & Communication', hiSub: 'पढ़ना, व्याकरण और संवाद', urSub: 'مطالعہ، قواعد اور گفتگو', arSub: 'القراءة والقواعد والتواصل', icon: '🗣️', enabled: true, comingSoon: false },
+  { id: 'english', core: true, glow: 'glow-cyan', name: 'English', hi: 'अंग्रेज़ी', ur: 'انگریزی', ar: 'اللغة الإنجليزية', subtitle: 'Fluency, Speaking & Writing', hiSub: 'बोलचाल और अकादमिक लेखन', urSub: 'روانی، گفتگو اور تحریر', arSub: 'الطلاقة والمحادثة والكتابة', icon: '🌐', enabled: true, comingSoon: false },
   { id: 'urdu', core: true, glow: 'glow-emerald', name: 'Urdu', hi: 'उर्दू', ur: 'اردو', ar: 'اللغة الأردية', subtitle: 'Grammar, Literature & Expression', hiSub: 'व्याकरण, साहित्य और अभिव्यक्ति', urSub: 'قواعد، ادب اور اظہار', arSub: 'القواعد والأدب والتعبير', icon: '📖', enabled: true, comingSoon: false },
-  { id: 'ai_masterclass', core: true, glow: 'glow-blue', name: 'AI Master Class', hi: 'एआई मास्टर क्लास', ur: 'اے آئی ماسٹر کلاس', ar: 'إتقان الذكاء الاصطناعي', subtitle: 'Flagship Prompting & Ethical AI', hiSub: 'प्रॉम्प्टिंग और नैतिक एआई', urSub: 'پرامپٹنگ اور اخلاقی اے آئی', arSub: 'هندسة الأوامر والذكاء الأخلاقي', icon: '✨', enabled: true, comingSoon: false, featured: true },
-  { id: 'video_editing', core: true, glow: 'glow-rose', name: 'Video Editing', hi: 'वीडियो एडिटिंग', ur: 'ویڈیو ایڈیٹنگ', ar: 'تحرير الفيديو', subtitle: 'Storytelling, Cuts & Crisp Audio', hiSub: 'स्टोरीटेलिंग, कट्स और स्पष्ट ऑडियो', urSub: 'کہانی، کٹس اور صاف آواز', arSub: 'السرد القصصي والمونتاج والصوت', icon: '🎬', enabled: true, comingSoon: false },
-  { id: 'thumbnail_editors', core: true, glow: 'glow-violet', name: 'Thumbnail Editors', hi: 'थंबनेल एडिटर्स', ur: 'تھمب نیل ایڈیٹرز', ar: 'مصممو الصور المصغرة', subtitle: 'High-CTR Clean Visual Design', hiSub: 'साफ़ और प्रभावशाली विज़ुअल डिज़ाइन', urSub: 'صاف اور پرکشش بصری ڈیزائن', arSub: 'تصميم بصري نظيف وجذاب', icon: '🎨', enabled: true, comingSoon: false },
-  { id: 'english', core: false, glow: '', name: 'English', hi: 'अंग्रेज़ी', ur: 'انگریزی', ar: 'اللغة الإنجليزية', subtitle: 'Fluency, Speaking & Writing', hiSub: 'बोलचाल और अकादमिक लेखन', urSub: 'روانی، گفتگو اور تحریر', arSub: 'الطلاقة والمحادثة والكتابة', icon: '🌐', enabled: true, comingSoon: false },
-  { id: 'arabic', core: false, glow: '', name: 'Arabic', hi: 'अरबी', ur: 'عربی', ar: 'اللغة العربية', subtitle: 'Script, Roots & Comprehension', hiSub: 'लिपि, मूल शब्द और समझ', urSub: 'رسم الخط، قواعد اور فہم', arSub: 'الخط والجذور والفهم', icon: '📘', enabled: true, comingSoon: false },
-  { id: 'computer_science', core: false, glow: '', name: 'Computer Science', hi: 'कंप्यूटर विज्ञान', ur: 'کمپیوٹر سائنس', ar: 'علوم الحاسوب', subtitle: 'Coding, Logic & Web Basics', hiSub: 'कोडिंग, तर्क और वेब आधार', urSub: 'کوڈنگ، منطق اور ویب', arSub: 'البرمجة والمنطق والويب', icon: '💻', enabled: true, comingSoon: false },
+  { id: 'arabic', core: true, glow: 'glow-blue', name: 'Arabic', hi: 'अरबी', ur: 'عربی', ar: 'اللغة العربية', subtitle: 'Script, Roots & Comprehension', hiSub: 'लिपि, मूल शब्द और समझ', urSub: 'رسم الخط، قواعد اور فہم', arSub: 'الخط والجذور والفهم', icon: '📘', enabled: true, comingSoon: false },
+];
+
+const COMBO_PLANS = [
+  {
+    id: 'plan_4m',
+    isPlan: true,
+    title: '4-Month All-Courses Pass',
+    categoryName: 'All-Access Pass',
+    teacher: 'Ragib Rehan',
+    priceAmount: 499,
+    priceLabel: '₹499',
+    badge: '',
+    glow: 'glow-blue',
+    desc: 'Access every Editing, Design, AI, Islamic & Language course for 4 full months.'
+  },
+  {
+    id: 'plan_1y',
+    isPlan: true,
+    title: '1-Year All-Courses Pass',
+    categoryName: 'All-Access Pass',
+    teacher: 'Ragib Rehan',
+    priceAmount: 999,
+    priceLabel: '₹999',
+    badge: 'Best Value / Most Popular',
+    glow: 'glow-gold',
+    desc: 'Full year access to all current and upcoming Editing, Design, AI & Islamic courses.'
+  }
+];
+
+const KIDS_PASS_ITEM = {
+  id: 'plan_kids_monthly',
+  isPlan: true,
+  title: 'Kids Zone (Under 10) Monthly Plan',
+  categoryName: 'Kids Zone',
+  teacher: 'Ragib Rehan',
+  priceAmount: 199,
+  priceLabel: '₹199/month',
+  desc: 'Monthly access to age-grouped Islamic (Deeni) and Academic (Duniyawi) classes for children aged 5–10.'
+};
+
+const KIDS_CLASSES = [
+  { id: 'kd1', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🌙', title: 'Noorani Qaida Foundations', desc: 'Step-by-step Arabic letters, Makharij & smooth recitation habits.' },
+  { id: 'kd2', track: 'deeni', ages: ['5-6', '7-8'], icon: '🤲', title: 'Short Daily Duas', desc: 'Easy memorization of sleeping, waking, eating & travel duas.' },
+  { id: 'kd3', track: 'deeni', ages: ['7-8', '9-10'], icon: '🕌', title: 'Step-by-Step Namaz & Wudu', desc: 'Visual, gentle guidance for Wudu steps and daily prayer posture.' },
+  { id: 'kd4', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '✨', title: 'Seerat & Islamic Manners', desc: 'Kind stories about honesty, respect for parents & good character.' },
+  { id: 'ka1', track: 'duniyawi', ages: ['5-6'], icon: '🔤', title: 'Hindi, English & Urdu Letters', desc: 'Friendly phonics, tracing sounds & early word recognition.' },
+  { id: 'ka2', track: 'duniyawi', ages: ['5-6', '7-8'], icon: '🔢', title: 'Counting & Simple Math', desc: 'Numbers, addition, subtraction & playful everyday counting.' },
+  { id: 'ka3', track: 'duniyawi', ages: ['7-8', '9-10'], icon: '📘', title: 'Arabic Letters & Early Reading', desc: 'Joined Arabic shapes, short vowels & clean reading confidence.' },
+  { id: 'ka4', track: 'duniyawi', ages: ['9-10'], icon: '📝', title: 'Guided Reading & Word Problems', desc: 'Clear comprehension stories & simple multiplication basics.' },
 ];
 
 const AI_TRACKS = [
@@ -1344,31 +1508,93 @@ const DEMO_PRICE_MAP = {
   course_thumbnails: { priceAmount: 99, priceLabel: '₹99' },
   course_ai_flagship: { priceAmount: 199, priceLabel: '₹199' },
   course_video_editing: { priceAmount: 399, priceLabel: '₹399' },
+  course_islamic_design: { priceAmount: 199, priceLabel: '₹199' },
+  course_arabic_core: { priceAmount: 99, priceLabel: '₹99' },
   course_hindi_core: { priceAmount: 99, priceLabel: '₹99' },
   course_urdu_adab: { priceAmount: 99, priceLabel: '₹99' },
   course_english_fluency: { priceAmount: 0, priceLabel: 'Free' },
 };
 
+const STARTER_EXTRA_COURSES = [
+  {
+    id: 'course_islamic_design',
+    title: 'Islamic Design & Editing: Calligraphy, Cards & Naat Videos',
+    subtitle: 'Calligraphy, Banner/Wedding Cards & Naat/Bayan Editing',
+    desc: 'Create dignified Islamic banners, wedding invitations, calligraphy layouts, and crisp Naat/Bayan video edits.',
+    categoryId: 'islamic_design',
+    categoryName: 'Islamic Design & Editing',
+    teacher: 'Ragib Rehan',
+    level: 'All Levels',
+    duration: '12 Lessons',
+    priceAmount: 199,
+    priceLabel: '₹199',
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    lessons: [
+      { id: 'l_id_1', title: '1. Clean Islamic Poster & Card Layout', dur: '20 min', notes: 'Balance calligraphy hierarchy, generous breathing room, and dignified gold/emerald tones.', pdf: 'Islamic_Design_Guide.pdf' },
+    ]
+  },
+  {
+    id: 'course_arabic_core',
+    title: 'Arabic Foundations: Letters, Roots & Reading',
+    subtitle: 'Confident Arabic reading and vocabulary basics',
+    desc: 'Master Arabic script patterns, essential root words, and smooth daily reading skills.',
+    categoryId: 'arabic',
+    categoryName: 'Arabic',
+    teacher: 'Faculty Team',
+    level: 'Beginner',
+    duration: '10 Lessons',
+    priceAmount: 99,
+    priceLabel: '₹99',
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    lessons: [
+      { id: 'l_ar_1', title: '1. Arabic Letters & Reading Flow', dur: '18 min', notes: 'Recognize connected letter shapes step by step with steady daily reading.', pdf: 'Arabic_Basics.pdf' },
+    ]
+  }
+];
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE();
+    if (!raw) {
+      const fresh = DEFAULT_STATE();
+      fresh.courses = [...fresh.courses, ...STARTER_EXTRA_COURSES];
+      return fresh;
+    }
     const parsed = JSON.parse(raw);
     const base = DEFAULT_STATE();
     const mergedBrand = { ...base.brand, ...(parsed.brand || {}) };
-    const hydratedCourses = (parsed.courses && parsed.courses.length ? parsed.courses : base.courses).map(c => {
+    const existingCourses = parsed.courses && parsed.courses.length ? parsed.courses : base.courses;
+    const missingExtras = STARTER_EXTRA_COURSES.filter(ec => !existingCourses.some(c => c.id === ec.id));
+    const hydratedCourses = [...existingCourses, ...missingExtras].map(c => {
       if (typeof c.priceAmount === 'number') return c;
       const mapped = DEMO_PRICE_MAP[c.id];
       if (mapped) return { ...c, ...mapped };
       return { ...c, priceAmount: 99, priceLabel: c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : '₹99' };
     });
+    // Ensure updated Islamic Design & Editing category is always present
+    const existingCats = parsed.categories && parsed.categories.length ? parsed.categories : [];
+    const mergedCats = DEFAULT_CATEGORIES.map(def => {
+      const prev = existingCats.find(x => x.id === def.id);
+      return prev ? { ...def, enabled: prev.enabled } : def;
+    });
+    // Clean any legacy heavy base64 screenshots out of paymentSubmissions
+    const cleanPayments = (parsed.paymentSubmissions || []).map(({ screenshotDataUrl, ...rest }) => rest);
     return {
       ...base,
       ...parsed,
       brand: mergedBrand,
       showAuthModalPage: false,
-      categories: parsed.categories && parsed.categories.length ? parsed.categories : base.categories,
+      categories: mergedCats,
       courses: hydratedCourses,
+      paymentSubmissions: cleanPayments,
       enrollments: parsed.enrollments || base.enrollments,
       bookmarks: parsed.bookmarks || base.bookmarks,
       notifications: parsed.notifications || base.notifications,
@@ -1629,15 +1855,14 @@ function renderVideoModal() {
     return;
   }
   const tr = t();
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${activeVideoModal.videoId}?autoplay=1&rel=0&modestbranding=1`;
-  const watchHref = `https://www.youtube.com/watch?v=${activeVideoModal.videoId}`;
+  const embedSrc = `https://www.youtube.com/embed/${activeVideoModal.videoId}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
   mount.innerHTML = `
     <div class="modal-backdrop fade-in" onclick="if(event.target===this)closeVideoModal();">
       <div class="w-full max-w-lg rounded-3xl overflow-hidden glow-card glow-gold border border-gold/50 text-white bg-navy shadow-2xl">
         <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-gold">${esc(activeVideoModal.teacher)}</p>
-            <h3 class="text-sm font-bold truncate">${esc(activeVideoModal.title)}</h3>
+            <h3 class="text-sm font-bold cinematic-title truncate">${esc(activeVideoModal.title)}</h3>
           </div>
           <button onclick="closeVideoModal()" aria-label="${esc(tr.close)}"
             class="touch-target rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold">✕</button>
@@ -1652,14 +1877,13 @@ function renderVideoModal() {
         </div>
         <div class="p-4 space-y-3 bg-navy-surface">
           <p class="text-xs text-slate-300 leading-relaxed">${esc(activeVideoModal.desc)}</p>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold bg-gold/15 text-gold border border-gold/40">
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-gold/15 text-gold border border-gold/40">
               ${esc(activeVideoModal.priceLabel)}
             </span>
-            <a href="${watchHref}" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
-              ${esc(tr.openOnYoutube)} ↗
-            </a>
+            <button onclick="closeVideoModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+              ${esc(tr.close)}
+            </button>
           </div>
         </div>
       </div>
@@ -1982,20 +2206,23 @@ function courseCardHtml(c, options = {}) {
   const priceTxt = coursePriceText(c);
   const freeCourse = isCourseFree(c);
 
+  const catObj = state.categories.find(x => x.id === c.categoryId);
+  const cardGlow = catObj?.glow || (c.featured ? 'glow-gold' : '');
+
   return `
-    <div class="app-card glow-card rounded-2xl overflow-hidden flex flex-col">
+    <div class="app-card glow-card ${cardGlow} rounded-2xl overflow-hidden flex flex-col">
       ${thumb ? `
         <div onclick="${ytId ? `openVideoModal('${esc(c.id)}')` : `navigate('course',{courseId:'${esc(c.id)}'})`}"
              class="relative aspect-[16/9] w-full bg-navy cursor-pointer overflow-hidden group">
           <img src="${esc(thumb)}" alt="${esc(c.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-center justify-center">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex items-center justify-center">
             ${ytId ? `
-              <div class="w-14 h-14 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/80 group-hover:scale-110 transition">
+              <div class="w-14 h-14 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/85 group-hover:scale-110 transition">
                 <span class="text-xl ml-0.5">▶</span>
               </div>` : ''}
           </div>
           <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-black/65 border border-gold/45 text-[10px] font-bold text-gold backdrop-blur-sm truncate">${esc(catName)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-black/70 border border-gold/50 text-[10px] font-bold text-gold backdrop-blur-sm truncate">${esc(catName)}</span>
             <span class="px-2.5 py-0.5 rounded-full ${freeCourse ? 'bg-emerald-500 text-navy' : 'bg-gold text-navy'} text-[11px] font-extrabold shadow">${esc(priceTxt)}</span>
           </div>
         </div>` : ''}
@@ -2003,13 +2230,13 @@ function courseCardHtml(c, options = {}) {
       <div class="p-4 flex flex-col gap-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="cursor-pointer flex-1 min-w-0" onclick="navigate('course',{courseId:'${esc(c.id)}'})">
-            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
               ${halalBadge()}
-              ${!thumb ? `<span class="text-[10px] font-bold text-gold uppercase">${esc(catName)}</span>` : ''}
+              ${!thumb ? `<span class="text-[10px] font-extrabold font-cinematic tracking-wide text-gold uppercase">${esc(catName)}</span>` : ''}
               ${showTeacherControls ? statusBadge(c.status) : ''}
             </div>
-            <h4 class="text-sm font-bold leading-snug">${esc(c.title)}</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${esc(c.desc)}</p>
+            <h4 class="text-[15px] cinematic-title leading-snug">${esc(c.title)}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-1 line-clamp-2">${esc(c.desc)}</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-medium">${esc(c.teacher)} • ${esc(c.duration || tr.courseVideoReady)}</p>
           </div>
           <button onclick="toggleBookmark('${esc(c.id)}')" aria-label="${esc(tr.save)}"
@@ -2020,7 +2247,7 @@ function courseCardHtml(c, options = {}) {
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
           <div class="flex items-center gap-1.5">
-            <span class="px-3 py-1 rounded-xl ${freeCourse ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border-emerald-500/40' : 'bg-gold/15 text-gold border-gold/45'} border text-sm font-extrabold tracking-tight">
+            <span class="px-3 py-1 rounded-xl ${freeCourse ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-300 border-emerald-500/40' : 'bg-gold/15 text-gold border-gold/45'} border text-sm font-extrabold font-cinematic tracking-tight">
               ${esc(priceTxt)}
             </span>
           </div>
@@ -2029,7 +2256,7 @@ function courseCardHtml(c, options = {}) {
               <button onclick="deleteCourse('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold">${esc(tr.deleteBtn)}</button>` : ''}
             ${ytId ? `
               <button onclick="openVideoModal('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold shadow">▶</button>` : ''}
-            <button onclick="openPaymentPage('${esc(c.id)}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold to-amber-400 hover:brightness-105 text-navy text-xs font-extrabold shadow-lg active:scale-95 transition">
+            <button onclick="openPaymentPage('${esc(c.id)}')" class="btn-buy-green px-4 py-2 rounded-xl text-xs font-cinematic active:scale-95">
               ${esc(tr.buyNow)}
             </button>
           </div>
@@ -2147,34 +2374,66 @@ function renderHome() {
         </div>
       </div>
 
-      <!-- Core 5 Categories Showcase (Hindi, Urdu, AI Master Class, Video Editing, Thumbnail Editors) -->
+      <!-- All-Access Combo Subscription Plans -->
+      <section class="space-y-3">
+        <div>
+          <h3 class="text-lg cinematic-title">${esc(tr.comboSectionTitle)}</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.comboSectionSub)}</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          ${COMBO_PLANS.map(plan => {
+            const titleTxt = plan.id === 'plan_1y' ? tr.combo1yTitle : tr.combo4mTitle;
+            return `
+              <div class="glow-card ${plan.glow} p-4 rounded-2xl relative space-y-2.5">
+                ${plan.badge ? `
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-gold text-navy text-[10px] font-extrabold font-cinematic uppercase tracking-wide shadow">
+                    ★ ${esc(tr.comboBestValue)}
+                  </span>` : ''}
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h4 class="text-base cinematic-title">${esc(titleTxt)}</h4>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(tr.comboIncludes)}</p>
+                  </div>
+                  <span class="text-xl font-extrabold font-cinematic text-gold shrink-0">${esc(plan.priceLabel)}</span>
+                </div>
+                <button onclick="openPaymentPage('${esc(plan.id)}')"
+                  class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic tracking-wide active:scale-[0.99]">
+                  ${esc(tr.buyNow)} • ${esc(plan.priceLabel)}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- Kids Zone Highlight Banner -->
+      <button onclick="navigate('kids')" class="app-card glow-card glow-cyan w-full p-4 rounded-2xl flex items-center gap-3.5 text-start"
+              style="background: linear-gradient(135deg, rgba(8,145,178,0.22) 0%, rgba(15,118,110,0.22) 100%);">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-2xl shrink-0">🧸</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">${esc(tr.kidsMonthlyPrice)}</p>
+          <h3 class="text-sm cinematic-title truncate">${esc(tr.kidsZoneTitle)}</h3>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${esc(tr.kidsBannerSub)}</p>
+        </div>
+        <span class="text-gold text-lg font-bold">→</span>
+      </button>
+
+      <!-- Core Categories (Islamic Design & Editing, Thumbnail Editing, AI Master Class, Video Editing, Hindi, English, Urdu, Arabic) -->
       <section class="space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold">${esc(tr.coreCategories)}</h3>
+          <h3 class="text-lg cinematic-title">${esc(tr.coreCategories)}</h3>
           <button onclick="navigate('learn',{category:'ALL'})" class="text-xs font-bold text-gold">${esc(tr.seeAll)}</button>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          ${coreCats.map((cat, idx) => `
+          ${coreCats.map(cat => `
             <button onclick="navigate('learn',{category:'${esc(cat.id)}'})"
-              class="app-card glow-card ${cat.glow || 'glow-gold'} ${idx === 2 ? 'col-span-2 flex items-center gap-4 text-start' : 'text-start'} p-4 rounded-2xl">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-white/15 to-white/5 border border-white/15 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+              class="app-card glow-card ${cat.glow || 'glow-gold'} text-start p-3.5 rounded-2xl">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-white/15 to-white/5 border border-white/15 flex items-center justify-center text-xl shrink-0">
                 ${cat.icon}
               </div>
-              <div class="${idx === 2 ? 'flex-1 min-w-0' : 'mt-2.5'}">
-                <div class="text-sm font-bold leading-snug">${esc(catLabel(cat))}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${esc(catSubLabel(cat))}</div>
-              </div>
-              ${idx === 2 ? `<span class="text-gold text-lg font-bold">→</span>` : ''}
+              <div class="text-xs cinematic-title mt-2.5 leading-snug">${esc(catLabel(cat))}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${esc(catSubLabel(cat))}</div>
             </button>`).join('')}
         </div>
-        ${extraCats.length ? `
-          <div class="flex gap-2 h-scroll-row pt-1">
-            ${extraCats.map(cat => `
-              <button onclick="navigate('learn',{category:'${esc(cat.id)}'})"
-                class="glow-card px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
-                <span>${cat.icon}</span><span>${esc(catLabel(cat))}</span>
-              </button>`).join('')}
-          </div>` : ''}
       </section>
 
       <!-- Continue Learning -->
@@ -2339,34 +2598,33 @@ function renderCourseDetail() {
 
       ${ytId ? `
         <div class="glow-card glow-gold rounded-3xl overflow-hidden bg-navy text-white">
-          <div onclick="openVideoModal('${esc(c.id)}')" class="relative aspect-video bg-black cursor-pointer group">
-            <img src="${esc(thumb)}" alt="${esc(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
-              <div class="w-16 h-16 rounded-full bg-red-600 text-white border-2 border-white flex items-center justify-center text-2xl shadow-2xl group-hover:scale-110 transition">▶</div>
-            </div>
+          <div class="relative aspect-video bg-black">
+            <iframe
+              src="https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1"
+              title="${esc(c.title)}"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
           </div>
-          <div class="p-4 space-y-2">
+          <div class="p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-gold text-navy shadow">${esc(coursePriceText(c))}</span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold font-cinematic bg-gold text-navy shadow">${esc(coursePriceText(c))}</span>
             </div>
-            <h2 class="text-lg font-serif font-bold">${esc(c.title)}</h2>
+            <h2 class="text-lg cinematic-title">${esc(c.title)}</h2>
             <p class="text-xs text-slate-300">${esc(c.teacher)} • ${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
-            <p class="text-xs text-slate-300 leading-relaxed pt-1">${esc(c.desc)}</p>
-            <div class="grid grid-cols-2 gap-2 pt-2">
-              <button onclick="openVideoModal('${esc(c.id)}')" class="h-11 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg">▶ ${esc(tr.watchVideo)}</button>
-              <button onclick="openPaymentPage('${esc(c.id)}')" class="h-11 rounded-xl bg-gradient-to-r from-gold to-amber-400 text-navy font-extrabold text-xs shadow-lg">${esc(tr.buyNow)} • ${esc(coursePriceText(c))}</button>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${esc(c.desc)}</p>
+            <button onclick="openPaymentPage('${esc(c.id)}')" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic mt-1">${esc(tr.buyNow)} • ${esc(coursePriceText(c))}</button>
           </div>
         </div>` : `
         <div class="glow-card glow-gold rounded-3xl overflow-hidden bg-navy text-white">
           <div class="p-5 flex flex-col justify-between min-h-[190px]" style="background: linear-gradient(135deg, #0B1120 0%, #06373A 100%);">
             <div class="flex items-center justify-between gap-2">
               ${halalBadge()}
-              <span class="text-xs font-extrabold text-navy px-3 py-0.5 rounded-full bg-gold shadow">${esc(coursePriceText(c))}</span>
+              <span class="text-xs font-extrabold font-cinematic text-navy px-3 py-0.5 rounded-full bg-gold shadow">${esc(coursePriceText(c))}</span>
             </div>
             <div class="my-3">
-              <h2 class="text-lg font-serif font-bold leading-snug">${lesson ? esc(lesson.title) : esc(c.title)}</h2>
+              <h2 class="text-lg cinematic-title leading-snug">${lesson ? esc(lesson.title) : esc(c.title)}</h2>
               <p class="text-xs text-slate-300 mt-1">${esc(c.teacher)} • ${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
             </div>
             <div class="space-y-2">
@@ -2382,7 +2640,7 @@ function renderCourseDetail() {
         </div>`}
 
       ${!enr ? `
-        <button onclick="openPaymentPage('${esc(c.id)}')" class="w-full h-12 rounded-2xl bg-gradient-to-r from-gold to-amber-400 text-navy font-extrabold text-sm shadow-lg active:scale-[0.99] transition">
+        <button onclick="openPaymentPage('${esc(c.id)}')" class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99]">
           ${esc(tr.buyNow)} • ${esc(coursePriceText(c))}
         </button>` : `
         <div class="glow-card glow-emerald p-3.5 rounded-2xl flex items-center justify-between gap-2">
@@ -2523,7 +2781,7 @@ function renderBecomeTeacher() {
       <div class="glow-card glow-emerald rounded-3xl p-5 text-white space-y-2"
            style="background: linear-gradient(145deg, #06373A 0%, #0B1120 75%);">
         <span class="inline-flex px-2.5 py-0.5 rounded-full bg-gold/20 border border-gold/45 text-gold text-[10px] font-extrabold uppercase tracking-wider">${esc(tr.teachersLink)}</span>
-        <h2 class="text-2xl font-serif font-bold">${esc(tr.becomeTeacherTitle)}</h2>
+        <h2 class="text-2xl cinematic-title">${esc(tr.becomeTeacherTitle)}</h2>
         <p class="text-xs text-slate-200 leading-relaxed">${esc(tr.becomeTeacherSub)}</p>
         ${approved ? `
           <button onclick="navigate('teacher')" class="mt-2 px-4 py-2.5 rounded-xl bg-gold text-navy text-xs font-extrabold shadow-lg">
@@ -2531,12 +2789,18 @@ function renderBecomeTeacher() {
           </button>` : ''}
       </div>
 
+      <!-- Teacher Revenue Highlight Note -->
+      <div class="glow-card glow-gold p-4 rounded-2xl flex items-center gap-3">
+        <span class="text-2xl shrink-0">💰</span>
+        <p class="text-xs font-bold text-gold leading-snug">${esc(tr.teachersEarnNote)}</p>
+      </div>
+
       ${myApps.length ? `
         <div class="glow-card glow-gold p-4 rounded-2xl space-y-2">
           <p class="text-xs font-bold text-gold">${esc(tr.teacherStatusTitle)}</p>
           ${myApps.slice(0,2).map(a => `
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-semibold truncate">${esc(a.subject)} • ${esc(a.name)}</span>
+              <span class="font-semibold truncate">${esc(a.subject)} • ${esc(a.ageGroup || 'All Ages')}</span>
               ${statusBadge(a.status)}
             </div>`).join('')}
         </div>` : ''}
@@ -2554,9 +2818,20 @@ function renderBecomeTeacher() {
             class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm focus:outline-none focus:border-gold" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.expertiseLabel)}</label>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.ageGroupLabel)}</label>
+          <select name="ageGroup" class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm focus:outline-none focus:border-gold">
+            <option value="5–10 yrs Kids">5–10 yrs Kids</option>
+            <option value="10+ Students">10+ Students</option>
+            <option value="All Ages">All Ages</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.primarySubjectLabel)}</label>
           <select name="subject" class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm focus:outline-none focus:border-gold">
-            ${state.categories.map(cat => `<option value="${esc(cat.name)}">${esc(catLabel(cat))}</option>`).join('')}
+            <option value="Islamic / Deeni">Islamic / Deeni</option>
+            <option value="Academic / Duniyawi">Academic / Duniyawi</option>
+            <option value="Video / Thumbnail Editing">Video / Thumbnail Editing</option>
+            <option value="AI Master Class">AI Master Class</option>
           </select>
         </div>
         <div>
@@ -2753,7 +3028,7 @@ function renderAdmin() {
                   <div class="min-w-0">
                     <h4 class="text-sm font-bold">${esc(a.name)}</h4>
                     <p class="text-[11px] font-mono text-gold truncate">${esc(a.emailOrUid)}</p>
-                    <p class="text-[11px] font-semibold text-emerald-500 dark:text-emerald-300 mt-0.5">${esc(a.subject)}</p>
+                    <p class="text-[11px] font-semibold text-emerald-500 dark:text-emerald-300 mt-0.5">${esc(a.subject)} • ${esc(a.ageGroup || 'All Ages')}</p>
                   </div>
                   ${statusBadge(a.status)}
                 </div>
@@ -2894,10 +3169,95 @@ function renderFounderAbout() {
 /* ============================================================================
  * 13B. PROFESSIONAL UPI & QR CODE PAYMENT SCREEN (with Proof Upload + WhatsApp)
  * ============================================================================ */
+function findPurchasableItem(itemId) {
+  const course = state.courses.find(x => x.id === itemId);
+  if (course) return course;
+  const combo = COMBO_PLANS.find(x => x.id === itemId);
+  if (combo) return combo;
+  if (itemId === KIDS_PASS_ITEM.id) return KIDS_PASS_ITEM;
+  return state.courses[0] || null;
+}
+
+let selectedKidsAge = '5-6';
+
+function renderKidsZone() {
+  const tr = t();
+  const ageOptions = [
+    ['5-6', '5–6 yrs'],
+    ['7-8', '7–8 yrs'],
+    ['9-10', '9–10 yrs']
+  ];
+  const deeni = KIDS_CLASSES.filter(k => k.track === 'deeni' && k.ages.includes(selectedKidsAge));
+  const duniyawi = KIDS_CLASSES.filter(k => k.track === 'duniyawi' && k.ages.includes(selectedKidsAge));
+
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <div class="glow-card glow-cyan rounded-3xl p-5 text-white space-y-2"
+           style="background: radial-gradient(circle at 20% 20%, rgba(34,211,238,0.28), transparent 48%), linear-gradient(145deg, #06373A 0%, #0B1120 100%);">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/45 text-cyan-200 text-[10px] font-extrabold uppercase tracking-wider">Ages 5–10</span>
+        <h2 class="text-2xl cinematic-title">${esc(tr.kidsZoneTitle)}</h2>
+        <p class="text-xs text-slate-200 leading-relaxed">${esc(tr.kidsZoneSub)}</p>
+      </div>
+
+      <!-- Age Selector Pills -->
+      <div class="glow-card p-3.5 rounded-2xl space-y-2">
+        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-wider">${esc(tr.kidsAgeFilterLabel)}</p>
+        <div class="grid grid-cols-3 gap-2">
+          ${ageOptions.map(([val, lbl]) => `
+            <button onclick="selectedKidsAge='${val}';render();"
+              class="min-h-[44px] rounded-xl text-xs font-extrabold font-cinematic border transition ${selectedKidsAge===val ? 'bg-cyan-400 text-navy border-cyan-300 shadow-md' : 'bg-slate-100 dark:bg-navy border-slate-200 dark:border-white/15'}">
+              ${lbl}
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <!-- Islamic Studies (Deeni) -->
+      <section class="space-y-2.5">
+        <h3 class="text-base cinematic-title text-emerald-500 dark:text-emerald-300">🌙 ${esc(tr.kidsIslamicHeading)}</h3>
+        ${deeni.map(item => `
+          <div class="glow-card glow-emerald p-4 rounded-2xl flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+            <div class="min-w-0">
+              <h4 class="text-sm cinematic-title">${esc(item.title)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 leading-relaxed">${esc(item.desc)}</p>
+            </div>
+          </div>`).join('')}
+      </section>
+
+      <!-- Academic Basics (Duniyawi) -->
+      <section class="space-y-2.5">
+        <h3 class="text-base cinematic-title text-sky-500 dark:text-sky-300">📘 ${esc(tr.kidsAcademicHeading)}</h3>
+        ${duniyawi.map(item => `
+          <div class="glow-card glow-blue p-4 rounded-2xl flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+            <div class="min-w-0">
+              <h4 class="text-sm cinematic-title">${esc(item.title)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 leading-relaxed">${esc(item.desc)}</p>
+            </div>
+          </div>`).join('')}
+      </section>
+
+      <!-- Monthly Subscription Card with Green Buy Now Button -->
+      <div class="glow-card glow-gold p-5 rounded-3xl text-center space-y-3">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-gold">${esc(tr.kidsMonthlyLabel)}</p>
+        <p class="text-3xl font-extrabold font-cinematic text-gold">${esc(tr.kidsMonthlyPrice)}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-300">${esc(tr.kidsBannerSub)}</p>
+        <button onclick="openPaymentPage('${KIDS_PASS_ITEM.id}')"
+          class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99]">
+          ${esc(tr.buyNow)} • ${esc(tr.kidsMonthlyPrice)}
+        </button>
+      </div>
+    </div>`;
+}
+
 function openPaymentPage(courseId) {
-  if (!state.courses.some(c => c.id === courseId)) return;
+  const item = findPurchasableItem(courseId);
+  if (!item) return;
   prevRouteBeforePayment = route === 'payment' ? prevRouteBeforePayment : route;
-  activePaymentCourseId = courseId;
+  activePaymentCourseId = item.id;
+  if (paymentProofDraft?.previewUrl) {
+    try { URL.revokeObjectURL(paymentProofDraft.previewUrl); } catch {}
+  }
   paymentProofDraft = null;
   upiCopiedFlag = false;
   route = 'payment';
@@ -2946,20 +3306,24 @@ function triggerPaymentProofPicker() {
   input.click();
 }
 
-async function handlePaymentProofSelected(file) {
-  if (!file) return;
-  try {
-    const dataUrl = await compressImageFile(file, 720, 0.82);
-    paymentProofDraft = { dataUrl, fileName: file.name || 'payment-proof.jpg' };
-    render();
-    toast(t().proofSavedBadge);
-  } catch (err) {
-    toast(err.message || t().errReadImage, true);
+function handlePaymentProofSelected(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    return toast(t().errInvalidImage, true);
   }
+  // Keep lightweight in-memory preview URL ONLY (never store base64 image inside localStorage)
+  if (paymentProofDraft?.previewUrl) {
+    try { URL.revokeObjectURL(paymentProofDraft.previewUrl); } catch {}
+  }
+  paymentProofDraft = {
+    previewUrl: URL.createObjectURL(file),
+    fileName: file.name || 'payment-screenshot.jpg'
+  };
+  render();
+  toast(t().proofSavedBadge);
 }
 
 function savePaymentVerificationRecord(courseId, silent = false) {
-  const c = state.courses.find(x => x.id === courseId);
+  const c = findPurchasableItem(courseId);
   if (!c) return null;
   const rec = {
     id: genId('PAY'),
@@ -2971,7 +3335,6 @@ function savePaymentVerificationRecord(courseId, silent = false) {
     userName: state.sessionUser?.name || t().guestName,
     userEmail: state.sessionUser?.email || '',
     screenshotName: paymentProofDraft?.fileName || '',
-    screenshotDataUrl: paymentProofDraft?.dataUrl || '',
     status: 'PENDING_VERIFICATION',
     createdAt: new Date().toISOString()
   };
@@ -2979,10 +3342,7 @@ function savePaymentVerificationRecord(courseId, silent = false) {
   state.paymentSubmissions.unshift(rec);
   addAudit('PAYMENT_SUBMITTED', `${rec.courseTitle} (${rec.priceLabel}) • ${rec.userName}`);
   saveState();
-  syncDocToFirestore('paymentVerifications', rec.id, {
-    ...rec,
-    screenshotDataUrl: rec.screenshotDataUrl ? '[uploaded]' : ''
-  });
+  syncDocToFirestore('paymentVerifications', rec.id, rec);
   if (!silent) {
     render();
     toast(t().proofSavedToast);
@@ -2992,14 +3352,14 @@ function savePaymentVerificationRecord(courseId, silent = false) {
 
 function renderPaymentScreen() {
   const tr = t();
-  const c = state.courses.find(x => x.id === activePaymentCourseId) || state.courses[0];
+  const c = findPurchasableItem(activePaymentCourseId);
   if (!c) return renderCourses();
   const priceDisplay = coursePriceText(c);
   const priceWa = coursePriceNumericText(c);
   const freeCourse = isCourseFree(c);
   const waHref = buildPaymentWhatsAppUrl(c.title, priceWa);
-  const catName = localizedCatNameById(c.categoryId, c.categoryName);
-  const ytId = extractYouTubeId(c.youtubeVideoId);
+  const catName = c.isPlan ? c.categoryName : localizedCatNameById(c.categoryId, c.categoryName);
+  const ytId = extractYouTubeId(c.youtubeVideoId || '');
   const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
   const existingProofs = (state.paymentSubmissions || []).filter(p => p.courseId === c.id);
 
@@ -3096,14 +3456,14 @@ function renderPaymentScreen() {
           </div>
         </div>
 
-        <!-- Payment Proof Upload (Camera / Gallery) + Live Thumbnail Preview -->
+        <!-- Clear WhatsApp Screenshot Verification Instruction + Optional Gallery Preview -->
         <div class="glow-card p-4 rounded-2xl space-y-3">
-          <h4 class="text-sm font-bold text-gold">${esc(tr.uploadProofTitle)}</h4>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.uploadProofSub)}</p>
+          <h4 class="text-sm cinematic-title text-gold">${esc(tr.uploadProofTitle)}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.screenshotWaNote)}</p>
 
           ${paymentProofDraft ? `
             <div class="rounded-2xl overflow-hidden border border-emerald-500/50 bg-navy relative">
-              <img src="${paymentProofDraft.dataUrl}" alt="Payment Screenshot Preview" class="w-full max-h-64 object-contain bg-black" />
+              <img src="${paymentProofDraft.previewUrl}" alt="Payment Screenshot Preview" class="w-full max-h-60 object-contain bg-black" />
               <div class="p-3 bg-navy-surface flex items-center justify-between gap-2 text-white">
                 <div class="min-w-0">
                   <p class="text-[11px] font-bold text-emerald-400">✓ ${esc(tr.proofSavedBadge)}</p>
@@ -3111,19 +3471,14 @@ function renderPaymentScreen() {
                 </div>
                 <div class="flex gap-1.5 shrink-0">
                   <button type="button" onclick="triggerPaymentProofPicker()" class="px-2.5 py-1.5 rounded-lg bg-gold/20 border border-gold/45 text-gold text-[10px] font-bold">${esc(tr.changeScreenshot)}</button>
-                  <button type="button" onclick="paymentProofDraft=null;render();" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 border border-red-500/45 text-red-400 text-[10px] font-bold">${esc(tr.removeScreenshot)}</button>
+                  <button type="button" onclick="if(paymentProofDraft?.previewUrl)URL.revokeObjectURL(paymentProofDraft.previewUrl);paymentProofDraft=null;render();" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 border border-red-500/45 text-red-400 text-[10px] font-bold">${esc(tr.removeScreenshot)}</button>
                 </div>
               </div>
-            </div>
-            <button type="button" onclick="savePaymentVerificationRecord('${esc(c.id)}')"
-              class="w-full h-11 rounded-xl bg-royal-emerald hover:bg-teal-600 text-white font-bold text-xs shadow">
-              ${esc(tr.saveProofOnly)}
-            </button>` : `
+            </div>` : `
             <button type="button" onclick="triggerPaymentProofPicker()"
-              class="w-full py-6 px-4 rounded-2xl border-2 border-dashed border-gold/50 bg-gold/5 hover:bg-gold/10 flex flex-col items-center justify-center gap-2 transition active:scale-[0.99]">
-              <span class="text-3xl">📸</span>
-              <span class="text-xs font-extrabold text-gold">${esc(tr.uploadProofTitle)}</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400">${esc(tr.uploadProofSub)}</span>
+              class="w-full py-4 px-4 rounded-2xl border border-dashed border-gold/50 bg-gold/5 hover:bg-gold/10 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <span class="text-xl">🖼️</span>
+              <span class="text-xs font-bold text-gold">${esc(tr.openGalleryBtn)}</span>
             </button>`}
 
           <!-- Prominent Green WhatsApp Verification Button -->
@@ -3316,6 +3671,7 @@ async function submitTeacherApp(form) {
     id: genId('TA'),
     name: form.name.value.trim(),
     emailOrUid: form.emailOrUid.value.trim(),
+    ageGroup: form.ageGroup ? form.ageGroup.value : 'All Ages',
     subject: form.subject.value,
     bio: form.bio.value.trim(),
     socialLink: sanitizeExternalUrl(form.socialLink.value),
@@ -3324,7 +3680,7 @@ async function submitTeacherApp(form) {
     createdAt: new Date().toISOString()
   };
   state.teacherApps.unshift(app);
-  addAudit('TEACHER_APP', `${app.name} (${app.emailOrUid}) applied for ${app.subject}`);
+  addAudit('TEACHER_APP', `${app.name} (${app.subject} • ${app.ageGroup})`);
   saveState();
   await syncDocToFirestore('teacherApplications', app.id, app);
   render();
@@ -3536,6 +3892,7 @@ function render() {
     route === 'learn' ? renderCourses() :
     route === 'course' ? renderCourseDetail() :
     route === 'my_learning' ? renderMyLearning() :
+    route === 'kids' ? renderKidsZone() :
     route === 'notifications' ? renderNotifications() :
     route === 'become_teacher' ? renderBecomeTeacher() :
     route === 'teacher' ? renderTeacher() :
@@ -3547,7 +3904,7 @@ function render() {
   const navItems = [
     ['home', '🏠', tr.navHome],
     ['learn', '📚', tr.navLearn],
-    ['my_learning', '🎓', tr.navStudy],
+    ['kids', '🧸', tr.navKids],
     ['founder', '✨', tr.navAbout],
     ['profile', '👤', tr.navProfile],
   ];
