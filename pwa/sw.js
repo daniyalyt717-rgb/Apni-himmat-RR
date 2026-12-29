@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apni-himmat-rr-v10';
+const CACHE_NAME = 'apni-himmat-rr-v11';
 const CORE_ASSETS = [
   './',
   './index.html',

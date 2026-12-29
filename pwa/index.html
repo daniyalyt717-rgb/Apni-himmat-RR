@@ -383,6 +383,9 @@ function buildReferralWhatsAppUrl(code) {
 
 let __firebaseBundlePromise = null;
 let __unsubDemoSetting = null;
+let __unsubTrialVideoSetting = null;
+let __unsubLiveClassSetting = null;
+let __unsubBrandSetting = null;
 let __unsubBannerSetting = null;
 let __unsubTopLearner = null;
 let __unsubCourses = null;
@@ -390,6 +393,8 @@ let __unsubUserDoc = null;
 let __unsubTeacherApps = null;
 let __unsubReferrals = null;
 let __unsubAllUsers = null;
+let __unsubMyWithdrawals = null;
+let __unsubAllWithdrawals = null;
 
 function getFirebaseBundle() {
   if (__firebaseBundlePromise) return __firebaseBundlePromise;
@@ -431,31 +436,49 @@ async function getOptionalFirestore() {
   return fb ? { db: fb.db, mod: fb.fsMod } : null;
 }
 
-async function syncDocToFirestore(collectionName, docId, payload) {
+async function writeCloudDoc(collectionName, docId, payload) {
   const fs = await getOptionalFirestore();
-  if (!fs) return false;
+  if (!fs) return { ok: false, error: 'Firebase Cloud Firestore is unavailable.' };
   try {
     await fs.mod.setDoc(fs.mod.doc(fs.db, collectionName, docId), {
       ...payload,
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    return true;
+    return { ok: true, error: '' };
   } catch (err) {
     console.warn(`Firestore write failed for ${collectionName}/${docId}:`, err);
-    return false;
+    return { ok: false, error: err?.message || `Firestore write failed for ${collectionName}/${docId}.` };
+  }
+}
+
+async function syncDocToFirestore(collectionName, docId, payload) {
+  const res = await writeCloudDoc(collectionName, docId, payload);
+  return res.ok;
+}
+
+function notifyCloudSaveResult(res, successMsg = 'Saved to Cloud successfully') {
+  if (res && res.ok) {
+    toast(successMsg);
+  } else {
+    toast(`Cloud save failed: ${res?.error || 'Check Firestore rules & internet.'}`, true);
+  }
+}
+
+async function deleteCloudDoc(collectionName, docId) {
+  const fs = await getOptionalFirestore();
+  if (!fs) return { ok: false, error: 'Firebase Cloud Firestore is unavailable.' };
+  try {
+    await fs.mod.deleteDoc(fs.mod.doc(fs.db, collectionName, docId));
+    return { ok: true, error: '' };
+  } catch (err) {
+    console.warn(`Firestore delete failed for ${collectionName}/${docId}:`, err);
+    return { ok: false, error: err?.message || `Firestore delete failed for ${collectionName}/${docId}.` };
   }
 }
 
 async function deleteDocFromFirestore(collectionName, docId) {
-  const fs = await getOptionalFirestore();
-  if (!fs) return false;
-  try {
-    await fs.mod.deleteDoc(fs.mod.doc(fs.db, collectionName, docId));
-    return true;
-  } catch (err) {
-    console.warn(`Firestore delete failed for ${collectionName}/${docId}:`, err);
-    return false;
-  }
+  const res = await deleteCloudDoc(collectionName, docId);
+  return res.ok;
 }
 
 function friendlyAuthError(err) {
@@ -558,6 +581,31 @@ function extractYouTubeId(raw) {
 function ytThumbUrl(videoId) {
   const id = extractYouTubeId(videoId);
   return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : '';
+}
+
+function isDirectVideoUrl(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return false;
+  const clean = v.split('?')[0].split('#')[0].toLowerCase();
+  return /\.(mp4|webm|mov|m4v|ogv|ogg)$/.test(clean);
+}
+
+function ytNoCookieEmbedUrl(videoId, autoplay = false) {
+  const id = extractYouTubeId(videoId);
+  if (!id) return '';
+  return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${autoplay ? '&autoplay=1' : ''}`;
+}
+
+function renderCleanVideoPlayerHtml(rawUrl, title = 'Video', autoplay = false) {
+  const safeDirect = isDirectVideoUrl(rawUrl) ? sanitizeExternalUrl(rawUrl) : '';
+  if (safeDirect) {
+    return `<video src="${esc(safeDirect)}" controls controlsList="nodownload" playsinline preload="metadata" ${autoplay ? 'autoplay' : ''} class="w-full h-full bg-black"></video>`;
+  }
+  const ytId = extractYouTubeId(rawUrl);
+  if (ytId) {
+    return `<iframe src="${ytNoCookieEmbedUrl(ytId, autoplay)}" title="${esc(title)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+  }
+  return '';
 }
 
 async function hashPass(text) {
@@ -841,7 +889,34 @@ const I18N = {
     topLearnerAchievementLabel: 'Achievement Text',
     topLearnerImgLabel: 'Optional Direct Photo URL (postimages.org / imgbb.com)',
     topLearnerSaveBtn: 'Save Top Learner',
-    topLearnerSavedToast: 'Top Learner spotlight saved.'
+    topLearnerSavedToast: 'Top Learner spotlight saved.',
+    comingSoonMsg: 'Coming soon — contact Admin',
+    contactAdminWa: 'Contact Admin on WhatsApp',
+    trialTitleAdminLabel: 'Trial Video Title (optional)',
+    trialVideoHelpHint: 'Supports YouTube / Unlisted YouTube links or direct .mp4 / .webm URLs',
+    liveClassSectionTitle: 'Live Class / Oral Test',
+    liveClassLiveBadge: 'LIVE NOW',
+    liveClassJoinBtn: 'Join Live Class',
+    liveClassVoiceHint: 'Voice-friendly Google Meet / Jitsi session for 1-by-1 oral test & class.',
+    liveClassManagerTitle: 'Live Class / Oral Test Manager',
+    liveClassActiveLabel: 'Show Live Class Card on Home Screen',
+    liveClassTitleLabel: 'Class Title',
+    liveClassTeacherLabel: 'Teacher Name',
+    liveClassScheduleLabel: 'Date / Time Schedule',
+    liveClassUrlLabel: 'Google Meet or Jitsi Meet Link',
+    liveClassSaveBtn: 'Save Live Class',
+    cashBalanceLabel: 'Cash Balance (Withdrawable)',
+    cashPerRefHint: '₹6 real cash per approved referral (No limit • Min. withdrawal ₹6)',
+    withdrawTitle: 'Withdraw via UPI',
+    withdrawUpiLabel: 'Your UPI ID',
+    withdrawAmtLabel: 'Amount (₹)',
+    withdrawSubmitBtn: 'Request UPI Withdrawal',
+    withdrawHistoryTitle: 'Your Withdrawal Requests',
+    noWithdrawalsYet: 'No withdrawal requests yet.',
+    withdrawAdminTitle: 'Withdrawal Requests',
+    markPaidBtn: 'Mark as Paid / Successful',
+    rejectWithdrawBtn: 'Reject',
+    savedToCloudMsg: 'Saved to Cloud successfully'
   },
   hi: {
     dir: 'ltr',
@@ -1080,7 +1155,34 @@ const I18N = {
     topLearnerAchievementLabel: 'उपलब्धि संदेश',
     topLearnerImgLabel: 'वैकल्पिक फोटो लिंक (postimages.org / imgbb.com)',
     topLearnerSaveBtn: 'टॉप लर्नर सेव करें',
-    topLearnerSavedToast: 'टॉप लर्नर कार्ड सेव हो गया।'
+    topLearnerSavedToast: 'टॉप लर्नर कार्ड सेव हो गया।',
+    comingSoonMsg: 'यह कोर्स जल्द आ रहा है — Admin से संपर्क करें',
+    contactAdminWa: 'WhatsApp पर Admin से संपर्क करें',
+    trialTitleAdminLabel: 'ट्रायल वीडियो शीर्षक (वैकल्पिक)',
+    trialVideoHelpHint: 'YouTube / Unlisted YouTube लिंक या डायरेक्ट .mp4 / .webm लिंक समर्थित',
+    liveClassSectionTitle: 'लाइव क्लास / मौखिक टेस्ट',
+    liveClassLiveBadge: 'अभी लाइव',
+    liveClassJoinBtn: 'लाइव क्लास जॉइन करें',
+    liveClassVoiceHint: '1-बाय-1 मौखिक टेस्ट और क्लास के लिए वॉइस-फ्रेंडली Google Meet / Jitsi सेशन।',
+    liveClassManagerTitle: 'लाइव क्लास / मौखिक टेस्ट मैनेजर',
+    liveClassActiveLabel: 'होम स्क्रीन पर लाइव क्लास कार्ड दिखाएं',
+    liveClassTitleLabel: 'क्लास का नाम',
+    liveClassTeacherLabel: 'शिक्षक का नाम',
+    liveClassScheduleLabel: 'तारीख और समय',
+    liveClassUrlLabel: 'Google Meet या Jitsi Meet लिंक',
+    liveClassSaveBtn: 'लाइव क्लास सेव करें',
+    cashBalanceLabel: 'कैश बैलेंस (निकासी योग्य)',
+    cashPerRefHint: 'हर मंज़ूर रेफरल पर ₹6 असली कैश (कोई सीमा नहीं • न्यूनतम ₹6)',
+    withdrawTitle: 'UPI से पैसे निकालें',
+    withdrawUpiLabel: 'आपका UPI ID',
+    withdrawAmtLabel: 'राशि (₹)',
+    withdrawSubmitBtn: 'UPI निकासी अनुरोध भेजें',
+    withdrawHistoryTitle: 'आपके निकासी अनुरोध',
+    noWithdrawalsYet: 'अभी कोई निकासी अनुरोध नहीं है।',
+    withdrawAdminTitle: 'निकासी अनुरोध (Withdrawal Requests)',
+    markPaidBtn: 'भुगतान सफल चिह्नित करें',
+    rejectWithdrawBtn: 'अस्वीकार करें',
+    savedToCloudMsg: 'क्लाउड में सफलतापूर्वक सेव हो गया'
   },
   ur: {
     dir: 'rtl',
@@ -1319,7 +1421,34 @@ const I18N = {
     topLearnerAchievementLabel: 'کامیابی کا متن',
     topLearnerImgLabel: 'اختیاری تصویر لنک (postimages.org / imgbb.com)',
     topLearnerSaveBtn: 'ٹاپ لرنر محفوظ کریں',
-    topLearnerSavedToast: 'ٹاپ لرنر کارڈ محفوظ ہو گیا۔'
+    topLearnerSavedToast: 'ٹاپ لرنر کارڈ محفوظ ہو گیا۔',
+    comingSoonMsg: 'یہ کورس جلد آ رہا ہے — ایڈمن سے رابطہ کریں',
+    contactAdminWa: 'واٹس ایپ پر ایڈمن سے رابطہ کریں',
+    trialTitleAdminLabel: 'ٹرائل ویڈیو عنوان (اختیاری)',
+    trialVideoHelpHint: 'یوٹیوب / ان لسٹڈ لنک یا براہِ راست .mp4 / .webm لنک',
+    liveClassSectionTitle: 'لائیو کلاس / زبانی ٹیسٹ',
+    liveClassLiveBadge: 'ابھی لائیو',
+    liveClassJoinBtn: 'لائیو کلاس میں شامل ہوں',
+    liveClassVoiceHint: 'زبانی ٹیسٹ کے لیے Google Meet یا Jitsi سیشن۔',
+    liveClassManagerTitle: 'لائیو کلاس مینیجر',
+    liveClassActiveLabel: 'ہوم اسکرین پر لائیو کلاس دکھائیں',
+    liveClassTitleLabel: 'کلاس عنوان',
+    liveClassTeacherLabel: 'استاد کا نام',
+    liveClassScheduleLabel: 'تاریخ اور وقت',
+    liveClassUrlLabel: 'Google Meet یا Jitsi لنک',
+    liveClassSaveBtn: 'لائیو کلاس محفوظ کریں',
+    cashBalanceLabel: 'کیش بیلنس (نکالنے کے قابل)',
+    cashPerRefHint: 'ہر منظور شدہ ریفرل پر ₹6 کیش (کم از کم ₹6)',
+    withdrawTitle: 'UPI کے ذریعے رقم نکالیں',
+    withdrawUpiLabel: 'آپ کا UPI ID',
+    withdrawAmtLabel: 'رقم (₹)',
+    withdrawSubmitBtn: 'رقم نکالنے کی درخواست بھیجیں',
+    withdrawHistoryTitle: 'آپ کی درخواستیں',
+    noWithdrawalsYet: 'ابھی کوئی درخواست نہیں۔',
+    withdrawAdminTitle: 'رقم نکالنے کی درخواستیں',
+    markPaidBtn: 'ادائیگی مکمل نشان زد کریں',
+    rejectWithdrawBtn: 'مسترد کریں',
+    savedToCloudMsg: 'کلاؤڈ میں کامیابی سے محفوظ ہو گیا'
   },
   ar: {
     dir: 'rtl',
@@ -1558,7 +1687,34 @@ const I18N = {
     topLearnerAchievementLabel: 'الإنجاز',
     topLearnerImgLabel: 'رابط صورة مباشر اختياري (postimages.org / imgbb.com)',
     topLearnerSaveBtn: 'حفظ الطالب المتميز',
-    topLearnerSavedToast: 'تم حفظ الطالب المتميز.'
+    topLearnerSavedToast: 'تم حفظ الطالب المتميز.',
+    comingSoonMsg: 'هذه الدورة قادمة قريبًا — تواصل مع المشرف',
+    contactAdminWa: 'تواصل مع المشرف عبر واتساب',
+    trialTitleAdminLabel: 'عنوان الفيديو التجريبي (اختياري)',
+    trialVideoHelpHint: 'يدعم روابط يوتيوب غير المدرجة أو روابط .mp4 / .webm المباشرة',
+    liveClassSectionTitle: 'حصة مباشرة / اختبار شفوي',
+    liveClassLiveBadge: 'مباشر الآن',
+    liveClassJoinBtn: 'انضم للحصة المباشرة',
+    liveClassVoiceHint: 'جلسة صوتية عبر Google Meet أو Jitsi للاختبار الشفوي.',
+    liveClassManagerTitle: 'إدارة الحصة المباشرة',
+    liveClassActiveLabel: 'عرض بطاقة الحصة المباشرة في الرئيسية',
+    liveClassTitleLabel: 'عنوان الحصة',
+    liveClassTeacherLabel: 'اسم المعلم',
+    liveClassScheduleLabel: 'التاريخ والوقت',
+    liveClassUrlLabel: 'رابط Google Meet أو Jitsi',
+    liveClassSaveBtn: 'حفظ الحصة المباشرة',
+    cashBalanceLabel: 'الرصيد النقدي القابل للسحب',
+    cashPerRefHint: '₹6 نقدًا لكل إحالة معتمدة (الحد الأدنى للسحب ₹6)',
+    withdrawTitle: 'السحب عبر UPI',
+    withdrawUpiLabel: 'معرف UPI الخاص بك',
+    withdrawAmtLabel: 'المبلغ (₹)',
+    withdrawSubmitBtn: 'طلب سحب عبر UPI',
+    withdrawHistoryTitle: 'طلبات السحب الخاصة بك',
+    noWithdrawalsYet: 'لا توجد طلبات سحب بعد.',
+    withdrawAdminTitle: 'طلبات السحب',
+    markPaidBtn: 'تحديد كمدفوع / ناجح',
+    rejectWithdrawBtn: 'رفض',
+    savedToCloudMsg: 'تم الحفظ في السحابة بنجاح'
   }
 };
 
@@ -1567,13 +1723,16 @@ const I18N = {
  *    + Additional Optional Tracks
  * ============================================================================ */
 const DEFAULT_CATEGORIES = [
+  { id: 'tariqa_namaz', core: true, glow: 'glow-emerald', name: 'Tariqa-e-Namaz', hi: 'नमाज़ (तरीक़ा-ए-नमाज़)', ur: 'طریقہ نماز', ar: 'طريقة الصلاة', subtitle: '₹99 • Lifetime Access • No Age Limit', hiSub: '₹99 • आजीवन एक्सेस • कोई आयु सीमा नहीं', urSub: '₹99 • لائف ٹائم رسائی • عمر کی قید نہیں', arSub: '₹99 • وصول مدى الحياة • لجميع الأعمار', icon: '🤲', enabled: true, comingSoon: false, featured: true },
+  { id: 'nazra', core: true, glow: 'glow-cyan', name: 'Nazra', hi: 'नाज़रा (क़ुरआन पठन)', ur: 'ناظرہ قرآن', ar: 'ناظرة القرآن', subtitle: 'Quran Reading with Pronunciation', hiSub: 'सही उच्चारण के साथ क़ुरआन पढ़ना', urSub: 'درست تلفظ کے ساتھ قرآن خوانی', arSub: 'تلاوة القرآن بالنطق الصحيح', icon: '📖', enabled: true, comingSoon: true },
+  { id: 'noorani_qaida', core: true, glow: 'glow-amber', name: 'Noorani Qaida', hi: 'नूरानी कायदा', ur: 'نورانی قاعدہ', ar: 'القاعدة النورانية', subtitle: 'Beginner Foundations for All Ages', hiSub: 'शुरुआती बच्चों और बड़ों के लिए', urSub: 'ابتدائی طلبہ کے لیے بنیاد', arSub: 'أساسيات المبتدئين لجميع الأعمار', icon: '🌙', enabled: true, comingSoon: true },
   { id: 'islamic_design', core: true, glow: 'glow-emerald', name: 'Islamic Design & Editing', hi: 'इस्लामिक डिज़ाइन और एडिटिंग', ur: 'اسلامک ڈیزائن اور ایڈیٹنگ', ar: 'التصميم والمونتاج الإسلامي', subtitle: 'Calligraphy, Wedding Cards & Naat Editing', hiSub: 'कैलीग्राफी, कार्ड और नात/बयान एडिटिंग', urSub: 'خطاطی، شادی کارڈ اور نعت ایڈیٹنگ', arSub: 'الخط العربي والبطاقات ومونتاج الأناشيد', icon: '🕌', enabled: true, comingSoon: false },
   { id: 'thumbnail_editors', core: true, glow: 'glow-violet', name: 'Thumbnail Editing', hi: 'थंबनेल एडिटिंग', ur: 'تھمب نیل ایڈیٹنگ', ar: 'تصميم الصور المصغرة', subtitle: '₹99 • High-Contrast Clean Design', hiSub: '₹99 • आकर्षक और साफ़ डिज़ाइन', urSub: '₹99 • پرکشش اور صاف ڈیزائن', arSub: '₹99 • تصميم نظيف وجذاب', icon: '🎨', enabled: true, comingSoon: false },
   { id: 'ai_masterclass', core: true, glow: 'glow-blue', name: 'AI Master Class', hi: 'एआई मास्टर क्लास', ur: 'اے آئی ماسٹر کلاس', ar: 'إتقان الذكاء الاصطناعي', subtitle: '₹199 • Flagship Prompting & Ethical AI', hiSub: '₹199 • प्रॉम्प्टिंग और नैतिक एआई', urSub: '₹199 • پرامپٹنگ اور اخلاقی اے آئی', arSub: '₹199 • هندسة الأوامر والذكاء الأخلاقي', icon: '✨', enabled: true, comingSoon: false, featured: true },
   { id: 'video_editing', core: true, glow: 'glow-rose', name: 'Video Editing', hi: 'वीडियो एडिटिंग', ur: 'ویڈیو ایڈیٹنگ', ar: 'تحرير الفيديو', subtitle: '₹399 • Storytelling, Cuts & Audio', hiSub: '₹399 • स्टोरीटेलिंग, कट्स और ऑडियो', urSub: '₹399 • کہانی، کٹس اور آواز', arSub: '₹399 • السرد والمونتاج والصوت', icon: '🎬', enabled: true, comingSoon: false },
   { id: 'hindi', core: true, glow: 'glow-amber', name: 'Hindi', hi: 'हिन्दी', ur: 'ہندی', ar: 'اللغة الهندية', subtitle: 'Reading, Grammar & Communication', hiSub: 'पढ़ना, व्याकरण और संवाद', urSub: 'مطالعہ، قواعد اور گفتگو', arSub: 'القراءة والقواعد والتواصل', icon: '🗣️', enabled: true, comingSoon: false },
   { id: 'english', core: true, glow: 'glow-cyan', name: 'English', hi: 'अंग्रेज़ी', ur: 'انگریزی', ar: 'اللغة الإنجليزية', subtitle: 'Fluency, Speaking & Writing', hiSub: 'बोलचाल और अकादमिक लेखन', urSub: 'روانی، گفتگو اور تحریر', arSub: 'الطلاقة والمحادثة والكتابة', icon: '🌐', enabled: true, comingSoon: false },
-  { id: 'urdu', core: true, glow: 'glow-emerald', name: 'Urdu', hi: 'उर्दू', ur: 'اردو', ar: 'اللغة الأردية', subtitle: 'Grammar, Literature & Expression', hiSub: 'व्याकरण, साहित्य और अभिव्यक्ति', urSub: 'قواعد، ادب اور اظہار', arSub: 'القواعد والأدب والتعبير', icon: '📖', enabled: true, comingSoon: false },
+  { id: 'urdu', core: true, glow: 'glow-emerald', name: 'Urdu', hi: 'उर्दू', ur: 'اردو', ar: 'اللغة الأردية', subtitle: 'Grammar, Literature & Expression', hiSub: 'व्याकरण, साहित्य और अभिव्यक्ति', urSub: 'قواعد، ادب اور اظہار', arSub: 'القواعد والأدب والتعبير', icon: '📚', enabled: true, comingSoon: false },
   { id: 'arabic', core: true, glow: 'glow-blue', name: 'Arabic', hi: 'अरबी', ur: 'عربی', ar: 'اللغة العربية', subtitle: 'Script, Roots & Comprehension', hiSub: 'लिपि, मूल शब्द और समझ', urSub: 'رسم الخط، قواعد اور فہم', arSub: 'الخط والجذور والفهم', icon: '📘', enabled: true, comingSoon: false },
 ];
 
@@ -1800,15 +1959,19 @@ const DEFAULT_STATE = () => ({
   teacherApps: [],
   approvedTeacherKeys: [], // Emails or User IDs manually granted via WhatsApp approval or approved from queue
   paymentSubmissions: [],  // Saved UPI payment screenshot verifications (ready for Admin Dashboard later)
-  trialVideoUrl: '',       // Admin-managed YouTube URL for Free Trial / Demo Class
+  trialVideoUrl: '',       // Admin-managed YouTube / MP4 URL (synced from settings/trialVideo)
+  trialVideoTitle: '',     // Optional Trial Video Title (synced from settings/trialVideo)
+  liveClass: { active: false, title: '', teacherName: '', schedule: '', joinUrl: '' },
   topBanner: { active: false, text: '', imageUrl: '', linkUrl: '', bgColor: '#16a34a' },
   topLearner: { active: false, name: '', title: 'Star Student of the Week', achievement: '', imageUrl: '' },
   completedLessons: {},
   referrals: [],
+  myWithdrawals: [],
+  allWithdrawals: [],
   allUsersAdmin: [],
   qa: {},
   auditLogs: [
-    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v4 initialized.' }
+    { id: 'log1', action: 'SYSTEM_READY', detail: 'Apni Himmat RR v5 initialized.' }
   ],
 });
 
@@ -1821,9 +1984,37 @@ const DEMO_PRICE_MAP = {
   course_hindi_core: { priceAmount: 99, priceLabel: '₹99' },
   course_urdu_adab: { priceAmount: 99, priceLabel: '₹99' },
   course_english_fluency: { priceAmount: 0, priceLabel: 'Free' },
+  course_tariqa_namaz: { priceAmount: 99, priceLabel: '₹99' },
 };
 
 const STARTER_EXTRA_COURSES = [
+  {
+    id: 'course_tariqa_namaz',
+    title: 'Tariqa-e-Namaz: Complete Prayer Guide',
+    subtitle: 'Lifetime Access • No Age Limit (Kids & Adults)',
+    desc: 'Covers Azan, Dua, Wuzu, Ghusl, and complete step-by-step Namaz explanation for kids and adults.',
+    categoryId: 'tariqa_namaz',
+    categoryName: 'Tariqa-e-Namaz',
+    teacher: 'Ragib Rehan',
+    level: 'No Age Limit',
+    duration: 'Lifetime Access',
+    priceAmount: 99,
+    priceLabel: '₹99',
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    videoUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    featured: true,
+    lessons: [
+      { id: 'l_nm_1', title: '1. Azan & Essential Duas', dur: '15 min', notes: 'Learn the words, meaning, and sunnat etiquette of Azan and daily prayers.' },
+      { id: 'l_nm_2', title: '2. Complete Wuzu (Ablution)', dur: '18 min', notes: 'Step-by-step Fard, Sunnat, and Mustahab practices of Wuzu.' },
+      { id: 'l_nm_3', title: '3. Ghusl (Ritual Bath)', dur: '14 min', notes: 'Complete method and essential rules of Ghusl for cleanliness.' },
+      { id: 'l_nm_4', title: '4. Complete Namaz Explanation', dur: '25 min', notes: 'Postures, recitations, Ruku, Sajdah, and completing prayer calmly.' },
+      { id: 'l_nm_5', title: '5. Namaz Duas & Tashahhud', dur: '16 min', notes: 'Sana, Tashahhud, Durood, Dua-e-Masura, and Qunoot explained simply.' },
+    ]
+  },
   {
     id: 'course_islamic_design',
     title: 'Islamic Design & Editing: Calligraphy, Cards & Naat Videos',
@@ -1869,62 +2060,52 @@ const STARTER_EXTRA_COURSES = [
 ];
 
 function loadState() {
+  const base = DEFAULT_STATE();
+  base.courses = [...base.courses, ...STARTER_EXTRA_COURSES];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const fresh = DEFAULT_STATE();
-      fresh.courses = [...fresh.courses, ...STARTER_EXTRA_COURSES];
-      return fresh;
-    }
+    if (!raw) return base;
     const parsed = JSON.parse(raw);
-    const base = DEFAULT_STATE();
-    const mergedBrand = { ...base.brand, ...(parsed.brand || {}) };
-    const existingCourses = parsed.courses && parsed.courses.length ? parsed.courses : base.courses;
-    const missingExtras = STARTER_EXTRA_COURSES.filter(ec => !existingCourses.some(c => c.id === ec.id));
-    const hydratedCourses = [...existingCourses, ...missingExtras].map(c => {
-      if (typeof c.priceAmount === 'number') return c;
-      const mapped = DEMO_PRICE_MAP[c.id];
-      if (mapped) return { ...c, ...mapped };
-      return { ...c, priceAmount: 99, priceLabel: c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : '₹99' };
-    });
-    // Ensure updated Islamic Design & Editing category is always present
-    const existingCats = parsed.categories && parsed.categories.length ? parsed.categories : [];
-    const mergedCats = DEFAULT_CATEGORIES.map(def => {
-      const prev = existingCats.find(x => x.id === def.id);
-      return prev ? { ...def, enabled: prev.enabled } : def;
-    });
-    // Clean any legacy heavy base64 screenshots out of paymentSubmissions
-    const cleanPayments = (parsed.paymentSubmissions || []).map(({ screenshotDataUrl, ...rest }) => rest);
+    // Shared settings & content (brand, topBanner, topLearner, trialVideo, liveClass, courses)
+    // are loaded strictly in real time from Cloud Firestore — NEVER from localStorage!
     return {
       ...base,
-      ...parsed,
-      brand: mergedBrand,
-      showAuthModalPage: false,
-      categories: mergedCats,
-      courses: hydratedCourses,
-      paymentSubmissions: cleanPayments,
-      enrollments: parsed.enrollments || base.enrollments,
+      darkMode: typeof parsed.darkMode === 'boolean' ? parsed.darkMode : base.darkMode,
+      lang: ['en', 'hi', 'ur', 'ar'].includes(parsed.lang) ? parsed.lang : base.lang,
+      enrollments: (parsed.enrollments && typeof parsed.enrollments === 'object') ? parsed.enrollments : base.enrollments,
       completedLessons: (parsed.completedLessons && typeof parsed.completedLessons === 'object') ? parsed.completedLessons : {},
-      topLearner: { ...base.topLearner, ...(parsed.topLearner || {}) },
-      bookmarks: parsed.bookmarks || base.bookmarks,
-      notifications: parsed.notifications || base.notifications,
-      announcements: parsed.announcements || base.announcements,
-      teacherApps: [],
-      approvedTeacherKeys: parsed.approvedTeacherKeys || [],
+      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : base.bookmarks,
+      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : base.notifications,
+      qa: (parsed.qa && typeof parsed.qa === 'object') ? parsed.qa : {},
+      showAuthModalPage: false,
       sessionUser: null,
-      qa: parsed.qa || {},
-      auditLogs: parsed.auditLogs || base.auditLogs,
+      teacherApps: [],
+      referrals: [],
+      myWithdrawals: [],
+      allWithdrawals: [],
+      allUsersAdmin: [],
     };
   } catch {
-    return DEFAULT_STATE();
+    return base;
   }
 }
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    // Persist ONLY personal device preferences & offline progress cache locally.
+    // All shared settings/content live exclusively in Cloud Firestore.
+    const deviceOnly = {
+      darkMode: state.darkMode,
+      lang: state.lang,
+      enrollments: state.enrollments,
+      completedLessons: state.completedLessons,
+      bookmarks: state.bookmarks,
+      notifications: state.notifications,
+      qa: state.qa
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(deviceOnly));
   } catch {
-    toast('Storage limit reached. Try a smaller image.', true);
+    // Ignore quota warnings silently for preferences
   }
 }
 
@@ -2122,16 +2303,29 @@ function stopPlayer() {
   if (playTimer) { clearInterval(playTimer); playTimer = null; }
 }
 
+function openCategorySection(catId) {
+  selectedCategory = catId;
+  route = 'learn';
+  render();
+  window.scrollTo(0, 0);
+  const hasCourse = state.courses.some(c => c.status === 'PUBLISHED' && (catId === 'ALL' || c.categoryId === catId));
+  if (catId !== 'ALL' && !hasCourse) {
+    toast(t().comingSoonMsg);
+  }
+}
+
 function openVideoModal(courseId) {
   const c = state.courses.find(x => x.id === courseId);
-  if (!c || !c.youtubeVideoId) return;
-  const safeId = extractYouTubeId(c.youtubeVideoId);
-  if (!safeId) return;
+  if (!c) return;
+  const rawVideo = c.videoUrl || c.youtubeUrl || c.youtubeVideoId || '';
+  const safeDirect = isDirectVideoUrl(rawVideo) ? sanitizeExternalUrl(rawVideo) : '';
+  const safeId = extractYouTubeId(rawVideo);
+  if (!safeDirect && !safeId) return;
   activeVideoModal = {
     title: c.title,
     desc: c.desc,
     teacher: c.teacher,
-    videoId: safeId,
+    rawUrl: safeDirect || safeId,
     priceLabel: c.priceLabel || t().pricingLabel
   };
   renderVideoModal();
@@ -2150,7 +2344,7 @@ function renderVideoModal() {
     return;
   }
   const tr = t();
-  const embedSrc = `https://www.youtube.com/embed/${activeVideoModal.videoId}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
+  const playerHtml = renderCleanVideoPlayerHtml(activeVideoModal.rawUrl || activeVideoModal.videoId || '', activeVideoModal.title, true);
   mount.innerHTML = `
     <div class="modal-backdrop fade-in" onclick="if(event.target===this)closeVideoModal();">
       <div class="w-full max-w-lg rounded-3xl overflow-hidden glow-card glow-gold border border-gold/50 text-white bg-navy shadow-2xl">
@@ -2163,12 +2357,7 @@ function renderVideoModal() {
             class="touch-target rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold">✕</button>
         </div>
         <div class="relative w-full aspect-video bg-black">
-          <iframe
-            src="${embedSrc}"
-            title="${esc(activeVideoModal.title)}"
-            class="w-full h-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen></iframe>
+          ${playerHtml}
         </div>
         <div class="p-4 space-y-3 bg-navy-surface">
           <p class="text-xs text-slate-300 leading-relaxed">${esc(activeVideoModal.desc)}</p>
@@ -2219,15 +2408,22 @@ document.getElementById('founderPhotoInput').addEventListener('change', async (e
 document.getElementById('appLogoInput').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
+  if (!isAdmin()) return toast('Admin access required.', true);
   try {
     const dataUrl = await compressImageFile(file, 512, 0.9);
     state.brand.logoDataUrl = dataUrl;
     addAudit('APP_LOGO_UPDATED', 'App logo updated');
-    saveState();
     render();
-    toast('App logo updated.');
     const cloudUrl = await uploadImageToFirebaseStorage(dataUrl, 'brand/official-logo.jpg');
-    if (cloudUrl) { state.brand.logoDataUrl = cloudUrl; saveState(); }
+    const finalLogo = cloudUrl || dataUrl;
+    state.brand.logoDataUrl = finalLogo;
+    const res = await writeCloudDoc('settings', 'brand', {
+      appName: state.brand.appName,
+      founderName: state.brand.founderName,
+      logoDataUrl: finalLogo
+    });
+    notifyCloudSaveResult(res, t().savedToCloudMsg);
+    render();
   } catch (err) {
     toast(err.message || t().errReadImage, true);
   }
@@ -2257,6 +2453,8 @@ function stopPrivateListeners() {
   if (__unsubTeacherApps) { __unsubTeacherApps(); __unsubTeacherApps = null; }
   if (__unsubReferrals) { __unsubReferrals(); __unsubReferrals = null; }
   if (__unsubAllUsers) { __unsubAllUsers(); __unsubAllUsers = null; }
+  if (__unsubMyWithdrawals) { __unsubMyWithdrawals(); __unsubMyWithdrawals = null; }
+  if (__unsubAllWithdrawals) { __unsubAllWithdrawals(); __unsubAllWithdrawals = null; }
 }
 
 async function startPublicFirestoreSync() {
@@ -2264,18 +2462,37 @@ async function startPublicFirestoreSync() {
   if (!fb) return;
   const { db, fsMod } = fb;
 
-  // 1. Live Free Trial / Demo Video URL (settings/demo)
+  // 1A. Live Trial Video (settings/trialVideo — primary global source of truth)
+  if (!__unsubTrialVideoSetting) {
+    try {
+      __unsubTrialVideoSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'trialVideo'),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            state.trialVideoUrl = String(data.url || data.trialVideoUrl || '').trim();
+            state.trialVideoTitle = String(data.title || '').trim();
+            render();
+          }
+        },
+        (err) => console.warn('settings/trialVideo listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/trialVideo subscribe skipped:', err);
+    }
+  }
+
+  // 1B. Legacy fallback read-only listener on settings/demo (used only if settings/trialVideo is empty)
   if (!__unsubDemoSetting) {
     try {
       __unsubDemoSetting = fsMod.onSnapshot(
         fsMod.doc(db, 'settings', 'demo'),
         (snap) => {
-          if (snap.exists()) {
+          if (snap.exists() && !state.trialVideoUrl) {
             const data = snap.data() || {};
             const remoteUrl = String(data.trialVideoUrl || data.videoUrl || '').trim();
-            if (remoteUrl !== state.trialVideoUrl) {
+            if (remoteUrl) {
               state.trialVideoUrl = remoteUrl;
-              saveState();
               render();
             }
           }
@@ -2287,7 +2504,7 @@ async function startPublicFirestoreSync() {
     }
   }
 
-  // 2. Live Courses Catalog (courses)
+  // 2. Live Courses Catalog (courses — real-time Cloud source of truth)
   if (!__unsubCourses) {
     try {
       __unsubCourses = fsMod.onSnapshot(
@@ -2305,10 +2522,9 @@ async function startPublicFirestoreSync() {
               lessons: Array.isArray(d.lessons) ? d.lessons : []
             });
           });
-          // Keep newest items first if createdAt present
           liveCourses.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
           state.courses = liveCourses;
-          saveState();
+          syncEnrollmentsFromCompletedMap();
           render();
         },
         (err) => console.warn('courses listener warning:', err)
@@ -2334,7 +2550,6 @@ async function startPublicFirestoreSync() {
               bgColor: String(b.bgColor || '#16a34a')
             };
             bannerDismissed = false;
-            saveState();
             render();
           }
         },
@@ -2360,7 +2575,6 @@ async function startPublicFirestoreSync() {
               achievement: String(tl.achievement || ''),
               imageUrl: String(tl.imageUrl || '')
             };
-            saveState();
             render();
           }
         },
@@ -2368,6 +2582,53 @@ async function startPublicFirestoreSync() {
       );
     } catch (err) {
       console.warn('settings/topLearner subscribe skipped:', err);
+    }
+  }
+
+  // 5. Live Brand Lock / Logo (settings/brand)
+  if (!__unsubBrandSetting) {
+    try {
+      __unsubBrandSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'brand'),
+        (snap) => {
+          if (snap.exists()) {
+            const br = snap.data() || {};
+            if (br.appName) state.brand.appName = String(br.appName);
+            if (br.founderName) state.brand.founderName = String(br.founderName);
+            if (typeof br.logoDataUrl === 'string') state.brand.logoDataUrl = br.logoDataUrl;
+            if (typeof br.founderPhotoUrl === 'string') state.brand.founderPhotoUrl = br.founderPhotoUrl;
+            render();
+          }
+        },
+        (err) => console.warn('settings/brand listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/brand subscribe skipped:', err);
+    }
+  }
+
+  // 6. Live Class / Oral Test (settings/liveClass)
+  if (!__unsubLiveClassSetting) {
+    try {
+      __unsubLiveClassSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'liveClass'),
+        (snap) => {
+          if (snap.exists()) {
+            const lc = snap.data() || {};
+            state.liveClass = {
+              active: Boolean(lc.active),
+              title: String(lc.title || ''),
+              teacherName: String(lc.teacherName || ''),
+              schedule: String(lc.schedule || ''),
+              joinUrl: String(lc.joinUrl || '')
+            };
+            render();
+          }
+        },
+        (err) => console.warn('settings/liveClass listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/liveClass subscribe skipped:', err);
     }
   }
 }
@@ -2438,6 +2699,44 @@ async function attachAdminReferralListeners(fb, isUserAdmin) {
   } catch (err) {
     console.warn('users admin subscribe skipped:', err);
   }
+  try {
+    if (__unsubAllWithdrawals) { __unsubAllWithdrawals(); __unsubAllWithdrawals = null; }
+    __unsubAllWithdrawals = fsMod.onSnapshot(
+      fsMod.collection(db, 'withdrawals'),
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ ...(d.data() || {}), id: d.id }));
+        list.sort((a, b) => String(b.createdAt?.seconds || b.createdAt || '').localeCompare(String(a.createdAt?.seconds || a.createdAt || '')));
+        state.allWithdrawals = list;
+        render();
+      },
+      (err) => console.warn('withdrawals admin listener warning:', err)
+    );
+  } catch (err) {
+    console.warn('withdrawals admin subscribe skipped:', err);
+  }
+}
+
+function attachMyWithdrawalsListener(fb, uid) {
+  if (__unsubMyWithdrawals) { __unsubMyWithdrawals(); __unsubMyWithdrawals = null; }
+  if (!uid) { state.myWithdrawals = []; return; }
+  const { db, fsMod } = fb;
+  try {
+    const q = fsMod.query(fsMod.collection(db, 'withdrawals'), fsMod.where('uid', '==', uid));
+    __unsubMyWithdrawals = fsMod.onSnapshot(
+      q,
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ ...(d.data() || {}), id: d.id }));
+        list.sort((a, b) => String(b.createdAt?.seconds || b.createdAt || '').localeCompare(String(a.createdAt?.seconds || a.createdAt || '')));
+        state.myWithdrawals = list;
+        render();
+      },
+      (err) => console.warn('my withdrawals listener warning:', err)
+    );
+  } catch (err) {
+    console.warn('my withdrawals subscribe skipped:', err);
+  }
 }
 
 async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
@@ -2460,6 +2759,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
         role: 'student',
         referralCode: ownCode,
         walletPoints: 0,
+        cashBalance: 0,
         referredBy: '',
         phone: '',
         bio: '',
@@ -2469,10 +2769,11 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const existingData = existing.data() || {};
       const r = String(existingData.role || 'student').toLowerCase();
       initialRole = r === 'admin' ? 'admin' : (r === 'teacher' ? 'teacher' : 'student');
-      // Backfill referralCode / walletPoints / referredBy ONLY if missing (never touch role/createdAt)
+      // Backfill referralCode / walletPoints / cashBalance / referredBy ONLY if missing (never touch role/createdAt)
       const patch = {};
       if (!existingData.referralCode) patch.referralCode = generateReferralCode(fbUser.uid);
       if (typeof existingData.walletPoints !== 'number') patch.walletPoints = 0;
+      if (typeof existingData.cashBalance !== 'number') patch.cashBalance = 0;
       if (typeof existingData.referredBy !== 'string') patch.referredBy = '';
       if (Object.keys(patch).length) {
         await fsMod.setDoc(userRef, patch, { merge: true });
@@ -2490,11 +2791,14 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
     role: initialRole,
     referralCode: generateReferralCode(fbUser.uid),
     walletPoints: 0,
+    cashBalance: 0,
     referredBy: '',
     phone: '',
     bio: '',
     provider: fbUser.providerData?.[0]?.providerId || 'firebase'
   };
+
+  attachMyWithdrawalsListener(fb, fbUser.uid);
 
   __unsubUserDoc = fsMod.onSnapshot(
     userRef,
@@ -2509,6 +2813,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
         role: safeRole,
         referralCode: d.referralCode || generateReferralCode(fbUser.uid),
         walletPoints: Number(d.walletPoints || 0),
+        cashBalance: Number(d.cashBalance || 0),
         referredBy: String(d.referredBy || ''),
         phone: d.phone || '',
         bio: d.bio || '',
@@ -2750,7 +3055,10 @@ function statusBadge(status) {
 function courseCardHtml(c, options = {}) {
   const tr = t();
   const saved = state.bookmarks.includes(c.id);
-  const ytId = extractYouTubeId(c.youtubeVideoId);
+  const rawVideo = c.videoUrl || c.youtubeUrl || c.youtubeVideoId || '';
+  const hasDirectVideo = isDirectVideoUrl(rawVideo);
+  const ytId = extractYouTubeId(rawVideo);
+  const hasPlayableVideo = Boolean(hasDirectVideo || ytId);
   const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
   const catName = localizedCatNameById(c.categoryId, c.categoryName);
   const showTeacherControls = Boolean(options.showTeacherControls);
@@ -2768,12 +3076,12 @@ function courseCardHtml(c, options = {}) {
         <div class="h-full transition-all duration-500" style="width:${prog.pct}%;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
       </div>
       ${thumb ? `
-        <div onclick="${ytId ? `openVideoModal('${esc(c.id)}')` : `navigate('course',{courseId:'${esc(c.id)}'})`}"
+        <div onclick="${hasPlayableVideo ? `openVideoModal('${esc(c.id)}')` : `navigate('course',{courseId:'${esc(c.id)}'})`}"
              class="relative aspect-[16/9] w-full bg-navy cursor-pointer overflow-hidden group">
           <img src="${esc(thumb)}" alt="${esc(c.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex items-center justify-center">
-            ${ytId ? `
-              <div class="w-14 h-14 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/85 group-hover:scale-110 transition">
+            ${hasPlayableVideo ? `
+              <div class="w-14 h-14 rounded-full bg-[#16a34a]/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/85 group-hover:scale-110 transition">
                 <span class="text-xl ml-0.5">▶</span>
               </div>` : ''}
           </div>
@@ -2822,7 +3130,7 @@ function courseCardHtml(c, options = {}) {
           <div class="flex items-center gap-1.5 shrink-0">
             ${showTeacherControls ? `
               <button onclick="deleteCourse('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold">${esc(tr.deleteBtn)}</button>` : ''}
-            ${ytId ? `
+            ${hasPlayableVideo ? `
               <button onclick="openVideoModal('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold shadow">▶</button>` : ''}
             <button onclick="openPaymentPage('${esc(c.id)}')" class="btn-buy-green px-4 py-2 rounded-xl text-xs font-cinematic active:scale-95">
               ${esc(tr.buyNow)}
@@ -3000,25 +3308,50 @@ function renderHome() {
         </section>`;
       })()}
 
-      <!-- Free Trial / Demo Class Section (In-App YouTube Embed) -->
+      ${(() => {
+        const lc = state.liveClass || { active: false };
+        const safeJoin = sanitizeExternalUrl(lc.joinUrl || '');
+        if (!lc.active || (!lc.title && !safeJoin)) return '';
+        return `
+        <!-- Live Class / Oral Test Card (settings/liveClass) -->
+        <section class="glow-card glow-emerald rounded-3xl p-4 space-y-2.5 border border-[#22c55e]/60">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>${esc(tr.liveClassLiveBadge)}
+            </span>
+            <span class="text-[10px] font-bold text-[#16a34a] dark:text-[#22c55e] uppercase">${esc(tr.liveClassSectionTitle)}</span>
+          </div>
+          <h3 class="text-base font-serif font-bold leading-snug">${esc(lc.title || tr.liveClassSectionTitle)}</h3>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+            ${lc.teacherName ? `<span>👨‍🏫 <strong>${esc(lc.teacherName)}</strong></span>` : ''}
+            ${lc.schedule ? `<span>🕒 ${esc(lc.schedule)}</span>` : ''}
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.liveClassVoiceHint)}</p>
+          ${safeJoin ? `
+            <a href="${esc(safeJoin)}" target="_blank" rel="noopener noreferrer"
+              class="btn-buy-green w-full min-h-[46px] rounded-2xl text-xs font-cinematic flex items-center justify-center gap-2 active:scale-[0.99]">
+              🎙️ ${esc(tr.liveClassJoinBtn)} →
+            </a>` : ''}
+        </section>`;
+      })()}
+
+      <!-- Free Trial / Demo Class Section (Global Firestore settings/trialVideo: YouTube-nocookie + Direct MP4) -->
       <section class="glow-card glow-emerald rounded-3xl overflow-hidden">
         <div class="p-4 pb-3">
-          <h3 class="text-lg cinematic-title">${esc(tr.freeTrialTitle)}</h3>
+          <h3 class="text-lg cinematic-title">${esc(state.trialVideoTitle || tr.freeTrialTitle)}</h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(tr.freeTrialSub)}</p>
         </div>
-        ${trialYtId ? `
-          <div class="relative w-full aspect-video bg-black">
-            <iframe
-              src="https://www.youtube.com/embed/${trialYtId}?rel=0&modestbranding=1&playsinline=1"
-              title="${esc(tr.freeTrialTitle)}"
-              class="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen></iframe>
-          </div>` : `
-          <div class="mx-4 mb-4 rounded-2xl aspect-video bg-navy/90 border border-[#22c55e]/35 flex flex-col items-center justify-center gap-2 text-center p-4">
-            <div class="w-12 h-12 rounded-full bg-[#16a34a]/20 border border-[#22c55e]/50 flex items-center justify-center text-[#22c55e] text-xl">▶</div>
-            <p class="text-xs font-semibold text-slate-200">${esc(tr.freeTrialEmpty)}</p>
-          </div>`}
+        ${(() => {
+          const trialPlayer = renderCleanVideoPlayerHtml(state.trialVideoUrl || '', state.trialVideoTitle || tr.freeTrialTitle, false);
+          return trialPlayer ? `
+            <div class="relative w-full aspect-video bg-black">
+              ${trialPlayer}
+            </div>` : `
+            <div class="mx-4 mb-4 rounded-2xl aspect-video bg-navy/90 border border-[#22c55e]/35 flex flex-col items-center justify-center gap-2 text-center p-4">
+              <div class="w-12 h-12 rounded-full bg-[#16a34a]/20 border border-[#22c55e]/50 flex items-center justify-center text-[#22c55e] text-xl">▶</div>
+              <p class="text-xs font-semibold text-slate-200">${esc(tr.freeTrialEmpty)}</p>
+            </div>`;
+        })()}
       </section>
 
       <!-- All-Access Combo Subscription Plans -->
@@ -3072,7 +3405,7 @@ function renderHome() {
         </div>
         <div class="grid grid-cols-2 gap-3">
           ${coreCats.map(cat => `
-            <button onclick="navigate('learn',{category:'${esc(cat.id)}'})"
+            <button onclick="openCategorySection('${esc(cat.id)}')"
               class="app-card glow-card ${cat.glow || 'glow-gold'} text-start p-3.5 rounded-2xl">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-white/15 to-white/5 border border-white/15 flex items-center justify-center text-xl shrink-0">
                 ${cat.icon}
@@ -3198,12 +3531,20 @@ function renderCourses() {
       <div class="flex gap-2 h-scroll-row pb-1">
         <button onclick="selectedCategory='ALL';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${selectedCategory==='ALL'?'bg-gold text-navy border-gold shadow-md':'glow-card'}">${esc(tr.all)}</button>
         ${state.categories.filter(c=>c.enabled).map(cat => `
-          <button onclick="selectedCategory='${esc(cat.id)}';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${selectedCategory===cat.id?'bg-gold text-navy border-gold shadow-md':'glow-card'}">
+          <button onclick="openCategorySection('${esc(cat.id)}')" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${selectedCategory===cat.id?'bg-gold text-navy border-gold shadow-md':'glow-card'}">
             ${cat.icon} ${esc(catLabel(cat))}
           </button>`).join('')}
       </div>
       <div id="coursesListMount" class="space-y-3.5">
-        ${filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `<div class="glow-card p-8 rounded-2xl text-center text-sm text-slate-500">${esc(tr.noCoursesMatch)}</div>`}
+        ${filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `
+          <div class="glow-card glow-emerald p-6 rounded-2xl text-center space-y-3">
+            <div class="text-3xl">⏳</div>
+            <p class="text-sm font-bold">${esc(tr.comingSoonMsg)}</p>
+            <a href="https://wa.me/${OFFICIAL_WHATSAPP_RAW}" target="_blank" rel="noopener noreferrer"
+              class="btn-buy-green inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl text-xs font-cinematic">
+              💬 ${esc(tr.contactAdminWa)}
+            </a>
+          </div>`}
       </div>
     </div>`;
 }
@@ -3219,7 +3560,15 @@ function updateCoursesListOnly() {
     const catTxt = localizedCatNameById(c.categoryId, c.categoryName).toLowerCase();
     return catOk && (!q || c.title.toLowerCase().includes(q) || catTxt.includes(q) || c.teacher.toLowerCase().includes(q));
   });
-  mount.innerHTML = filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `<div class="glow-card p-8 rounded-2xl text-center text-sm text-slate-500">${esc(tr.noCoursesMatch)}</div>`;
+  mount.innerHTML = filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `
+    <div class="glow-card glow-emerald p-6 rounded-2xl text-center space-y-3">
+      <div class="text-3xl">⏳</div>
+      <p class="text-sm font-bold">${esc(tr.comingSoonMsg)}</p>
+      <a href="https://wa.me/${OFFICIAL_WHATSAPP_RAW}" target="_blank" rel="noopener noreferrer"
+        class="btn-buy-green inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl text-xs font-cinematic">
+        💬 ${esc(tr.contactAdminWa)}
+      </a>
+    </div>`;
 }
 
 function renderCourseDetail() {
@@ -3232,8 +3581,8 @@ function renderCourseDetail() {
   const prog = getCourseProgress(c);
   const completed = prog.completedIds;
   const qaList = state.qa[c.id] || [];
-  const ytId = extractYouTubeId(c.youtubeVideoId);
-  const thumb = ytId ? ytThumbUrl(ytId) : (c.thumbnailUrl || '');
+  const rawCourseVideo = c.videoUrl || c.youtubeUrl || c.youtubeVideoId || '';
+  const coursePlayerHtml = renderCleanVideoPlayerHtml(rawCourseVideo, c.title, false);
   const activeLessonId = lesson ? lesson.id : 'video_main';
   const activeDone = completed.includes(activeLessonId);
 
@@ -3246,15 +3595,10 @@ function renderCourseDetail() {
         </button>
       </div>
 
-      ${ytId ? `
+      ${coursePlayerHtml ? `
         <div class="glow-card glow-gold rounded-3xl overflow-hidden bg-navy text-white">
           <div class="relative aspect-video bg-black">
-            <iframe
-              src="https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1"
-              title="${esc(c.title)}"
-              class="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen></iframe>
+            ${coursePlayerHtml}
           </div>
           <div class="p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3656,10 +4000,13 @@ function renderAdmin() {
           <div class="glow-card glow-blue p-4 rounded-2xl"><p class="text-[11px] text-slate-500">${esc(tr.approvedTeachersTitle)}</p><p class="text-2xl font-extrabold text-sky-400">${approvedTeachers.length}</p></div>
           <div class="glow-card p-4 rounded-2xl"><p class="text-[11px] text-slate-500">${esc(tr.coreCategories)}</p><p class="text-2xl font-extrabold">${state.categories.filter(c=>c.enabled).length}</p></div>
         </div>
-        <form onsubmit="event.preventDefault();saveTrialVideoUrl(this.trialVideoUrl.value);" class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
+        <form onsubmit="event.preventDefault();saveTrialVideo(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
           <label class="block text-xs font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.trialAdminLabel)}</label>
-          <input name="trialVideoUrl" type="text" value="${esc(state.trialVideoUrl || '')}" placeholder="${esc(tr.trialAdminPlaceholder)}"
+          <input name="title" type="text" value="${esc(state.trialVideoTitle || '')}" placeholder="${esc(tr.trialTitleAdminLabel)}"
+            class="w-full h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs focus:outline-none focus:border-[#22c55e]" />
+          <input name="url" type="text" value="${esc(state.trialVideoUrl || '')}" placeholder="YouTube / Unlisted link or direct .mp4 URL"
             class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm focus:outline-none focus:border-[#22c55e]" />
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">${esc(tr.trialVideoHelpHint)}</p>
           <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic active:scale-[0.99]">${esc(tr.trialAdminSave)}</button>
         </form>
         <div class="glow-card p-4 rounded-2xl space-y-1.5">
@@ -3763,7 +4110,7 @@ function renderAdmin() {
             <div>
               <h4 class="text-sm font-bold">${esc(tr.officialLogoTitle)}</h4>
               <p class="text-xs text-slate-500">${esc(tr.officialLogoSub)}</p>
-              ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();" class="mt-1 text-[11px] font-bold text-gold">${esc(tr.resetLogo)}</button>` : ''}
+              ${state.brand.logoDataUrl ? `<button onclick="resetCloudLogo();" class="mt-1 text-[11px] font-bold text-gold">${esc(tr.resetLogo)}</button>` : ''}
             </div>
           </div>
           <form onsubmit="event.preventDefault();saveBrandForm(this);" class="space-y-3">
@@ -3829,11 +4176,60 @@ function renderAdmin() {
             <input name="imageUrl" value="${esc(state.topLearner?.imageUrl || '')}" placeholder="https://i.postimg.cc/..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
           </div>
           <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.topLearnerSaveBtn)}</button>
+        </form>
+        <!-- Live Class / Oral Test Manager (settings/liveClass) -->
+        <form onsubmit="event.preventDefault();saveLiveClass(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-3 mt-3">
+          <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">🎙️ ${esc(tr.liveClassManagerTitle)}</h4>
+          <label class="flex items-center gap-2.5 text-xs font-bold cursor-pointer">
+            <input name="active" type="checkbox" ${state.liveClass?.active ? 'checked' : ''} class="w-5 h-5 accent-[#16a34a]" />
+            <span>${esc(tr.liveClassActiveLabel)}</span>
+          </label>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.liveClassTitleLabel)}</label>
+            <input name="title" value="${esc(state.liveClass?.title || '')}" placeholder="e.g., Noorani Qaida Oral Test" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.liveClassTeacherLabel)}</label>
+            <input name="teacherName" value="${esc(state.liveClass?.teacherName || '')}" placeholder="e.g., Ragib Rehan" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.liveClassScheduleLabel)}</label>
+            <input name="schedule" value="${esc(state.liveClass?.schedule || '')}" placeholder="Today • 7:00 PM IST" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.liveClassUrlLabel)}</label>
+            <input name="joinUrl" value="${esc(state.liveClass?.joinUrl || '')}" placeholder="https://meet.google.com/... or https://meet.jit.si/..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.liveClassSaveBtn)}</button>
         </form>`
 
       : `
-        <!-- Referrals / Wallet Admin Tab -->
+        <!-- Referrals / Wallet & UPI Withdrawal Admin Tab -->
         <div class="space-y-4">
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">💸 ${esc(tr.withdrawAdminTitle)} (${(state.allWithdrawals || []).length})</h4>
+            ${(state.allWithdrawals || []).length ? (state.allWithdrawals || []).map(w => {
+              const st = String(w.status || 'pending').toLowerCase();
+              const badgeCls = st === 'successful' ? 'bg-[#16a34a]/20 text-[#22c55e] border-[#22c55e]/40' : (st === 'rejected' ? 'bg-red-500/15 text-red-400 border-red-500/40' : 'bg-amber-500/15 text-amber-400 border-amber-500/40');
+              return `
+                <div class="glow-card p-4 rounded-2xl space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold truncate">${esc(w.userName || 'Student')}</p>
+                      <p class="text-xs font-extrabold text-[#16a34a] dark:text-[#22c55e]">₹${Number(w.amount || 0)}</p>
+                      <p class="text-[11px] font-mono text-slate-500 dark:text-slate-300 break-all">UPI: ${esc(w.upiId || '')}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${badgeCls}">${esc(st)}</span>
+                  </div>
+                  ${st === 'pending' ? `
+                    <div class="flex gap-2">
+                      <button onclick="reviewWithdrawal('${esc(w.id)}','${esc(w.uid)}',${Number(w.amount || 0)},'successful')" class="btn-buy-green flex-1 h-10 rounded-xl text-[11px]">✓ ${esc(tr.markPaidBtn)}</button>
+                      <button onclick="reviewWithdrawal('${esc(w.id)}','${esc(w.uid)}',${Number(w.amount || 0)},'rejected')" class="px-4 h-10 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 text-[11px] font-bold">${esc(tr.rejectWithdrawBtn)}</button>
+                    </div>` : ''}
+                </div>`;
+            }).join('') : `<div class="glow-card p-5 rounded-2xl text-center text-xs text-slate-500">${esc(tr.noWithdrawalsYet)}</div>`}
+          </div>
+
           <div class="space-y-2.5">
             <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.refTabTitle)} (${(state.referrals || []).length})</h4>
             ${(state.referrals || []).length ? (state.referrals || []).map(r => {
@@ -3850,7 +4246,7 @@ function renderAdmin() {
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${approved ? 'bg-[#16a34a]/20 text-[#22c55e] border-[#22c55e]/40' : 'bg-amber-500/15 text-amber-400 border-amber-500/40'}">${approved ? esc(tr.refApprovedBadge) : 'PENDING'}</span>
                   </div>
                   ${!approved && referrer ? `
-                    <button onclick="approveReferral('${esc(r.id)}','${esc(referrer.uid)}')" class="btn-buy-green w-full h-10 rounded-xl text-xs">${esc(tr.refApproveBtn)}</button>` : ''}
+                    <button onclick="approveReferral('${esc(r.id)}','${esc(referrer.uid)}')" class="btn-buy-green w-full h-10 rounded-xl text-xs">${esc(tr.refApproveBtn)} + ₹6 Cash</button>` : ''}
                 </div>`;
             }).join('') : `<div class="glow-card p-6 rounded-2xl text-center text-xs text-slate-500">${esc(tr.noReferralsYet)}</div>`}
           </div>
@@ -3861,7 +4257,7 @@ function renderAdmin() {
               <form onsubmit="event.preventDefault();adminUpdateWalletPoints('${esc(usr.uid)}',this.pts.value);" class="glow-card p-3.5 rounded-2xl flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <p class="text-xs font-bold truncate">${esc(usr.name || 'User')}</p>
-                  <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(usr.referralCode || '')}</p>
+                  <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(usr.referralCode || '')} • Cash: ₹${Number(usr.cashBalance || 0)}</p>
                 </div>
                 <input name="pts" type="number" min="0" value="${Number(usr.walletPoints || 0)}" class="w-20 h-9 px-2 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold text-center" />
                 <button type="submit" class="px-3 h-9 rounded-lg bg-[#16a34a] text-white text-xs font-bold shrink-0">Save</button>
@@ -3905,13 +4301,13 @@ function renderFounderAbout() {
       <div class="glow-card glow-gold p-4 rounded-2xl flex items-center gap-4">
         <div class="relative shrink-0">
           ${logoImg('w-20 h-20','rounded-2xl')}
-          <button onclick="triggerAppLogoPicker()" aria-label="${esc(tr.officialLogoTitle)}"
-            class="touch-target absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl shadow-md flex items-center justify-center">+</button>
+          ${isAdmin() ? `<button onclick="triggerAppLogoPicker()" aria-label="${esc(tr.officialLogoTitle)}"
+            class="touch-target absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-full bg-gold text-navy border-2 border-navy font-extrabold text-xl shadow-md flex items-center justify-center">+</button>` : ''}
         </div>
         <div class="flex-1">
           <h3 class="text-sm font-bold">${esc(tr.officialLogoTitle)}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">${esc(tr.officialLogoSub)}</p>
-          ${state.brand.logoDataUrl ? `<button onclick="state.brand.logoDataUrl='';saveState();render();" class="mt-1 text-[11px] font-bold text-gold">${esc(tr.resetLogo)}</button>` : ''}
+          ${isAdmin() && state.brand.logoDataUrl ? `<button onclick="resetCloudLogo();" class="mt-1 text-[11px] font-bold text-gold">${esc(tr.resetLogo)}</button>` : ''}
         </div>
       </div>
 
@@ -4361,19 +4757,29 @@ function renderProfile() {
       ${u ? (() => {
         const refCode = u.referralCode || generateReferralCode(u.uid);
         const wPts = Number(u.walletPoints || 0);
+        const cashBal = Number(u.cashBalance || 0);
         const refWaUrl = buildReferralWhatsAppUrl(refCode);
+        const myW = state.myWithdrawals || [];
         return `
-        <!-- Refer & Earn Card (₹15 Reward / Wallet Points) -->
-        <div class="glow-card glow-emerald p-5 rounded-3xl space-y-3">
-          <div class="flex items-center justify-between gap-2">
+        <!-- Refer & Earn Card (₹15 Course Discount OR ₹6 Real Cash UPI Withdrawal) -->
+        <div class="glow-card glow-emerald p-5 rounded-3xl space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-base cinematic-title text-[#16a34a] dark:text-[#22c55e]">🎁 ${esc(tr.referEarnTitle)}</h3>
               <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.walletValueSub)}</p>
             </div>
             <div class="text-right shrink-0">
               <p class="text-[10px] font-bold uppercase text-slate-500">${esc(tr.walletPointsLabel)}</p>
-              <p class="text-xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e]">${wPts} <span class="text-xs">(= ₹${wPts})</span></p>
+              <p class="text-lg font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e]">${wPts} <span class="text-[11px]">(= ₹${wPts})</span></p>
             </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#16a34a]/10 border border-[#22c55e]/40 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-[#16a34a] dark:text-[#22c55e]">${esc(tr.cashBalanceLabel)}</p>
+              <p class="text-xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e]">₹${cashBal}</p>
+            </div>
+            <p class="text-[10px] text-right text-slate-500 dark:text-slate-300 max-w-[165px]">${esc(tr.cashPerRefHint)}</p>
           </div>
 
           <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy border border-[#22c55e]/45 flex items-center justify-between gap-2">
@@ -4391,6 +4797,34 @@ function renderProfile() {
             class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-xs flex items-center justify-center gap-2 glow-whatsapp transition active:scale-[0.99]">
             <span>💬 ${esc(tr.shareWhatsAppBtn)}</span>
           </a>
+
+          <!-- Withdraw via UPI Form (Minimum ₹6) -->
+          <form onsubmit="event.preventDefault();submitWithdrawalRequest(this);" class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-[#16a34a] dark:text-[#22c55e]">💸 ${esc(tr.withdrawTitle)}</h4>
+            <input name="upiId" required placeholder="${esc(tr.withdrawUpiLabel)} (e.g., name@ybl)"
+              class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+            <input name="amount" type="number" min="6" step="1" max="${Math.max(6, cashBal)}" value="${cashBal >= 6 ? cashBal : 6}" required placeholder="${esc(tr.withdrawAmtLabel)}"
+              class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+            <button type="submit" ${cashBal < 6 ? 'disabled' : ''} class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic disabled:opacity-50 disabled:cursor-not-allowed">
+              ${esc(tr.withdrawSubmitBtn)} (Min ₹6)
+            </button>
+          </form>
+
+          ${myW.length ? `
+            <div class="pt-2 space-y-1.5">
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-300">${esc(tr.withdrawHistoryTitle)}</p>
+              ${myW.map(w => {
+                const st = String(w.status || 'pending').toLowerCase();
+                const cls = st === 'successful' ? 'bg-[#16a34a]/20 text-[#22c55e]' : (st === 'rejected' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400');
+                return `
+                  <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <p class="font-bold">₹${Number(w.amount || 0)} • <span class="font-mono text-[10px] font-normal">${esc(w.upiId || '')}</span></p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${cls}">${esc(st)}</span>
+                  </div>`;
+              }).join('')}
+            </div>` : ''}
         </div>`;
       })() : ''}
 
@@ -4687,16 +5121,17 @@ function reviewTeacherApp(appId, approve) {
 }
 
 async function createYouTubeCourse(form) {
-  const ytUrl = form.youtubeUrl.value.trim();
-  const videoId = extractYouTubeId(ytUrl);
-  if (!videoId) {
-    return toast(t().invalidYtLink, true);
+  const rawUrl = form.youtubeUrl.value.trim();
+  const videoId = extractYouTubeId(rawUrl);
+  const directOk = isDirectVideoUrl(rawUrl);
+  if (!videoId && !directOk) {
+    return toast('Please enter a valid YouTube / Unlisted link or direct .mp4 URL.', true);
   }
   const cat = state.categories.find(c => c.id === form.categoryId.value) || state.categories[0];
   const course = {
     id: genId('CRS'),
     title: form.title.value.trim(),
-    subtitle: 'YouTube Video Course',
+    subtitle: directOk ? 'Direct Video Course' : 'YouTube Video Course',
     desc: form.desc.value.trim(),
     categoryId: cat.id,
     categoryName: cat.name,
@@ -4705,48 +5140,57 @@ async function createYouTubeCourse(form) {
     duration: 'Video Lesson',
     priceAmount: 99,
     priceLabel: '₹99',
-    youtubeUrl: ytUrl,
-    youtubeVideoId: videoId,
-    thumbnailUrl: ytThumbUrl(videoId),
+    youtubeUrl: videoId ? rawUrl : '',
+    youtubeVideoId: videoId || '',
+    videoUrl: rawUrl,
+    thumbnailUrl: videoId ? ytThumbUrl(videoId) : '',
     status: 'PUBLISHED',
     halalApproved: true,
     lessons: [],
     createdAt: new Date().toISOString()
   };
-  state.courses.unshift(course);
-  addAudit('COURSE_CREATED', `${course.title} (${videoId})`);
-  saveState();
-  await syncDocToFirestore('courses', course.id, course);
-  render();
-  toast('Course card published!');
+  const res = await writeCloudDoc('courses', course.id, course);
+  if (res.ok) {
+    state.courses.unshift(course);
+    addAudit('COURSE_CREATED', `${course.title}`);
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 async function deleteCourse(id) {
-  state.courses = state.courses.filter(c => c.id !== id);
-  state.bookmarks = state.bookmarks.filter(b => b !== id);
-  delete state.enrollments[id];
-  addAudit('COURSE_DELETED', id);
-  saveState(); render();
-  await deleteDocFromFirestore('courses', id);
-  toast('Course deleted.');
+  if (!isAdmin() && !isTeacherApproved()) return toast('Permission required.', true);
+  const res = await deleteCloudDoc('courses', id);
+  if (res.ok) {
+    state.courses = state.courses.filter(c => c.id !== id);
+    state.bookmarks = state.bookmarks.filter(b => b !== id);
+    delete state.enrollments[id];
+    addAudit('COURSE_DELETED', id);
+    saveState();
+    render();
+  }
+  notifyCloudSaveResult(res, 'Course deleted from Cloud');
 }
 
 async function reviewCourse(id, approve) {
   if (!isAdmin()) return toast('Admin access required.', true);
   const c = state.courses.find(x => x.id === id);
   if (!c) return;
-  c.status = approve ? 'PUBLISHED' : 'REJECTED';
-  c.halalApproved = approve;
-  addAudit(approve ? 'COURSE_APPROVED' : 'COURSE_REJECTED', c.title);
-  saveState(); render();
-  await syncDocToFirestore('courses', c.id, { status: c.status, halalApproved: c.halalApproved });
-  toast(approve ? 'Course published.' : 'Course rejected.');
+  const status = approve ? 'PUBLISHED' : 'REJECTED';
+  const res = await writeCloudDoc('courses', c.id, { status, halalApproved: approve });
+  if (res.ok) {
+    c.status = status;
+    c.halalApproved = approve;
+    addAudit(approve ? 'COURSE_APPROVED' : 'COURSE_REJECTED', c.title);
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 function toggleCatEnabled(id) {
   const cat = state.categories.find(x => x.id === id);
   if (cat) cat.enabled = !cat.enabled;
-  saveState(); render();
+  render();
 }
 
 function markNotifRead(id) {
@@ -4759,32 +5203,81 @@ function deleteNotif(id) {
   saveState(); render();
 }
 
-function saveBrandForm(form) {
-  state.brand.appName = form.appName.value.trim() || 'Apni Himmat RR';
-  state.brand.founderName = form.founderName.value.trim() || 'Ragib Rehan';
-  addAudit('BRAND_SAVED', `${state.brand.appName} • ${state.brand.founderName}`);
-  saveState(); render(); toast('Brand settings saved.');
+async function saveBrandForm(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const payload = {
+    appName: form.appName.value.trim() || 'Apni Himmat RR',
+    founderName: form.founderName.value.trim() || 'Ragib Rehan',
+    logoDataUrl: state.brand.logoDataUrl || '',
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('settings', 'brand', payload);
+  if (res.ok) {
+    state.brand.appName = payload.appName;
+    state.brand.founderName = payload.founderName;
+    addAudit('BRAND_SAVED', `${payload.appName} • ${payload.founderName}`);
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
-async function saveTrialVideoUrl(rawUrl) {
-  if (!isAdmin()) {
-    toast('Admin access required.', true);
-    return;
-  }
-  const trimmed = String(rawUrl || '').trim();
-  if (trimmed && !extractYouTubeId(trimmed)) {
-    toast(t().trialInvalidToast, true);
-    return;
-  }
-  state.trialVideoUrl = trimmed;
-  addAudit('TRIAL_VIDEO_UPDATED', trimmed ? extractYouTubeId(trimmed) : 'Cleared');
-  saveState();
-  const synced = await syncDocToFirestore('settings', 'demo', {
-    trialVideoUrl: trimmed,
+async function resetCloudLogo() {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const res = await writeCloudDoc('settings', 'brand', {
+    logoDataUrl: '',
     updatedBy: state.sessionUser?.uid || ''
   });
-  render();
-  toast(synced ? t().trialSavedToast : `${t().trialSavedToast} (local)`);
+  if (res.ok) {
+    state.brand.logoDataUrl = '';
+    addAudit('APP_LOGO_RESET', 'Reset to official logo');
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
+}
+
+async function saveTrialVideo(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const url = String(form?.url?.value || '').trim();
+  const title = String(form?.title?.value || '').trim();
+  if (url && !extractYouTubeId(url) && !isDirectVideoUrl(url)) {
+    return toast('Enter a valid YouTube / Unlisted link or direct .mp4 / .webm URL.', true);
+  }
+  const payload = {
+    url,
+    title,
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('settings', 'trialVideo', payload);
+  if (res.ok) {
+    state.trialVideoUrl = url;
+    state.trialVideoTitle = title;
+    addAudit('TRIAL_VIDEO_UPDATED', url ? (extractYouTubeId(url) || 'MP4') : 'Cleared');
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
+}
+
+function saveTrialVideoUrl(rawUrl) {
+  return saveTrialVideo({ url: { value: rawUrl }, title: { value: state.trialVideoTitle || '' } });
+}
+
+async function saveLiveClass(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const payload = {
+    active: Boolean(form.active?.checked),
+    title: String(form.title?.value || '').trim(),
+    teacherName: String(form.teacherName?.value || '').trim(),
+    schedule: String(form.schedule?.value || '').trim(),
+    joinUrl: sanitizeExternalUrl(form.joinUrl?.value || ''),
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('settings', 'liveClass', payload);
+  if (res.ok) {
+    state.liveClass = payload;
+    addAudit('LIVE_CLASS_UPDATED', payload.active ? payload.title : 'OFF');
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 async function saveTopBanner(form) {
@@ -4797,12 +5290,13 @@ async function saveTopBanner(form) {
     bgColor: /^#[0-9a-fA-F]{3,8}$/.test(form.bgColor?.value || '') ? form.bgColor.value : '#16a34a',
     updatedBy: state.sessionUser?.uid || ''
   };
-  state.topBanner = banner;
-  bannerDismissed = false;
-  saveState();
-  const synced = await syncDocToFirestore('settings', 'banner', banner);
-  render();
-  toast(synced ? t().bannerSavedToast : `${t().bannerSavedToast} (local)`);
+  const res = await writeCloudDoc('settings', 'banner', banner);
+  if (res.ok) {
+    state.topBanner = banner;
+    bannerDismissed = false;
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 async function adminSaveCourseTrust(courseId, form) {
@@ -4812,12 +5306,13 @@ async function adminSaveCourseTrust(courseId, form) {
   const rawRating = parseFloat(form.rating?.value);
   const rating = (!Number.isNaN(rawRating) && rawRating >= 1 && rawRating <= 5) ? Number(rawRating.toFixed(1)) : 4.9;
   const studentsCount = String(form.studentsCount?.value || '').trim();
-  c.rating = rating;
-  c.studentsCount = studentsCount;
-  saveState();
-  const synced = await syncDocToFirestore('courses', courseId, { rating, studentsCount });
-  render();
-  toast(synced ? t().trustSavedToast : `${t().trustSavedToast} (local)`);
+  const res = await writeCloudDoc('courses', courseId, { rating, studentsCount });
+  if (res.ok) {
+    c.rating = rating;
+    c.studentsCount = studentsCount;
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 async function saveTopLearner(form) {
@@ -4830,11 +5325,12 @@ async function saveTopLearner(form) {
     imageUrl: sanitizeExternalUrl(form.imageUrl?.value || ''),
     updatedBy: state.sessionUser?.uid || ''
   };
-  state.topLearner = tl;
-  saveState();
-  const synced = await syncDocToFirestore('settings', 'topLearner', tl);
-  render();
-  toast(synced ? t().topLearnerSavedToast : `${t().topLearnerSavedToast} (local)`);
+  const res = await writeCloudDoc('settings', 'topLearner', tl);
+  if (res.ok) {
+    state.topLearner = tl;
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
 async function approveReferral(referralId, referrerUid) {
@@ -4850,6 +5346,7 @@ async function approveReferral(referralId, referrerUid) {
     }
     await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', referrerUid), {
       walletPoints: fb.fsMod.increment(15),
+      cashBalance: fb.fsMod.increment(6),
       updatedAt: new Date().toISOString()
     });
     await fb.fsMod.setDoc(refRef, {
@@ -4857,18 +5354,78 @@ async function approveReferral(referralId, referrerUid) {
       approvedBy: state.sessionUser?.uid || '',
       approvedAt: fb.fsMod.serverTimestamp()
     }, { merge: true });
-    addAudit('REFERRAL_APPROVED', `+15 pts to ${referrerUid}`);
-    toast('Approved! +15 wallet points added.');
+    addAudit('REFERRAL_APPROVED', `+15 pts & +₹6 cash to ${referrerUid}`);
+    toast('Approved! +15 pts & +₹6 cash balance added.');
   } catch (err) {
-    toast(err?.message || 'Failed to approve referral.', true);
+    toast(`Cloud save failed: ${err?.message || 'Failed to approve referral.'}`, true);
+  }
+}
+
+async function submitWithdrawalRequest(form) {
+  const u = state.sessionUser;
+  if (!u || !u.uid) return toast('Please sign in first.', true);
+  const upiId = String(form.upiId?.value || '').trim();
+  const amount = Math.floor(Number(form.amount?.value || 0));
+  const cashBal = Number(u.cashBalance || 0);
+  if (!upiId || !upiId.includes('@')) return toast('Please enter a valid UPI ID (e.g., name@ybl).', true);
+  if (amount < 6) return toast('Minimum withdrawal amount is ₹6.', true);
+  if (amount > cashBal) return toast(`Insufficient cash balance (₹${cashBal}).`, true);
+  const fb = await getFirebaseBundle();
+  if (!fb) return toast('Firebase unavailable.', true);
+  try {
+    const reqId = genId('WD');
+    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'withdrawals', reqId), {
+      uid: u.uid,
+      userName: u.name || 'Student',
+      upiId,
+      amount,
+      status: 'pending',
+      createdAt: fb.fsMod.serverTimestamp()
+    });
+    await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', u.uid), {
+      cashBalance: fb.fsMod.increment(-amount),
+      updatedAt: new Date().toISOString()
+    });
+    form.reset();
+    toast('Withdrawal request submitted! Saved to Cloud successfully.');
+  } catch (err) {
+    toast(`Withdrawal failed: ${err?.message || 'Check Firestore rules.'}`, true);
+  }
+}
+
+async function reviewWithdrawal(reqId, uid, amount, newStatus) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const fb = await getFirebaseBundle();
+  if (!fb) return toast('Firebase unavailable.', true);
+  try {
+    const wRef = fb.fsMod.doc(fb.db, 'withdrawals', reqId);
+    const snap = await fb.fsMod.getDoc(wRef);
+    if (!snap.exists() || String(snap.data()?.status || '').toLowerCase() !== 'pending') {
+      return toast('Request already processed.');
+    }
+    await fb.fsMod.setDoc(wRef, {
+      status: newStatus,
+      reviewedBy: state.sessionUser?.uid || '',
+      reviewedAt: fb.fsMod.serverTimestamp()
+    }, { merge: true });
+    if (newStatus === 'rejected' && uid && Number(amount) > 0) {
+      await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', uid), {
+        cashBalance: fb.fsMod.increment(Number(amount)),
+        updatedAt: new Date().toISOString()
+      });
+    }
+    addAudit('WITHDRAWAL_' + newStatus.toUpperCase(), `${reqId} ₹${amount}`);
+    toast(newStatus === 'successful' ? 'Marked as Paid / Successful! Saved to Cloud successfully.' : 'Rejected & refunded to user balance.');
+  } catch (err) {
+    toast(`Cloud update failed: ${err?.message || 'Failed to update withdrawal.'}`, true);
   }
 }
 
 async function adminUpdateWalletPoints(uid, rawPoints) {
   if (!isAdmin()) return toast('Admin access required.', true);
   const pts = Math.max(0, Math.floor(Number(rawPoints) || 0));
-  const ok = await syncDocToFirestore('users', uid, { walletPoints: pts });
-  toast(ok ? `Wallet updated to ${pts} points.` : 'Failed to update wallet points.', !ok);
+  const res = await writeCloudDoc('users', uid, { walletPoints: pts });
+  notifyCloudSaveResult(res, `Wallet updated to ${pts} points — Saved to Cloud successfully`);
 }
 
 function postAnnouncement(form) {
