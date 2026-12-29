@@ -387,6 +387,8 @@ let __unsubTrialVideoSetting = null;
 let __unsubLiveClassSetting = null;
 let __unsubBrandSetting = null;
 let __unsubBannerSetting = null;
+let __unsubHeroCardSetting = null;
+let __unsubMessages = null;
 let __unsubTopLearner = null;
 let __unsubCourses = null;
 let __unsubUserDoc = null;
@@ -928,7 +930,28 @@ const I18N = {
     syncCoreCoursesBtn: 'Sync Core Courses to Cloud',
     courseEditorTitle: 'Edit Course Details & Video',
     saveCourseBtn: 'Save Course to Cloud',
-    freeToggleLabel: 'Free Course (₹0 Access)'
+    freeToggleLabel: 'Free Course (₹0 Access)',
+    heroBadgeDefault: 'Best Value',
+    heroTitleDefault: 'All Courses Access',
+    heroSubtitleDefault: 'Deeni, Urdu, Hindi, English, AI Thumbnail & Video Editing — 1 Full Year Access',
+    heroPrimaryBtnDefault: 'Buy All Courses — ₹999',
+    heroView4mLink: 'View 4 Months Access (₹699)',
+    heroExploreAllLink: 'Explore All Courses',
+    heroManagerTitle: 'Hero Card Manager (All Courses)',
+    heroBadgeLabel: 'Badge Text',
+    heroTitleLabel: 'Hero Title',
+    heroSubtitleLabel: 'Hero Subtitle',
+    heroPriceLabel: 'Price (₹)',
+    heroBtnTextLabel: 'Primary Button Text',
+    heroImgLabel: 'Background Image URL (optional)',
+    heroLinkLabel: 'Custom Button Link (optional — leave empty for checkout)',
+    heroSaveBtn: 'Save Hero Card',
+    bannerAdCodeLabel: 'Future Ad / AdSense HTML Snippet (optional, sandboxed)',
+    bannerSlotHint: 'Fixed-height responsive slot (min-height: 60px) — zero layout shift.',
+    kidsFeaturedHeading: 'Direct Kids & Deen Courses',
+    lessonComingSoonMsg: 'This lesson is coming soon — please contact Admin.',
+    comboCreatorTitle: 'Editing / Creator Combo',
+    comboCreatorIncludes: '6 Months Access • Video Editing & AI Thumbnail Designing'
   },
   hi: {
     dir: 'ltr',
@@ -1206,7 +1229,28 @@ const I18N = {
     syncCoreCoursesBtn: 'मुख्य कोर्स क्लाउड में सिंक करें',
     courseEditorTitle: 'कोर्स विवरण और वीडियो बदलें',
     saveCourseBtn: 'कोर्स क्लाउड में सेव करें',
-    freeToggleLabel: 'मुफ़्त कोर्स (₹0 एक्सेस)'
+    freeToggleLabel: 'मुफ़्त कोर्स (₹0 एक्सेस)',
+    heroBadgeDefault: 'Best Value',
+    heroTitleDefault: 'All Courses Access',
+    heroSubtitleDefault: 'दीनी, उर्दू, हिन्दी, अंग्रेज़ी, AI थंबनेल और वीडियो एडिटिंग — 1 साल का पूरा एक्सेस',
+    heroPrimaryBtnDefault: 'Buy All Courses — ₹999',
+    heroView4mLink: '4 महीने का एक्सेस देखें (₹699)',
+    heroExploreAllLink: 'सभी कोर्स देखें',
+    heroManagerTitle: 'हीरो कार्ड मैनेजर (All Courses)',
+    heroBadgeLabel: 'बैज टेक्स्ट',
+    heroTitleLabel: 'हीरो टाइटल',
+    heroSubtitleLabel: 'हीरो सबटाइटल',
+    heroPriceLabel: 'कीमत (₹)',
+    heroBtnTextLabel: 'मुख्य बटन टेक्स्ट',
+    heroImgLabel: 'बैकग्राउंड इमेज URL (वैकल्पिक)',
+    heroLinkLabel: 'कस्टम बटन लिंक (वैकल्पिक — चेकआउट के लिए खाली छोड़ें)',
+    heroSaveBtn: 'हीरो कार्ड सेव करें',
+    bannerAdCodeLabel: 'भविष्य का Ad / AdSense HTML कोड (वैकल्पिक)',
+    bannerSlotHint: 'फ़िक्स्ड हाइट स्लॉट (min-height: 60px) — कोई लेआउट शिफ़्ट नहीं।',
+    kidsFeaturedHeading: 'बच्चों और दीनी कोर्स (सीधे खोलें)',
+    lessonComingSoonMsg: 'यह पाठ जल्द आ रहा है — Admin से संपर्क करें',
+    comboCreatorTitle: 'एडिटिंग / क्रिएटर कॉम्बो',
+    comboCreatorIncludes: '6 महीने एक्सेस • वीडियो एडिटिंग और AI थंबनेल डिज़ाइनिंग'
   },
   ur: {
     dir: 'rtl',
@@ -1484,7 +1528,28 @@ const I18N = {
     syncCoreCoursesBtn: 'بنیادی کورسز کلاؤڈ میں سنک کریں',
     courseEditorTitle: 'کورس کی تفصیل اور ویڈیو تبدیل کریں',
     saveCourseBtn: 'کورس کلاؤڈ میں محفوظ کریں',
-    freeToggleLabel: 'مفت کورس (₹0 رسائی)'
+    freeToggleLabel: 'مفت کورس (₹0 رسائی)',
+    heroBadgeDefault: 'Best Value',
+    heroTitleDefault: 'All Courses Access',
+    heroSubtitleDefault: 'دینی، اردو، ہندی، انگریزی، AI تھمب نیل اور ویڈیو ایڈیٹنگ — 1 سال مکمل رسائی',
+    heroPrimaryBtnDefault: 'Buy All Courses — ₹999',
+    heroView4mLink: '4 ماہ کی رسائی دیکھیں (₹699)',
+    heroExploreAllLink: 'تمام کورسز دیکھیں',
+    heroManagerTitle: 'ہیرو کارڈ مینیجر (All Courses)',
+    heroBadgeLabel: 'بیج ٹیکسٹ',
+    heroTitleLabel: 'ہیرو عنوان',
+    heroSubtitleLabel: 'ہیرو تفصیل',
+    heroPriceLabel: 'قیمت (₹)',
+    heroBtnTextLabel: 'بٹن ٹیکسٹ',
+    heroImgLabel: 'پس منظر تصویر URL (اختیاری)',
+    heroLinkLabel: 'کسٹم بٹن لنک (اختیاری)',
+    heroSaveBtn: 'ہیرو کارڈ محفوظ کریں',
+    bannerAdCodeLabel: 'مستقبل کا Ad / AdSense HTML کوڈ (اختیاری)',
+    bannerSlotHint: 'فکسڈ ہائٹ سلاٹ (min-height: 60px)',
+    kidsFeaturedHeading: 'بچوں اور دینی کورسز',
+    lessonComingSoonMsg: 'یہ سبق جلد آ رہا ہے — ایڈمن سے رابطہ کریں',
+    comboCreatorTitle: 'ایڈیٹنگ / کریئیٹر کومبو',
+    comboCreatorIncludes: '6 ماہ رسائی • ویڈیو ایڈیٹنگ اور AI تھمب نیل ڈیزائننگ'
   },
   ar: {
     dir: 'rtl',
@@ -1762,7 +1827,28 @@ const I18N = {
     syncCoreCoursesBtn: 'مزامنة الدورات الأساسية للسحابة',
     courseEditorTitle: 'تعديل تفاصيل الدورة والفيديو',
     saveCourseBtn: 'حفظ الدورة في السحابة',
-    freeToggleLabel: 'دورة مجانية (₹0)'
+    freeToggleLabel: 'دورة مجانية (₹0)',
+    heroBadgeDefault: 'Best Value',
+    heroTitleDefault: 'All Courses Access',
+    heroSubtitleDefault: 'الديني والأردية والهندية والإنجليزية وتصميم الصور المصغرة والمونتاج — وصول لسنة كاملة',
+    heroPrimaryBtnDefault: 'Buy All Courses — ₹999',
+    heroView4mLink: 'عرض باقة 4 أشهر (₹699)',
+    heroExploreAllLink: 'استكشف جميع الدورات',
+    heroManagerTitle: 'إدارة البطاقة الرئيسية (All Courses)',
+    heroBadgeLabel: 'نص الشارة',
+    heroTitleLabel: 'العنوان الرئيسي',
+    heroSubtitleLabel: 'الوصف المختصر',
+    heroPriceLabel: 'السعر (₹)',
+    heroBtnTextLabel: 'نص الزر الرئيسي',
+    heroImgLabel: 'رابط صورة الخلفية (اختياري)',
+    heroLinkLabel: 'رابط مخصص للزر (اختياري)',
+    heroSaveBtn: 'حفظ البطاقة الرئيسية',
+    bannerAdCodeLabel: 'كود إعلان / AdSense (اختياري)',
+    bannerSlotHint: 'حاوية بارتفاع ثابت (min-height: 60px)',
+    kidsFeaturedHeading: 'دورات الأطفال والدين المباشرة',
+    lessonComingSoonMsg: 'هذا الدرس قادم قريبًا — تواصل مع المشرف',
+    comboCreatorTitle: 'باقة المونتاج وصانع المحتوى',
+    comboCreatorIncludes: 'وصول 6 أشهر • تحرير الفيديو وتصميم الصور المصغرة بالذكاء'
   }
 };
 
@@ -1789,28 +1875,40 @@ const DEFAULT_CATEGORIES = [
 
 const COMBO_PLANS = [
   {
-    id: 'plan_4m',
+    id: 'course_all_access_1y',
     isPlan: true,
-    title: '4-Month All-Courses Pass',
-    categoryName: 'All-Access Pass',
-    teacher: 'Ragib Rehan',
-    priceAmount: 499,
-    priceLabel: '₹499',
-    badge: '',
-    glow: 'glow-blue',
-    desc: 'Access every Editing, Design, AI, Islamic & Language course for 4 full months.'
-  },
-  {
-    id: 'plan_1y',
-    isPlan: true,
-    title: '1-Year All-Courses Pass',
+    title: 'All Courses Access (1 Year)',
     categoryName: 'All-Access Pass',
     teacher: 'Ragib Rehan',
     priceAmount: 999,
     priceLabel: '₹999',
-    badge: 'Best Value / Most Popular',
+    badge: 'Best Value',
     glow: 'glow-gold',
-    desc: 'Full year access to all current and upcoming Editing, Design, AI & Islamic courses.'
+    desc: 'Unlocks ALL categories & courses (Deeni, Urdu, Hindi, English, AI Thumbnail & Video Editing) for 1 full year.'
+  },
+  {
+    id: 'course_all_access_4m',
+    isPlan: true,
+    title: 'All Courses Access (4 Months)',
+    categoryName: 'All-Access Pass',
+    teacher: 'Ragib Rehan',
+    priceAmount: 699,
+    priceLabel: '₹699',
+    badge: '',
+    glow: 'glow-blue',
+    desc: 'Unlocks ALL categories & courses for 4 full months.'
+  },
+  {
+    id: 'course_editing_creator_combo',
+    isPlan: true,
+    title: 'Editing / Creator Combo',
+    categoryName: 'Creator Combo',
+    teacher: 'Ragib Rehan',
+    priceAmount: 199,
+    priceLabel: '₹199',
+    badge: '',
+    glow: 'glow-emerald',
+    desc: '6 Months Access to Video Editing & AI Thumbnail Designing.'
   }
 ];
 
@@ -1826,14 +1924,14 @@ const KIDS_PASS_ITEM = {
 };
 
 const KIDS_CLASSES = [
-  { id: 'kd1', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🌙', title: 'Noorani Qaida Foundations', desc: 'Step-by-step Arabic letters, Makharij & smooth recitation habits.' },
-  { id: 'kd2', track: 'deeni', ages: ['5-6', '7-8'], icon: '🤲', title: 'Short Daily Duas', desc: 'Easy memorization of sleeping, waking, eating & travel duas.' },
-  { id: 'kd3', track: 'deeni', ages: ['7-8', '9-10'], icon: '🕌', title: 'Step-by-Step Namaz & Wudu', desc: 'Visual, gentle guidance for Wudu steps and daily prayer posture.' },
-  { id: 'kd4', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '✨', title: 'Seerat & Islamic Manners', desc: 'Kind stories about honesty, respect for parents & good character.' },
-  { id: 'ka1', track: 'duniyawi', ages: ['5-6'], icon: '🔤', title: 'Hindi, English & Urdu Letters', desc: 'Friendly phonics, tracing sounds & early word recognition.' },
-  { id: 'ka2', track: 'duniyawi', ages: ['5-6', '7-8'], icon: '🔢', title: 'Counting & Simple Math', desc: 'Numbers, addition, subtraction & playful everyday counting.' },
-  { id: 'ka3', track: 'duniyawi', ages: ['7-8', '9-10'], icon: '📘', title: 'Arabic Letters & Early Reading', desc: 'Joined Arabic shapes, short vowels & clean reading confidence.' },
-  { id: 'ka4', track: 'duniyawi', ages: ['9-10'], icon: '📝', title: 'Guided Reading & Word Problems', desc: 'Clear comprehension stories & simple multiplication basics.' },
+  { id: 'kd1', courseId: 'course_noorani_qaida', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🌙', title: 'Noorani Qaida (₹199)', desc: 'Step-by-step Arabic letters, Makharij & smooth recitation habits.' },
+  { id: 'kd2', courseId: 'course_dua_section', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🤲', title: 'Free Dua Section (₹0 / Free)', desc: 'Easy memorization of sleeping, waking, eating & travel duas.' },
+  { id: 'kd3', courseId: 'course_tariqa_namaz', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🕌', title: 'Tariqa-e-Namaz (₹99 • Lifetime)', desc: 'Visual, gentle guidance for Wudu, Ghusl & daily prayer. No Age Limit.' },
+  { id: 'kd4', courseId: 'course_deeni_urdu_combo', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '✨', title: 'Deeni + Urdu Combo (₹599)', desc: 'Qaida, Nazra, Namaz & Urdu basics together for 1 full year.' },
+  { id: 'ka1', courseId: 'course_hindi_core', track: 'duniyawi', ages: ['5-6', '7-8'], icon: '🔤', title: 'Hindi Basics (₹149)', desc: 'Friendly phonics, reading, grammar & early word confidence.' },
+  { id: 'ka2', courseId: '', track: 'duniyawi', ages: ['5-6', '7-8'], icon: '🔢', title: 'Counting & Simple Math', desc: 'Numbers, addition, subtraction & playful everyday counting (Coming soon).' },
+  { id: 'ka3', courseId: 'course_arabic_core', track: 'duniyawi', ages: ['7-8', '9-10'], icon: '📘', title: 'Arabic Letters & Early Reading', desc: 'Joined Arabic shapes, short vowels & clean reading confidence.' },
+  { id: 'ka4', courseId: 'course_reading_package', track: 'duniyawi', ages: ['9-10'], icon: '📝', title: 'Reading Package (₹299)', desc: 'Clear comprehension & guided reading fluency for 6 months.' },
 ];
 
 const AI_TRACKS = [
@@ -2016,7 +2114,17 @@ const DEFAULT_STATE = () => ({
   trialVideoUrl: '',       // Admin-managed YouTube / MP4 URL (synced from settings/trialVideo)
   trialVideoTitle: '',     // Optional Trial Video Title (synced from settings/trialVideo)
   liveClass: { active: false, title: '', teacherName: '', schedule: '', joinUrl: '' },
-  topBanner: { active: false, text: '', imageUrl: '', linkUrl: '', bgColor: '#16a34a' },
+  topBanner: { active: false, text: '', imageUrl: '', linkUrl: '', adCode: '', bgColor: '#16a34a' },
+  heroCard: {
+    badge: 'Best Value',
+    title: 'All Courses Access',
+    subtitle: 'Deeni, Urdu, Hindi, English, AI Thumbnail & Video Editing — 1 Full Year Access',
+    priceAmount: 999,
+    buttonText: 'Buy All Courses — ₹999',
+    buttonLink: '',
+    imageUrl: '',
+    primaryCourseId: 'course_all_access_1y'
+  },
   topLearner: { active: false, name: '', title: 'Star Student of the Week', achievement: '', imageUrl: '' },
   completedLessons: {},
   referrals: [],
@@ -2030,6 +2138,9 @@ const DEFAULT_STATE = () => ({
 });
 
 const DEMO_PRICE_MAP = {
+  course_all_access_1y: { priceAmount: 999, priceLabel: '₹999' },
+  course_all_access_4m: { priceAmount: 699, priceLabel: '₹699' },
+  course_editing_creator_combo: { priceAmount: 199, priceLabel: '₹199' },
   course_tariqa_namaz: { priceAmount: 99, priceLabel: '₹99' },
   course_noorani_qaida: { priceAmount: 199, priceLabel: '₹199' },
   course_nazra: { priceAmount: 199, priceLabel: '₹199' },
@@ -2047,6 +2158,80 @@ const DEMO_PRICE_MAP = {
 };
 
 const STARTER_EXTRA_COURSES = [
+  {
+    id: 'course_all_access_1y',
+    title: 'All Courses Access (1 Year)',
+    subtitle: 'Best Value • Unlocks ALL Categories & Courses for 1 Full Year',
+    desc: 'Complete 1-year pass unlocking every Deeni, Urdu, Hindi, English, AI Thumbnail, AI Master Class & Video Editing course.',
+    categoryId: 'deeni_urdu_combo',
+    categoryName: 'All Courses Access',
+    teacher: 'Ragib Rehan',
+    level: 'All Ages',
+    duration: '1 Year Access',
+    priceAmount: 999,
+    priceLabel: '₹999',
+    isFree: false,
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    videoUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    featured: true,
+    lessons: [
+      { id: 'l_aa1y_1', title: '1. Complete 1-Year Study Roadmap', dur: '15 min', notes: 'Start with Noorani Qaida or Tariqa-e-Namaz, then progress across languages and creator skills.' },
+      { id: 'l_aa1y_2', title: '2. Unlocking Every Course Category', dur: '10 min', notes: 'Your 1-year pass covers every current and upcoming course published inside Apni Himmat RR.' },
+    ]
+  },
+  {
+    id: 'course_all_access_4m',
+    title: 'All Courses Access (4 Months)',
+    subtitle: '4 Months Access • Unlocks ALL Categories & Courses',
+    desc: 'Flexible 4-month pass unlocking every Deeni, Urdu, Hindi, English, AI Thumbnail & Video Editing course.',
+    categoryId: 'deeni_urdu_combo',
+    categoryName: 'All Courses Access',
+    teacher: 'Ragib Rehan',
+    level: 'All Ages',
+    duration: '4 Months Access',
+    priceAmount: 699,
+    priceLabel: '₹699',
+    isFree: false,
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    videoUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    featured: true,
+    lessons: [
+      { id: 'l_aa4m_1', title: '1. 4-Month Fast-Track Learning Plan', dur: '12 min', notes: 'Complete your priority Deeni, Language, and Editing tracks inside 4 focused months.' },
+    ]
+  },
+  {
+    id: 'course_editing_creator_combo',
+    title: 'Editing / Creator Combo',
+    subtitle: '6 Months Access • Video Editing & AI Thumbnail Designing',
+    desc: 'Creator combo covering Video Editing pacing, clean audio, and AI Thumbnail Designing for 6 full months.',
+    categoryId: 'video_editing',
+    categoryName: 'Editing / Creator Combo',
+    teacher: 'Ragib Rehan',
+    level: 'All Levels',
+    duration: '6 Months Access',
+    priceAmount: 199,
+    priceLabel: '₹199',
+    isFree: false,
+    youtubeVideoId: '',
+    youtubeUrl: '',
+    videoUrl: '',
+    thumbnailUrl: '',
+    status: 'PUBLISHED',
+    halalApproved: true,
+    featured: true,
+    lessons: [
+      { id: 'l_ec_1', title: '1. Clean Cuts & Audio Fundamentals', dur: '18 min', notes: 'Start with balanced audio, crisp cuts, and readable subtitles.' },
+      { id: 'l_ec_2', title: '2. High-Contrast AI Thumbnail Layout', dur: '16 min', notes: 'One clear focal subject, clean glow, and bold readable words.' },
+    ]
+  },
   {
     id: 'course_tariqa_namaz',
     title: 'Tariqa-e-Namaz: Complete Prayer Guide',
@@ -2737,7 +2922,7 @@ async function startPublicFirestoreSync() {
     }
   }
 
-  // 3. Live Admin-Controlled Top Banner (settings/banner)
+  // 3. Live Admin-Controlled Top Banner / Ad Slot (settings/banner)
   if (!__unsubBannerSetting) {
     try {
       __unsubBannerSetting = fsMod.onSnapshot(
@@ -2750,6 +2935,7 @@ async function startPublicFirestoreSync() {
               text: String(b.text || ''),
               imageUrl: String(b.imageUrl || ''),
               linkUrl: String(b.linkUrl || ''),
+              adCode: String(b.adCode || ''),
               bgColor: String(b.bgColor || '#16a34a')
             };
             bannerDismissed = false;
@@ -2760,6 +2946,54 @@ async function startPublicFirestoreSync() {
       );
     } catch (err) {
       console.warn('settings/banner subscribe skipped:', err);
+    }
+  }
+
+  // 3B. Live Admin-Controlled All Courses Hero Card (settings/heroCard)
+  if (!__unsubHeroCardSetting) {
+    try {
+      __unsubHeroCardSetting = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'heroCard'),
+        (snap) => {
+          if (snap.exists()) {
+            const h = snap.data() || {};
+            state.heroCard = {
+              badge: String(h.badge || 'Best Value'),
+              title: String(h.title || 'All Courses Access'),
+              subtitle: String(h.subtitle || 'Deeni, Urdu, Hindi, English, AI Thumbnail & Video Editing — 1 Full Year Access'),
+              priceAmount: typeof h.priceAmount === 'number' ? h.priceAmount : (Number(h.priceAmount) || 999),
+              buttonText: String(h.buttonText || 'Buy All Courses — ₹999'),
+              buttonLink: String(h.buttonLink || ''),
+              imageUrl: String(h.imageUrl || ''),
+              primaryCourseId: String(h.primaryCourseId || 'course_all_access_1y')
+            };
+            render();
+          }
+        },
+        (err) => console.warn('settings/heroCard listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/heroCard subscribe skipped:', err);
+    }
+  }
+
+  // 3C. Live Cloud Messages / Announcements (messages)
+  if (!__unsubMessages) {
+    try {
+      __unsubMessages = fsMod.onSnapshot(
+        fsMod.collection(db, 'messages'),
+        (snap) => {
+          if (snap.empty) return;
+          const list = [];
+          snap.forEach((d) => list.push({ ...(d.data() || {}), id: d.id }));
+          list.sort((a, b) => String(b.createdAt || b.updatedAt || '').localeCompare(String(a.createdAt || a.updatedAt || '')));
+          state.announcements = list;
+          render();
+        },
+        (err) => console.warn('messages listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('messages subscribe skipped:', err);
     }
   }
 
@@ -3456,19 +3690,40 @@ function renderHome() {
   const tb = state.topBanner || { active: false };
   const safeBannerLink = sanitizeExternalUrl(tb.linkUrl || '');
   const safeBannerImg = sanitizeExternalUrl(tb.imageUrl || '');
+  const bannerAdCode = String(tb.adCode || '').trim();
   const bannerBg = /^#[0-9a-fA-F]{3,8}$/.test(tb.bgColor || '') ? tb.bgColor : '#16a34a';
-  const showTopBanner = tb.active && !bannerDismissed && (tb.text || safeBannerImg);
+  const showTopBanner = tb.active && !bannerDismissed && (tb.text || safeBannerImg || bannerAdCode);
+
+  const hc = state.heroCard || {};
+  const heroBadge = hc.badge || tr.heroBadgeDefault;
+  const heroTitle = hc.title || tr.heroTitleDefault;
+  const heroSub = hc.subtitle || tr.heroSubtitleDefault;
+  const heroPrice = typeof hc.priceAmount === 'number' && hc.priceAmount > 0 ? hc.priceAmount : 999;
+  const heroBtnTxt = hc.buttonText || `Buy All Courses — ₹${heroPrice}`;
+  const heroCustomLink = sanitizeExternalUrl(hc.buttonLink || '');
+  const heroImg = sanitizeExternalUrl(hc.imageUrl || '');
+  const heroCourseId = hc.primaryCourseId || 'course_all_access_1y';
+  const heroBtnAction = heroCustomLink
+    ? `window.open('${esc(heroCustomLink)}','_blank','noopener,noreferrer')`
+    : `openPaymentPage('${esc(heroCourseId)}')`;
 
   return `
     <div class="p-4 space-y-5 fade-in">
       ${showTopBanner ? `
-        <div class="rounded-2xl overflow-hidden shadow-lg border border-white/20 relative text-white" style="background-color:${bannerBg};">
-          ${safeBannerLink ? `<a href="${safeBannerLink}" target="_blank" rel="noopener noreferrer" class="block pr-10">` : `<div class="pr-10">`}
-            ${safeBannerImg ? `<img src="${safeBannerImg}" alt="Banner" class="w-full max-h-36 object-cover" />` : ''}
-            ${tb.text ? `<p class="px-4 py-3 text-xs font-extrabold leading-snug">${esc(tb.text)}</p>` : ''}
-          ${safeBannerLink ? `</a>` : `</div>`}
+        <div class="rounded-2xl overflow-hidden shadow-lg border border-white/20 relative text-white" style="background-color:${bannerBg};min-height:60px;overflow:hidden;">
+          ${bannerAdCode ? `
+            <iframe title="Promotion Banner" sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation"
+              referrerpolicy="no-referrer"
+              style="width:100%;min-height:60px;height:90px;border:0;display:block;overflow:hidden;background:transparent;"
+              srcdoc="${esc(`<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:transparent;}</style></head><body>${bannerAdCode}</body></html>`)}"></iframe>
+          ` : `
+            ${safeBannerLink ? `<a href="${safeBannerLink}" target="_blank" rel="noopener noreferrer" class="block pr-10 min-h-[60px] flex flex-col justify-center">` : `<div class="pr-10 min-h-[60px] flex flex-col justify-center">`}
+              ${safeBannerImg ? `<img src="${safeBannerImg}" alt="Banner" class="w-full max-h-36 object-cover" />` : ''}
+              ${tb.text ? `<p class="px-4 py-3 text-xs font-extrabold leading-snug">${esc(tb.text)}</p>` : ''}
+            ${safeBannerLink ? `</a>` : `</div>`}
+          `}
           <button onclick="bannerDismissed=true;render();" aria-label="Dismiss banner"
-            class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-black/35 hover:bg-black/55 text-white text-sm font-bold flex items-center justify-center">✕</button>
+            class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white text-sm font-bold flex items-center justify-center z-10">✕</button>
         </div>` : ''}
       <!-- Clean Greeting (strictly active language script) -->
       <div class="flex items-start justify-between gap-3 pt-1">
@@ -3479,14 +3734,31 @@ function renderHome() {
         </div>
       </div>
 
-      <!-- Flagship AI Master Class Hero Card with soft blue-gold glow -->
-      <div onclick="navigate('ai')" class="app-card glow-card glow-blue relative rounded-3xl overflow-hidden cursor-pointer aspect-[16/9.5] group">
-        <img src="./assets/img_hero_ai_masterclass.jpg" alt="${esc(tr.aiMasterTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-        <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-transparent p-5 flex flex-col justify-end text-white">
-          <span class="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-gold text-navy text-[10px] font-extrabold uppercase tracking-wider shadow">${esc(tr.flagshipProgram)}</span>
-          <h3 class="mt-2 text-xl font-serif font-bold">${esc(tr.aiMasterTitle)}</h3>
-          <p class="text-xs text-slate-200">${esc(tr.aiMasterSub)}</p>
-          <div class="mt-2.5 flex items-center gap-2 text-gold text-xs font-bold">${esc(tr.exploreCurriculum)} →</div>
+      <!-- Permanent Editable All Courses Hero Card (settings/heroCard) -->
+      <div class="app-card glow-card glow-emerald relative rounded-3xl overflow-hidden border border-[#22c55e]/55 text-white"
+           style="background: radial-gradient(circle at 18% 20%, rgba(22,163,74,0.34), transparent 52%), radial-gradient(circle at 85% 22%, rgba(212,175,55,0.20), transparent 48%), linear-gradient(145deg, #06292D 0%, #0B1120 70%, #052E16 100%);">
+        ${heroImg ? `<img src="${heroImg}" alt="${esc(heroTitle)}" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />` : ''}
+        <div class="relative p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex w-fit px-3 py-1 rounded-full bg-[#16a34a] text-white text-[10px] font-extrabold uppercase tracking-wider shadow">★ ${esc(heroBadge)}</span>
+            <span class="text-xl font-extrabold font-cinematic text-[#22c55e]">₹${heroPrice}</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-2xl font-serif font-bold leading-tight">${esc(heroTitle)}</h3>
+            <p class="text-xs text-slate-200 leading-relaxed">${esc(heroSub)}</p>
+          </div>
+          <button onclick="${heroBtnAction}"
+            class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99] shadow-xl">
+            ${esc(heroBtnTxt)}
+          </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-bold">
+            <button onclick="openPaymentPage('course_all_access_4m')" class="text-[#22c55e] hover:underline py-1">
+              ${esc(tr.heroView4mLink)} →
+            </button>
+            <button onclick="navigate('learn',{category:'ALL'})" class="text-gold hover:underline py-1">
+              ${esc(tr.heroExploreAllLink)} →
+            </button>
+          </div>
         </div>
       </div>
 
@@ -3573,17 +3845,18 @@ function renderHome() {
         </div>
         <div class="grid grid-cols-1 gap-3">
           ${COMBO_PLANS.map(plan => {
-            const titleTxt = plan.id === 'plan_1y' ? tr.combo1yTitle : tr.combo4mTitle;
+            const titleTxt = plan.id === 'course_all_access_1y' ? tr.combo1yTitle : (plan.id === 'course_all_access_4m' ? tr.combo4mTitle : tr.comboCreatorTitle);
+            const subTxt = plan.id === 'course_editing_creator_combo' ? tr.comboCreatorIncludes : tr.comboIncludes;
             return `
               <div class="glow-card ${plan.glow} p-4 rounded-2xl relative space-y-2.5">
                 ${plan.badge ? `
-                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-gold text-navy text-[10px] font-extrabold font-cinematic uppercase tracking-wide shadow">
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-[#16a34a] text-white text-[10px] font-extrabold font-cinematic uppercase tracking-wide shadow">
                     ★ ${esc(tr.comboBestValue)}
                   </span>` : ''}
-                <div class="flex items-start justify-between gap-3">
+                <div onclick="navigate('course',{courseId:'${esc(plan.id)}'})" class="flex items-start justify-between gap-3 cursor-pointer">
                   <div class="min-w-0">
                     <h4 class="text-base cinematic-title">${esc(titleTxt)}</h4>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(tr.comboIncludes)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">${esc(subTxt)}</p>
                   </div>
                   <span class="text-xl font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e] shrink-0">${esc(plan.priceLabel)}</span>
                 </div>
@@ -3839,6 +4112,10 @@ function renderCourseDetail() {
               <p class="text-xs text-slate-300 mt-1">${esc(c.teacher)} • ${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
             </div>
             <div class="space-y-2">
+              <div class="p-2.5 rounded-xl bg-white/10 border border-[#22c55e]/35 flex items-center justify-between gap-2">
+                <p class="text-[11px] font-bold text-[#22c55e]">⏳ ${esc(tr.lessonComingSoonMsg)}</p>
+                <a href="https://wa.me/${OFFICIAL_WHATSAPP_RAW}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#16a34a] text-white text-[10px] font-bold shrink-0">WhatsApp</a>
+              </div>
               <input type="range" min="0" max="100" value="${playProgress}" oninput="playProgress=Number(this.value);" class="w-full accent-gold" />
               <div class="flex items-center justify-between">
                 <button onclick="togglePlay()" class="px-4 py-1.5 rounded-xl bg-gold text-navy text-xs font-extrabold">${isPlaying ? `❚❚ ${esc(tr.pause)}` : `▶ ${esc(tr.playLesson)}`}</button>
@@ -4411,9 +4688,61 @@ function renderAdmin() {
           <textarea name="body" required rows="2" placeholder="Message..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm"></textarea>
           <button class="w-full h-11 rounded-xl bg-royal-emerald text-white font-bold text-sm">Broadcast</button>
         </form>
+        <!-- Hero Card Manager (settings/heroCard) -->
+        <form onsubmit="event.preventDefault();saveHeroCard(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-3 mt-3">
+          <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">🌟 ${esc(tr.heroManagerTitle)}</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroBadgeLabel)}</label>
+              <input name="badge" value="${esc(state.heroCard?.badge || 'Best Value')}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroPriceLabel)}</label>
+              <input name="priceAmount" type="number" min="0" step="1" value="${esc(state.heroCard?.priceAmount ?? 999)}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroTitleLabel)}</label>
+            <input name="title" value="${esc(state.heroCard?.title || 'All Courses Access')}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroSubtitleLabel)}</label>
+            <textarea name="subtitle" rows="2" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs">${esc(state.heroCard?.subtitle || '')}</textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroBtnTextLabel)}</label>
+            <input name="buttonText" value="${esc(state.heroCard?.buttonText || 'Buy All Courses — ₹999')}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroImgLabel)}</label>
+            <input name="imageUrl" value="${esc(state.heroCard?.imageUrl || '')}" placeholder="https://..." class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.heroLinkLabel)}</label>
+            <input name="buttonLink" value="${esc(state.heroCard?.buttonLink || '')}" placeholder="Optional external URL" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          </div>
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.heroSaveBtn)}</button>
+        </form>
+
+        <!-- Cloud Messages / Announcements List -->
+        ${state.announcements.length ? `
+          <div class="space-y-2 mt-3">
+            ${state.announcements.slice(0, 6).map(a => `
+              <div class="glow-card p-3 rounded-2xl flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${esc(a.title)}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-300">${esc(a.body)}</p>
+                </div>
+                <button onclick="deleteCloudMessage('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-red-600/15 border border-red-500/40 text-red-400 text-[10px] font-bold shrink-0">${esc(tr.deleteBtn)}</button>
+              </div>`).join('')}
+          </div>` : ''}
+
         <!-- Banner / Ad Manager (settings/banner) -->
         <form onsubmit="event.preventDefault();saveTopBanner(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-3 mt-3">
-          <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.bannerManagerTitle)}</h4>
+          <div>
+            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.bannerManagerTitle)}</h4>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(tr.bannerSlotHint)}</p>
+          </div>
           <label class="flex items-center gap-2.5 text-xs font-bold cursor-pointer">
             <input name="active" type="checkbox" ${state.topBanner?.active ? 'checked' : ''} class="w-5 h-5 accent-[#16a34a]" />
             <span>${esc(tr.bannerActiveLabel)}</span>
@@ -4429,6 +4758,10 @@ function renderAdmin() {
           <div>
             <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerLinkLabel)}</label>
             <input name="linkUrl" value="${esc(state.topBanner?.linkUrl || '')}" placeholder="https://wa.me/917361904475" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerAdCodeLabel)}</label>
+            <textarea name="adCode" rows="3" placeholder="Optional AdSense / Banner HTML snippet..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-[11px] font-mono">${esc(state.topBanner?.adCode || '')}</textarea>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-1">${esc(tr.bannerColorLabel)}</label>
@@ -4682,30 +5015,41 @@ function renderKidsZone() {
         </div>
       </div>
 
+      <!-- Featured Direct Kids & Deen Courses (Zero dead clicks) -->
+      <section class="space-y-2.5">
+        <h3 class="text-base cinematic-title text-[#16a34a] dark:text-[#22c55e]">⭐ ${esc(tr.kidsFeaturedHeading)}</h3>
+        ${['course_dua_section', 'course_noorani_qaida', 'course_tariqa_namaz'].map(cid => {
+          const kc = state.courses.find(x => x.id === cid);
+          return kc ? courseCardHtml(kc) : '';
+        }).join('')}
+      </section>
+
       <!-- Islamic Studies (Deeni) -->
       <section class="space-y-2.5">
         <h3 class="text-base cinematic-title text-emerald-500 dark:text-emerald-300">🌙 ${esc(tr.kidsIslamicHeading)}</h3>
         ${deeni.map(item => `
-          <div class="glow-card glow-emerald p-4 rounded-2xl flex items-start gap-3">
+          <button type="button" onclick="openKidsClass('${esc(item.id)}')" class="w-full text-start glow-card glow-emerald p-4 rounded-2xl flex items-center gap-3 active:scale-[0.99] transition">
             <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h4 class="text-sm cinematic-title">${esc(item.title)}</h4>
               <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 leading-relaxed">${esc(item.desc)}</p>
             </div>
-          </div>`).join('')}
+            <span class="text-[#16a34a] dark:text-[#22c55e] font-bold text-lg shrink-0">→</span>
+          </button>`).join('')}
       </section>
 
       <!-- Academic Basics (Duniyawi) -->
       <section class="space-y-2.5">
         <h3 class="text-base cinematic-title text-sky-500 dark:text-sky-300">📘 ${esc(tr.kidsAcademicHeading)}</h3>
         ${duniyawi.map(item => `
-          <div class="glow-card glow-blue p-4 rounded-2xl flex items-start gap-3">
+          <button type="button" onclick="openKidsClass('${esc(item.id)}')" class="w-full text-start glow-card glow-blue p-4 rounded-2xl flex items-center gap-3 active:scale-[0.99] transition">
             <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h4 class="text-sm cinematic-title">${esc(item.title)}</h4>
               <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 leading-relaxed">${esc(item.desc)}</p>
             </div>
-          </div>`).join('')}
+            <span class="text-sky-400 font-bold text-lg shrink-0">→</span>
+          </button>`).join('')}
       </section>
 
       <!-- Monthly Subscription Card with Green Buy Now Button -->
@@ -4719,6 +5063,16 @@ function renderKidsZone() {
         </button>
       </div>
     </div>`;
+}
+
+function openKidsClass(itemId) {
+  const item = KIDS_CLASSES.find(k => k.id === itemId);
+  if (!item) return;
+  if (item.courseId && state.courses.some(c => c.id === item.courseId)) {
+    navigate('course', { courseId: item.courseId });
+    return;
+  }
+  toast(t().lessonComingSoonMsg);
 }
 
 function openPaymentPage(courseId) {
@@ -5688,6 +6042,7 @@ async function saveTopBanner(form) {
     text: String(form.text?.value || '').trim(),
     imageUrl: sanitizeExternalUrl(form.imageUrl?.value || ''),
     linkUrl: sanitizeExternalUrl(form.linkUrl?.value || ''),
+    adCode: String(form.adCode?.value || '').trim(),
     bgColor: /^#[0-9a-fA-F]{3,8}$/.test(form.bgColor?.value || '') ? form.bgColor.value : '#16a34a',
     updatedBy: state.sessionUser?.uid || ''
   };
@@ -5695,6 +6050,29 @@ async function saveTopBanner(form) {
   if (res.ok) {
     state.topBanner = banner;
     bannerDismissed = false;
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
+}
+
+async function saveHeroCard(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const priceAmount = Math.max(0, Math.floor(Number(form.priceAmount?.value) || 999));
+  const payload = {
+    badge: String(form.badge?.value || 'Best Value').trim(),
+    title: String(form.title?.value || 'All Courses Access').trim(),
+    subtitle: String(form.subtitle?.value || '').trim(),
+    priceAmount,
+    buttonText: String(form.buttonText?.value || `Buy All Courses — ₹${priceAmount}`).trim(),
+    imageUrl: sanitizeExternalUrl(form.imageUrl?.value || ''),
+    buttonLink: sanitizeExternalUrl(form.buttonLink?.value || ''),
+    primaryCourseId: state.heroCard?.primaryCourseId || 'course_all_access_1y',
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('settings', 'heroCard', payload);
+  if (res.ok) {
+    state.heroCard = payload;
+    addAudit('HERO_CARD_UPDATED', `${payload.title} (₹${payload.priceAmount})`);
     render();
   }
   notifyCloudSaveResult(res, t().savedToCloudMsg);
@@ -5829,10 +6207,35 @@ async function adminUpdateWalletPoints(uid, rawPoints) {
   notifyCloudSaveResult(res, `Wallet updated to ${pts} points — Saved to Cloud successfully`);
 }
 
-function postAnnouncement(form) {
-  state.announcements.unshift({ id: genId('ANN'), title: form.title.value.trim(), body: form.body.value.trim(), audience: 'Students' });
-  state.notifications.unshift({ id: genId('NOTIF'), title: form.title.value.trim(), body: form.body.value.trim(), type: 'ANNOUNCEMENT', read: false });
-  saveState(); render(); toast('Announcement sent.');
+async function postAnnouncement(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const msg = {
+    id: genId('MSG'),
+    title: form.title.value.trim(),
+    body: form.body.value.trim(),
+    audience: 'Students',
+    createdAt: new Date().toISOString(),
+    createdBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('messages', msg.id, msg);
+  if (res.ok) {
+    state.announcements.unshift(msg);
+    state.notifications.unshift({ id: genId('NOTIF'), title: msg.title, body: msg.body, type: 'ANNOUNCEMENT', read: false });
+    saveState();
+    form.reset();
+    render();
+  }
+  notifyCloudSaveResult(res, t().savedToCloudMsg);
+}
+
+async function deleteCloudMessage(id) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const res = await deleteCloudDoc('messages', id);
+  if (res.ok) {
+    state.announcements = state.announcements.filter(a => a.id !== id);
+    render();
+  }
+  notifyCloudSaveResult(res, 'Message deleted from Cloud');
 }
 
 async function updateUserProfile(form) {
