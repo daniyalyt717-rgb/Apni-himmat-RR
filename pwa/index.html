@@ -376,8 +376,36 @@ function generateReferralCode(uid) {
   return 'RR' + (cleaned.slice(0, 6) || Math.random().toString(36).slice(2, 8).toUpperCase());
 }
 
+function generateDisplayUserId(name, uid) {
+  const cleanName = String(name || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '')
+    .slice(0, 10) || 'USER';
+  const raw = String(uid || cleanName || 'RR');
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    hash = ((hash * 31) + raw.charCodeAt(i)) % 9000;
+  }
+  const digits = String(1000 + Math.abs(hash)).padStart(4, '0');
+  return `RR-${cleanName}-${digits}`;
+}
+
+function normalizeEmailAddress(raw) {
+  const s = String(raw || '').trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : '';
+}
+
+function resolveWhatsAppHref(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return WHATSAPP_SUPPORT_URL;
+  if (/^https?:\/\//i.test(s)) return sanitizeExternalUrl(s) || WHATSAPP_SUPPORT_URL;
+  const digits = s.replace(/[^0-9]/g, '');
+  if (digits.length >= 10) return `https://wa.me/${digits}`;
+  return WHATSAPP_SUPPORT_URL;
+}
+
 function buildReferralWhatsAppUrl(code) {
-  const msg = `Apni Himmat RR par mere referral code ${code} se sign up karein aur apne pehle course par ₹15 ki chhoot paayein! App link: ${APP_SHARE_URL}`;
+  const msg = `Apni Himmat RR par mere referral code ${code} se sign up karein aur ₹12 Dua Section ya koi bhi paid course lene par ₹15 (15 Points) next-course discount paayein! App link: ${APP_SHARE_URL}`;
   return `https://wa.me/?text=${encodeURIComponent(msg)}`;
 }
 
@@ -388,6 +416,7 @@ let __unsubLiveClassSetting = null;
 let __unsubBrandSetting = null;
 let __unsubBannerSetting = null;
 let __unsubHeroCardSetting = null;
+let __unsubSocialLinks = null;
 let __unsubMessages = null;
 let __unsubTopLearner = null;
 let __unsubCourses = null;
@@ -847,7 +876,7 @@ const I18N = {
     walletValueSub: '1 Point = ₹1 Discount',
     yourRefCodeLabel: 'Your Referral Code',
     shareWhatsAppBtn: 'Share on WhatsApp',
-    referRuleText: 'Refer a friend: Your friend gets ₹15 off their first course, and you earn 15 points (₹15) once they buy!',
+    referRuleText: 'No reward on sign-up/download alone. When your referred friend completes a paid purchase (₹12 Dua Section or any course) and Admin approves it, YOU unlock ₹6 withdrawable cash AND 15 Points (₹15 discount). Buyers on ₹12 Dua Section pay full ₹12 (no discount applied) and then earn 15 Points (₹15) for their next course priced ₹100+.',
     refCodeOptionalLabel: 'Referral Code (Optional)',
     refCodePlaceholder: 'e.g., RR1A2B3C',
     applyRefDiscount: 'Apply ₹15 First-Course Referral Discount',
@@ -908,7 +937,7 @@ const I18N = {
     liveClassUrlLabel: 'Google Meet or Jitsi Meet Link',
     liveClassSaveBtn: 'Save Live Class',
     cashBalanceLabel: 'Cash Balance (Withdrawable)',
-    cashPerRefHint: '₹6 real cash per approved referral (No limit • Min. withdrawal ₹6)',
+    cashPerRefHint: '₹6 cash + 15 pts unlocked only after friend’s approved paid purchase (Min. ₹6)',
     withdrawTitle: 'Withdraw via UPI',
     withdrawUpiLabel: 'Your UPI ID',
     withdrawAmtLabel: 'Amount (₹)',
@@ -1146,7 +1175,7 @@ const I18N = {
     walletValueSub: '1 पॉइंट = ₹1 छूट',
     yourRefCodeLabel: 'आपका रेफरल कोड',
     shareWhatsAppBtn: 'WhatsApp पर शेयर करें',
-    referRuleText: 'अपने दोस्त को रेफर करें: दोस्त को पहले कोर्स पर ₹15 की छूट मिलेगी और कोर्स खरीदने पर आपको 15 पॉइंट्स (₹15) मिलेंगे!',
+    referRuleText: 'सिर्फ़ साइन-अप या डाउनलोड पर कोई इनाम नहीं। जब आपका दोस्त कोई पेड कोर्स (₹12 दुआ सेक्शन या कोई बड़ा कोर्स) खरीदकर Admin से मंज़ूर कराता है, तब आपको ₹6 निकालने योग्य कैश और 15 पॉइंट्स (₹15 छूट) दोनों मिलते हैं। ₹12 दुआ सेक्शन पर कोई छूट नहीं लगती — पूरा ₹12 देना होता है, और खरीद के बाद आपको ₹100+ वाले अगले कोर्स के लिए ₹15 (15 पॉइंट्स) छूट मिलती है।',
     refCodeOptionalLabel: 'रेफरल कोड (वैकल्पिक)',
     refCodePlaceholder: 'जैसे: RR1A2B3C',
     applyRefDiscount: '₹15 प्रथम कोर्स रेफरल छूट लागू करें',
@@ -1207,7 +1236,7 @@ const I18N = {
     liveClassUrlLabel: 'Google Meet या Jitsi Meet लिंक',
     liveClassSaveBtn: 'लाइव क्लास सेव करें',
     cashBalanceLabel: 'कैश बैलेंस (निकासी योग्य)',
-    cashPerRefHint: 'हर मंज़ूर रेफरल पर ₹6 असली कैश (कोई सीमा नहीं • न्यूनतम ₹6)',
+    cashPerRefHint: 'दोस्त की पेड खरीद मंज़ूर होने के बाद ₹6 कैश + 15 पॉइंट्स (न्यूनतम ₹6)',
     withdrawTitle: 'UPI से पैसे निकालें',
     withdrawUpiLabel: 'आपका UPI ID',
     withdrawAmtLabel: 'राशि (₹)',
@@ -1445,7 +1474,7 @@ const I18N = {
     walletValueSub: '1 پوائنٹ = ₹1 رعایت',
     yourRefCodeLabel: 'آپ کا ریفرل کوڈ',
     shareWhatsAppBtn: 'WhatsApp پر شیئر کریں',
-    referRuleText: 'اپنے دوست کو ریفر کریں: دوست کو پہلے کورس پر ₹15 رعایت اور خریداری پر آپ کو 15 پوائنٹس (₹15) ملیں گے!',
+    referRuleText: 'صرف سائن اپ یا ڈاؤن لوڈ پر کوئی انعام نہیں۔ جب آپ کا دوست کوئی پیڈ کورس (₹12 دعا سیکشن یا کوئی بھی بڑا کورس) خرید کر Admin سے منظور کرواتا ہے، تب آپ کو ₹6 قابلِ نکال کیش اور 15 پوائنٹس (₹15 رعایت) دونوں ملتے ہیں۔ ₹12 دعا سیکشن پر کوئی رعایت نہیں لگتی — پورا ₹12 ادا کرنا ہوگا، اور خریداری کے بعد آپ کو ₹100+ والے اگلے کورس پر ₹15 (15 پوائنٹس) کی رعایت ملتی ہے۔',
     refCodeOptionalLabel: 'ریفرل کوڈ (اختیاری)',
     refCodePlaceholder: 'مثال: RR1A2B3C',
     applyRefDiscount: '₹15 ریفرل رعایت لاگو کریں',
@@ -1506,7 +1535,7 @@ const I18N = {
     liveClassUrlLabel: 'Google Meet یا Jitsi لنک',
     liveClassSaveBtn: 'لائیو کلاس محفوظ کریں',
     cashBalanceLabel: 'کیش بیلنس (نکالنے کے قابل)',
-    cashPerRefHint: 'ہر منظور شدہ ریفرل پر ₹6 کیش (کم از کم ₹6)',
+    cashPerRefHint: 'دوست کی پیڈ خریداری منظور ہونے پر ₹6 کیش + 15 پوائنٹس (کم از کم ₹6)',
     withdrawTitle: 'UPI کے ذریعے رقم نکالیں',
     withdrawUpiLabel: 'آپ کا UPI ID',
     withdrawAmtLabel: 'رقم (₹)',
@@ -1744,7 +1773,7 @@ const I18N = {
     walletValueSub: '1 نقطة = خصم ₹1',
     yourRefCodeLabel: 'رمز الإحالة الخاص بك',
     shareWhatsAppBtn: 'مشاركة عبر واتساب',
-    referRuleText: 'ادعُ صديقك: يحصل صديقك على خصم ₹15 على أول دورة وتحصل أنت على 15 نقطة (₹15) بعد الشراء!',
+    referRuleText: 'لا توجد مكافأة على التسجيل وحده. بعد أن يشتري صديقك دورة مدفوعة (قسم الأدعية ₹12 أو أي دورة) ويعتمدها المدير، تحصل على ₹6 نقدًا قابلة للسحب و15 نقطة (خصم ₹15). لا يُطبَّق خصم على ₹12 بل تُدفع كاملة ثم تحصل على 15 نقطة للدورة التالية بسعر ₹100 أو أكثر.',
     refCodeOptionalLabel: 'رمز الإحالة (اختياري)',
     refCodePlaceholder: 'مثال: RR1A2B3C',
     applyRefDiscount: 'تطبيق خصم الإحالة ₹15',
@@ -1805,7 +1834,7 @@ const I18N = {
     liveClassUrlLabel: 'رابط Google Meet أو Jitsi',
     liveClassSaveBtn: 'حفظ الحصة المباشرة',
     cashBalanceLabel: 'الرصيد النقدي القابل للسحب',
-    cashPerRefHint: '₹6 نقدًا لكل إحالة معتمدة (الحد الأدنى للسحب ₹6)',
+    cashPerRefHint: '₹6 نقدًا + 15 نقطة بعد اعتماد شراء صديقك (الحد الأدنى ₹6)',
     withdrawTitle: 'السحب عبر UPI',
     withdrawUpiLabel: 'معرف UPI الخاص بك',
     withdrawAmtLabel: 'المبلغ (₹)',
@@ -1862,7 +1891,7 @@ const DEFAULT_CATEGORIES = [
   { id: 'nazra', core: true, glow: 'glow-cyan', name: 'Nazra', hi: 'नाज़रा (क़ुरआन पठन)', ur: 'ناظرہ قرآن', ar: 'ناظرة القرآن', subtitle: '₹199 • 6 Months Access • Pronunciation', hiSub: '₹199 • 6 महीने एक्सेस • सही उच्चारण', urSub: '₹199 • 6 ماہ رسائی • درست تلفظ', arSub: '₹199 • وصول 6 أشهر • نطق صحيح', icon: '📖', enabled: true, comingSoon: false, featured: true },
   { id: 'reading_package', core: true, glow: 'glow-emerald', name: 'Reading Package', hi: 'रीडिंग पैकेज', ur: 'ریڈنگ پیکج', ar: 'باقة القراءة', subtitle: '₹299 • 6 Months Access • Guided Reading', hiSub: '₹299 • 6 महीने एक्सेस • रीडिंग अभ्यास', urSub: '₹299 • 6 ماہ رسائی • قراءت کی مشق', arSub: '₹299 • وصول 6 أشهر • قراءة موجهة', icon: '📚', enabled: true, comingSoon: false, featured: true },
   { id: 'deeni_urdu_combo', core: true, glow: 'glow-gold', name: 'Deeni + Urdu Combo Pack', hi: 'दीनी + उर्दू कॉम्बो पैक', ur: 'دینی + اردو کومبو پیک', ar: 'باقة ديني + أردو الشاملة', subtitle: '₹599 • 1 Year Access • Qaida, Nazra, Namaz & Urdu', hiSub: '₹599 • 1 साल एक्सेस • कायदा, नाज़रा, नमाज़ व उर्दू', urSub: '₹599 • 1 سال رسائی • قاعدہ، ناظرہ، نماز اور اردو', arSub: '₹599 • سنة كاملة • القاعدة والناظرة والصلاة والأردية', icon: '🌟', enabled: true, comingSoon: false, featured: true },
-  { id: 'dua_section', core: true, glow: 'glow-emerald', name: 'Dua Section', hi: 'दुआ सेक्शन', ur: 'دعا سیکشن', ar: 'قسم الأدعية', subtitle: 'FREE • Daily Duas for All Ages', hiSub: 'मुफ़्त • सभी के लिए रोज़ाना की दुआएं', urSub: 'مفت • روزمرہ کی مسنون دعائیں', arSub: 'مجانًا • أدعية يومية لجميع الأعمار', icon: '🙏', enabled: true, comingSoon: false, featured: true },
+  { id: 'dua_section', core: true, glow: 'glow-emerald', name: 'Dua Section', hi: 'दुआ सेक्शन', ur: 'دعا سیکشن', ar: 'قسم الأدعية', subtitle: '₹12 • Daily Duas • Unlock ₹15 Bonus', hiSub: '₹12 • रोज़ाना की दुआएं • ₹15 बोनस', urSub: '₹12 • روزمرہ دعائیں • ₹15 بونس', arSub: '₹12 • أدعية يومية • مكافأة ₹15', icon: '🙏', enabled: true, comingSoon: false, featured: true },
   { id: 'hindi', core: true, glow: 'glow-amber', name: 'Hindi Basics', hi: 'हिन्दी बेसिक्स', ur: 'ہندی بیسکس', ar: 'أساسيات الهندية', subtitle: '₹149 • Reading, Grammar & Writing', hiSub: '₹149 • पढ़ना, व्याकरण और लेखन', urSub: '₹149 • مطالعہ، قواعد اور تحریر', arSub: '₹149 • القراءة والقواعد والكتابة', icon: '🗣️', enabled: true, comingSoon: false },
   { id: 'english', core: true, glow: 'glow-cyan', name: 'English Basics', hi: 'अंग्रेज़ी बेसिक्स', ur: 'انگریزی بیسکس', ar: 'أساسيات الإنجليزية', subtitle: '₹149 • Speaking, Fluency & Writing', hiSub: '₹149 • बोलचाल और लेखन', urSub: '₹149 • روانی، گفتگو اور تحریر', arSub: '₹149 • المحادثة والطلاقة والكتابة', icon: '🌐', enabled: true, comingSoon: false },
   { id: 'thumbnail_editors', core: true, glow: 'glow-violet', name: 'AI Thumbnail Designing', hi: 'AI थंबनेल डिज़ाइनिंग', ur: 'اے آئی تھمب نیل ڈیزائننگ', ar: 'تصميم الصور المصغرة بالذكاء', subtitle: '₹49 • High-Contrast Clean Design', hiSub: '₹49 • आकर्षक और साफ़ डिज़ाइन', urSub: '₹49 • پرکشش اور صاف ڈیزائن', arSub: '₹49 • تصميم نظيف وجذاب', icon: '🎨', enabled: true, comingSoon: false },
@@ -1925,7 +1954,7 @@ const KIDS_PASS_ITEM = {
 
 const KIDS_CLASSES = [
   { id: 'kd1', courseId: 'course_noorani_qaida', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🌙', title: 'Noorani Qaida (₹199)', desc: 'Step-by-step Arabic letters, Makharij & smooth recitation habits.' },
-  { id: 'kd2', courseId: 'course_dua_section', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🤲', title: 'Free Dua Section (₹0 / Free)', desc: 'Easy memorization of sleeping, waking, eating & travel duas.' },
+  { id: 'kd2', courseId: 'course_dua_section', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🤲', title: 'Dua Section (₹12)', desc: 'Easy memorization of sleeping, waking, eating & travel duas. Unlocks ₹15 next-course bonus.' },
   { id: 'kd3', courseId: 'course_tariqa_namaz', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '🕌', title: 'Tariqa-e-Namaz (₹99 • Lifetime)', desc: 'Visual, gentle guidance for Wudu, Ghusl & daily prayer. No Age Limit.' },
   { id: 'kd4', courseId: 'course_deeni_urdu_combo', track: 'deeni', ages: ['5-6', '7-8', '9-10'], icon: '✨', title: 'Deeni + Urdu Combo (₹599)', desc: 'Qaida, Nazra, Namaz & Urdu basics together for 1 full year.' },
   { id: 'ka1', courseId: 'course_hindi_core', track: 'duniyawi', ages: ['5-6', '7-8'], icon: '🔤', title: 'Hindi Basics (₹149)', desc: 'Friendly phonics, reading, grammar & early word confidence.' },
@@ -2126,6 +2155,7 @@ const DEFAULT_STATE = () => ({
     primaryCourseId: 'course_all_access_1y'
   },
   topLearner: { active: false, name: '', title: 'Star Student of the Week', achievement: '', imageUrl: '' },
+  socialLinks: { youtube: '', instagram: '', facebook: '', telegram: '', whatsapp: '', twitter: '', email: '' },
   completedLessons: {},
   referrals: [],
   myWithdrawals: [],
@@ -2146,7 +2176,7 @@ const DEMO_PRICE_MAP = {
   course_nazra: { priceAmount: 199, priceLabel: '₹199' },
   course_reading_package: { priceAmount: 299, priceLabel: '₹299' },
   course_deeni_urdu_combo: { priceAmount: 599, priceLabel: '₹599' },
-  course_dua_section: { priceAmount: 0, priceLabel: 'Free' },
+  course_dua_section: { priceAmount: 12, priceLabel: '₹12' },
   course_hindi_core: { priceAmount: 149, priceLabel: '₹149' },
   course_english_fluency: { priceAmount: 149, priceLabel: '₹149' },
   course_thumbnails: { priceAmount: 49, priceLabel: '₹49' },
@@ -2369,16 +2399,16 @@ const STARTER_EXTRA_COURSES = [
   {
     id: 'course_dua_section',
     title: 'Dua Section: Essential Daily Masnoon Duas',
-    subtitle: 'Free Access Right Now • Editable by Admin',
-    desc: 'Learn daily Masnoon Duas for waking up, sleeping, meals, travel, entering the home, and protection — completely free for everyone.',
+    subtitle: '₹12 Full Access • Unlock ₹15 Bonus for Next Course (₹100+)',
+    desc: 'Learn daily Masnoon Duas for waking up, sleeping, meals, travel, entering the home, and protection. Pay ₹12 once and earn ₹15 (15 Points) discount for your next course priced ₹100 or above.',
     categoryId: 'dua_section',
     categoryName: 'Dua Section',
     teacher: 'Ragib Rehan',
     level: 'All Ages',
-    duration: 'Free Access',
-    priceAmount: 0,
-    priceLabel: 'Free',
-    isFree: true,
+    duration: 'Full Access',
+    priceAmount: 12,
+    priceLabel: '₹12',
+    isFree: false,
     youtubeVideoId: '',
     youtubeUrl: '',
     videoUrl: '',
@@ -3068,6 +3098,33 @@ async function startPublicFirestoreSync() {
       console.warn('settings/liveClass subscribe skipped:', err);
     }
   }
+
+  // 7. Social & Help Center Links (settings/socialLinks)
+  if (!__unsubSocialLinks) {
+    try {
+      __unsubSocialLinks = fsMod.onSnapshot(
+        fsMod.doc(db, 'settings', 'socialLinks'),
+        (snap) => {
+          if (snap.exists()) {
+            const sl = snap.data() || {};
+            state.socialLinks = {
+              youtube: String(sl.youtube || ''),
+              instagram: String(sl.instagram || ''),
+              facebook: String(sl.facebook || ''),
+              telegram: String(sl.telegram || ''),
+              whatsapp: String(sl.whatsapp || ''),
+              twitter: String(sl.twitter || ''),
+              email: String(sl.email || '')
+            };
+            render();
+          }
+        },
+        (err) => console.warn('settings/socialLinks listener warning:', err)
+      );
+    } catch (err) {
+      console.warn('settings/socialLinks subscribe skipped:', err);
+    }
+  }
 }
 
 async function attachTeacherAppsListener(fb, isUserAdmin, uid) {
@@ -3189,8 +3246,10 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
     const existing = await fsMod.getDoc(userRef);
     if (!existing.exists()) {
       const ownCode = generateReferralCode(fbUser.uid);
+      const displayUserId = generateDisplayUserId(desiredName, fbUser.uid);
       await fsMod.setDoc(userRef, {
         uid: fbUser.uid,
+        displayUserId,
         name: desiredName,
         email: fbUser.email || normEmail,
         role: 'student',
@@ -3207,8 +3266,9 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const existingData = existing.data() || {};
       const r = String(existingData.role || 'student').toLowerCase();
       initialRole = r === 'admin' ? 'admin' : (r === 'teacher' ? 'teacher' : 'student');
-      // Backfill referralCode / walletPoints / cashBalance / referredBy / canUploadVideos ONLY if missing (never touch role/createdAt)
+      // Backfill displayUserId / referralCode / walletPoints / cashBalance / referredBy / canUploadVideos ONLY if missing (never touch role/createdAt)
       const patch = {};
+      if (!existingData.displayUserId) patch.displayUserId = generateDisplayUserId(existingData.name || desiredName, fbUser.uid);
       if (!existingData.referralCode) patch.referralCode = generateReferralCode(fbUser.uid);
       if (typeof existingData.walletPoints !== 'number') patch.walletPoints = 0;
       if (typeof existingData.cashBalance !== 'number') patch.cashBalance = 0;
@@ -3225,6 +3285,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
   let prevIsAdmin = null;
   state.sessionUser = {
     uid: fbUser.uid,
+    displayUserId: generateDisplayUserId(desiredName, fbUser.uid),
     name: desiredName,
     email: normEmail,
     role: initialRole,
@@ -3246,9 +3307,11 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const d = snap.exists() ? (snap.data() || {}) : {};
       const firestoreRole = String(d.role || 'student').toLowerCase();
       const safeRole = firestoreRole === 'admin' ? 'admin' : (firestoreRole === 'teacher' ? 'teacher' : 'student');
+      const resolvedName = d.name || desiredName;
       state.sessionUser = {
         uid: fbUser.uid,
-        name: d.name || desiredName,
+        displayUserId: d.displayUserId || generateDisplayUserId(resolvedName, fbUser.uid),
+        name: resolvedName,
         email: normEmail,
         role: safeRole,
         canUploadVideos: safeRole === 'admin' || d.canUploadVideos === true,
@@ -3329,32 +3392,27 @@ async function handleSignUp(name, email, password, referralCode = '') {
     const userRef = fb.fsMod.doc(fb.db, 'users', cred.user.uid);
     const snap = await fb.fsMod.getDoc(userRef);
     const ownCode = generateReferralCode(cred.user.uid);
+    const displayUserId = generateDisplayUserId(cleanName, cred.user.uid);
     const safeReferredBy = cleanRefCode && cleanRefCode !== ownCode ? cleanRefCode : '';
     if (!snap.exists()) {
       await fb.fsMod.setDoc(userRef, {
         uid: cred.user.uid,
+        displayUserId,
         name: cleanName,
         email: cred.user.email || normEmail,
         role: 'student',
+        canUploadVideos: false,
         referralCode: ownCode,
         walletPoints: 0,
+        cashBalance: 0,
         referredBy: safeReferredBy,
         phone: '',
         bio: '',
         createdAt: fb.fsMod.serverTimestamp()
       });
     }
-    if (safeReferredBy) {
-      // Log pending referral ONLY (no free points awarded until Admin verifies a paid course purchase)
-      await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'referrals', cred.user.uid), {
-        referredUid: cred.user.uid,
-        referredName: cleanName,
-        referralCode: safeReferredBy,
-        status: 'PENDING',
-        rewardPoints: 15,
-        createdAt: fb.fsMod.serverTimestamp()
-      }, { merge: true }).catch((e) => console.warn('Referral log warning:', e));
-    }
+    // Strict rule: On Sign-Up / Download Only, show NO pending reward, NO cash, and NO discount points.
+    // Referral rewards unlock ONLY when Admin approves a friend's paid purchase (₹12 Dua Section or larger course).
     pendingSignupName = '';
     authBusy = false;
     authErrorMsg = '';
@@ -3362,7 +3420,7 @@ async function handleSignUp(name, email, password, referralCode = '') {
     route = 'home';
     await syncSignedInUserProfile(fb, cred.user, cleanName);
     render();
-    return toast(`Account created! UID: ${cred.user.uid.slice(0, 10)}`);
+    return toast(`Account created! ID: ${displayUserId}`);
   } catch (err) {
     pendingSignupName = '';
     authBusy = false;
@@ -3763,6 +3821,30 @@ function renderHome() {
       </div>
 
       ${(() => {
+        const dua = state.courses.find(x => x.id === 'course_dua_section');
+        const duaPriceTxt = dua ? coursePriceNumericText(dua) : '₹12';
+        const duaTitle = dua ? dua.title : 'Dua Section: Essential Daily Masnoon Duas';
+        return `
+        <!-- Dedicated Dua Section (₹12) Card directly between Hero Card & Free Trial -->
+        <section onclick="navigate('course',{courseId:'course_dua_section'})"
+          class="app-card glow-card glow-emerald rounded-3xl p-4 cursor-pointer border border-[#22c55e]/60 space-y-2.5"
+          style="background: radial-gradient(circle at 15% 20%, rgba(34,197,94,0.20), transparent 52%), linear-gradient(145deg, rgba(6,41,45,0.92) 0%, rgba(11,17,32,0.96) 100%);">
+          <div class="flex items-start justify-between gap-3 text-white">
+            <div class="min-w-0 flex-1 space-y-1">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#16a34a]/30 border border-[#22c55e]/60 text-[#22c55e] text-[10px] font-extrabold uppercase tracking-wider">🙏 Daily Masnoon Duas</span>
+              <h3 class="text-base font-serif font-bold leading-snug">${esc(duaTitle)}</h3>
+              <p class="text-[11px] text-slate-200 leading-relaxed">Full access for all ages. Pay full ${esc(duaPriceTxt)} &amp; unlock <strong>15 Points (₹15)</strong> discount for your next course priced ₹100+!</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-[#16a34a] text-white text-base font-extrabold font-cinematic shadow shrink-0">${esc(duaPriceTxt)}</span>
+          </div>
+          <button onclick="event.stopPropagation();openPaymentPage('course_dua_section');"
+            class="btn-buy-green w-full h-11 rounded-2xl text-xs font-cinematic active:scale-[0.99] shadow-lg">
+            Buy Dua Section — ${esc(duaPriceTxt)}
+          </button>
+        </section>`;
+      })()}
+
+      ${(() => {
         const tl = state.topLearner || { active: false };
         const safeTlImg = sanitizeExternalUrl(tl.imageUrl || '');
         if (!tl.active || (!tl.name && !tl.achievement)) return '';
@@ -3992,16 +4074,86 @@ function renderAiMasterclass() {
     </div>`;
 }
 
-function renderCourses() {
-  const tr = t();
-  const pub = state.courses.filter(c => c.status === 'PUBLISHED');
+const COMBO_ORDER_IDS = [
+  'course_all_access_1y',
+  'course_all_access_4m',
+  'course_deeni_urdu_combo',
+  'course_editing_creator_combo'
+];
+
+const INDIVIDUAL_COURSE_ORDER_IDS = [
+  'course_islamic_design',
+  'course_reading_package',
+  'course_hindi_core',
+  'course_english_fluency',
+  'course_thumbnails',
+  'course_ai_flagship',
+  'course_video_editing',
+  'course_noorani_qaida',
+  'course_nazra',
+  'course_tariqa_namaz',
+  'course_dua_section'
+];
+
+function buildCoursesListMarkup(pub, tr) {
+  const q = courseSearch.trim().toLowerCase();
   const filtered = pub.filter(c => {
     const catOk = selectedCategory === 'ALL' || c.categoryId === selectedCategory;
-    const q = courseSearch.trim().toLowerCase();
     const catTxt = localizedCatNameById(c.categoryId, c.categoryName).toLowerCase();
     const qOk = !q || c.title.toLowerCase().includes(q) || catTxt.includes(q) || c.teacher.toLowerCase().includes(q);
     return catOk && qOk;
   });
+
+  if (!filtered.length) {
+    return `
+      <div class="glow-card glow-emerald p-6 rounded-2xl text-center space-y-3">
+        <div class="text-3xl">⏳</div>
+        <p class="text-sm font-bold">${esc(tr.comingSoonMsg)}</p>
+        <a href="${resolveWhatsAppHref(state.socialLinks?.whatsapp)}" target="_blank" rel="noopener noreferrer"
+          class="btn-buy-green inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl text-xs font-cinematic">
+          💬 ${esc(tr.contactAdminWa)}
+        </a>
+      </div>`;
+  }
+
+  if (selectedCategory === 'ALL' && !q) {
+    const comboSet = new Set(COMBO_ORDER_IDS);
+    const combos = COMBO_ORDER_IDS.map(id => filtered.find(c => c.id === id)).filter(Boolean);
+    const rest = filtered.filter(c => !comboSet.has(c.id));
+    rest.sort((a, b) => {
+      const ia = INDIVIDUAL_COURSE_ORDER_IDS.indexOf(a.id);
+      const ib = INDIVIDUAL_COURSE_ORDER_IDS.indexOf(b.id);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
+
+    return `
+      ${combos.length ? `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="text-base cinematic-title text-[#16a34a] dark:text-[#22c55e]">★ Value Combos &amp; All-Access</h3>
+            <span class="text-[10px] font-bold text-gold uppercase tracking-wider">${combos.length} Plans</span>
+          </div>
+          ${combos.map(c => courseCardHtml(c)).join('')}
+        </div>` : ''}
+      ${rest.length ? `
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="text-base cinematic-title">📚 Individual Courses</h3>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${rest.length} Courses</span>
+          </div>
+          ${rest.map(c => courseCardHtml(c)).join('')}
+        </div>` : ''}`;
+  }
+
+  return filtered.map(c => courseCardHtml(c)).join('');
+}
+
+function renderCourses() {
+  const tr = t();
+  const pub = state.courses.filter(c => c.status === 'PUBLISHED');
 
   return `
     <div class="p-4 space-y-4 fade-in">
@@ -4019,16 +4171,8 @@ function renderCourses() {
             ${cat.icon} ${esc(catLabel(cat))}
           </button>`).join('')}
       </div>
-      <div id="coursesListMount" class="space-y-3.5">
-        ${filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `
-          <div class="glow-card glow-emerald p-6 rounded-2xl text-center space-y-3">
-            <div class="text-3xl">⏳</div>
-            <p class="text-sm font-bold">${esc(tr.comingSoonMsg)}</p>
-            <a href="https://wa.me/${OFFICIAL_WHATSAPP_RAW}" target="_blank" rel="noopener noreferrer"
-              class="btn-buy-green inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl text-xs font-cinematic">
-              💬 ${esc(tr.contactAdminWa)}
-            </a>
-          </div>`}
+      <div id="coursesListMount" class="space-y-4">
+        ${buildCoursesListMarkup(pub, tr)}
       </div>
     </div>`;
 }
@@ -4038,21 +4182,7 @@ function updateCoursesListOnly() {
   if (!mount) return render();
   const tr = t();
   const pub = state.courses.filter(c => c.status === 'PUBLISHED');
-  const q = courseSearch.trim().toLowerCase();
-  const filtered = pub.filter(c => {
-    const catOk = selectedCategory === 'ALL' || c.categoryId === selectedCategory;
-    const catTxt = localizedCatNameById(c.categoryId, c.categoryName).toLowerCase();
-    return catOk && (!q || c.title.toLowerCase().includes(q) || catTxt.includes(q) || c.teacher.toLowerCase().includes(q));
-  });
-  mount.innerHTML = filtered.length ? filtered.map(c => courseCardHtml(c)).join('') : `
-    <div class="glow-card glow-emerald p-6 rounded-2xl text-center space-y-3">
-      <div class="text-3xl">⏳</div>
-      <p class="text-sm font-bold">${esc(tr.comingSoonMsg)}</p>
-      <a href="https://wa.me/${OFFICIAL_WHATSAPP_RAW}" target="_blank" rel="noopener noreferrer"
-        class="btn-buy-green inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl text-xs font-cinematic">
-        💬 ${esc(tr.contactAdminWa)}
-      </a>
-    </div>`;
+  mount.innerHTML = buildCoursesListMarkup(pub, tr);
 }
 
 function renderCourseDetail() {
@@ -4539,7 +4669,8 @@ function renderAdmin() {
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <p class="text-sm font-bold truncate">${esc(tu.name || tu.email || tu.uid)}</p>
-                      <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(tu.email || tu.uid)}</p>
+                      <p class="text-[10px] font-mono font-bold text-gold truncate">${esc(tu.displayUserId || generateDisplayUserId(tu.name, tu.uid))}</p>
+                      <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(tu.email || '')}</p>
                     </div>
                     <button onclick="adminToggleTeacherUpload('${esc(tu.uid)}', ${!allowed})"
                       class="px-3 py-1.5 rounded-xl text-[10px] font-extrabold border shrink-0 transition active:scale-95 ${allowed ? 'bg-[#16a34a] text-white border-[#22c55e] shadow' : 'bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-white/20'}">
@@ -4589,6 +4720,28 @@ function renderAdmin() {
           <button type="button" onclick="seedCoreCoursesToCloud()" class="btn-buy-green w-full h-11 rounded-2xl text-xs font-cinematic active:scale-[0.99]">
             ☁️ ${esc(tr.syncCoreCoursesBtn)}
           </button>
+
+          <!-- Direct Teacher Video Link Publishing (Admin Only -> Cloud Firestore) -->
+          <form onsubmit="event.preventDefault();adminAssignCourseVideo(this);" class="glow-card glow-gold p-4 rounded-2xl space-y-2.5">
+            <h4 class="text-sm font-bold text-gold">🎬 Direct Publish / Assign Video Link</h4>
+            <p class="text-[10px] text-slate-500 dark:text-slate-300">Select any course &amp; teacher, paste an Unlisted YouTube or direct .mp4 URL, and publish live to Cloud Firestore.</p>
+            <select name="courseId" required class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold">
+              ${state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.title)} (${esc(coursePriceNumericText(c))})</option>`).join('')}
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select name="categoryId" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs">
+                <option value="">Keep current category</option>
+                ${state.categories.map(cat => `<option value="${esc(cat.id)}">${cat.icon} ${esc(catLabel(cat))}</option>`).join('')}
+              </select>
+              <input name="teacherName" list="adminTeacherNames" placeholder="Teacher Name" value="Ragib Rehan" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold" />
+              <datalist id="adminTeacherNames">
+                <option value="Ragib Rehan"></option>
+                ${(state.allUsersAdmin || []).filter(u => String(u.role || '').toLowerCase() === 'teacher').map(tu => `<option value="${esc(tu.name || tu.email || '')}"></option>`).join('')}
+              </datalist>
+            </div>
+            <input name="videoUrl" required placeholder="Unlisted YouTube or direct .mp4 URL" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+            <button type="submit" class="btn-buy-green w-full h-10 rounded-xl text-xs font-cinematic">Publish Video Link to Cloud</button>
+          </form>
 
           <form onsubmit="event.preventDefault();adminCreateCourse(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
             <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.addCourseAdminTitle)}</h4>
@@ -4818,6 +4971,19 @@ function renderAdmin() {
             <input name="joinUrl" value="${esc(state.liveClass?.joinUrl || '')}" placeholder="https://meet.google.com/... or https://meet.jit.si/..." class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-sm" />
           </div>
           <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">${esc(tr.liveClassSaveBtn)}</button>
+        </form>
+        <!-- Editable Social & Help Center Links Manager (settings/socialLinks) -->
+        <form onsubmit="event.preventDefault();saveSocialLinks(this);" class="glow-card glow-gold p-4 rounded-2xl space-y-2.5 mt-3">
+          <h4 class="text-sm font-bold text-gold">🌐 Social &amp; Help Center Links</h4>
+          <p class="text-[10px] text-slate-500 dark:text-slate-300">Leave a field blank to hide its icon. Saved live to Cloud Firestore (settings/socialLinks).</p>
+          <input name="youtube" value="${esc(state.socialLinks?.youtube || '')}" placeholder="YouTube URL (https://youtube.com/...)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="instagram" value="${esc(state.socialLinks?.instagram || '')}" placeholder="Instagram URL (https://instagram.com/...)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="facebook" value="${esc(state.socialLinks?.facebook || '')}" placeholder="Facebook URL (https://facebook.com/...)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="telegram" value="${esc(state.socialLinks?.telegram || '')}" placeholder="Telegram URL (https://t.me/...)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="whatsapp" value="${esc(state.socialLinks?.whatsapp || '')}" placeholder="WhatsApp Number or Link (default: +91 7361904475)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="twitter" value="${esc(state.socialLinks?.twitter || '')}" placeholder="Twitter / X URL (https://x.com/...)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <input name="email" type="email" value="${esc(state.socialLinks?.email || '')}" placeholder="Support Email (e.g., support@example.com)" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+          <button type="submit" class="btn-buy-green w-full h-11 rounded-xl text-xs font-cinematic">Save Social &amp; Help Links</button>
         </form>`
 
       : `
@@ -4847,25 +5013,41 @@ function renderAdmin() {
             }).join('') : `<div class="glow-card p-5 rounded-2xl text-center text-xs text-slate-500">${esc(tr.noWithdrawalsYet)}</div>`}
           </div>
 
+          <!-- Paid Purchase Referral Approval (Strict Rule: Reward ONLY after paid purchase) -->
+          <form onsubmit="event.preventDefault();adminApprovePaidPurchaseReferral(this);" class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
+            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">✅ Approve Paid Purchase &amp; Unlock Rewards</h4>
+            <p class="text-[10px] text-slate-500 dark:text-slate-300">Credits Referrer (+₹6 cash &amp; +15 pts) if referred, AND credits Buyer (+15 pts) after ₹12 Dua Section purchase.</p>
+            <select name="buyerUid" required class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold">
+              ${(state.allUsersAdmin || []).map(usr => `<option value="${esc(usr.uid)}">${esc(usr.name || 'User')} • ${esc(usr.displayUserId || generateDisplayUserId(usr.name, usr.uid))}${usr.referredBy ? ` (Ref: ${esc(usr.referredBy)})` : ''}</option>`).join('')}
+            </select>
+            <select name="courseId" required class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold">
+              ${state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.title)} (${esc(coursePriceNumericText(c))})</option>`).join('')}
+            </select>
+            <button type="submit" class="btn-buy-green w-full h-10 rounded-xl text-xs font-cinematic">Approve Purchase &amp; Unlock Rewards</button>
+          </form>
+
           <div class="space-y-2.5">
-            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.refTabTitle)} (${(state.referrals || []).length})</h4>
-            ${(state.referrals || []).length ? (state.referrals || []).map(r => {
-              const referrer = (state.allUsersAdmin || []).find(usr => usr.referralCode && usr.referralCode.toUpperCase() === String(r.referralCode || '').toUpperCase());
-              const approved = r.status === 'APPROVED';
-              return `
-                <div class="glow-card p-4 rounded-2xl space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-sm font-bold truncate">${esc(r.referredName || 'Student')}</p>
-                      <p class="text-[11px] text-slate-500 dark:text-slate-300">Code: <span class="font-mono font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(r.referralCode)}</span></p>
-                      <p class="text-[11px] text-slate-500 dark:text-slate-400">Referrer: <strong>${esc(referrer ? referrer.name : 'Not found')}</strong></p>
+            <h4 class="text-sm font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(tr.refTabTitle)} (${(state.referrals || []).filter(r => r.status === 'APPROVED' || r.paidPurchaseConfirmed === true).length})</h4>
+            ${(() => {
+              const paidRefs = (state.referrals || []).filter(r => r.status === 'APPROVED' || r.paidPurchaseConfirmed === true);
+              return paidRefs.length ? paidRefs.map(r => {
+                const referrer = (state.allUsersAdmin || []).find(usr => usr.referralCode && usr.referralCode.toUpperCase() === String(r.referralCode || '').toUpperCase());
+                const approved = r.status === 'APPROVED';
+                return `
+                  <div class="glow-card p-4 rounded-2xl space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${esc(r.referredName || 'Student')}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-300">Code: <span class="font-mono font-bold text-[#16a34a] dark:text-[#22c55e]">${esc(r.referralCode)}</span></p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Referrer: <strong>${esc(referrer ? referrer.name : 'Not found')}</strong></p>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${approved ? 'bg-[#16a34a]/20 text-[#22c55e] border-[#22c55e]/40' : 'bg-amber-500/15 text-amber-400 border-amber-500/40'}">${approved ? esc(tr.refApprovedBadge) : 'PAID PENDING'}</span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${approved ? 'bg-[#16a34a]/20 text-[#22c55e] border-[#22c55e]/40' : 'bg-amber-500/15 text-amber-400 border-amber-500/40'}">${approved ? esc(tr.refApprovedBadge) : 'PENDING'}</span>
-                  </div>
-                  ${!approved && referrer ? `
-                    <button onclick="approveReferral('${esc(r.id)}','${esc(referrer.uid)}')" class="btn-buy-green w-full h-10 rounded-xl text-xs">${esc(tr.refApproveBtn)} + ₹6 Cash</button>` : ''}
-                </div>`;
-            }).join('') : `<div class="glow-card p-6 rounded-2xl text-center text-xs text-slate-500">${esc(tr.noReferralsYet)}</div>`}
+                    ${!approved && referrer ? `
+                      <button onclick="approveReferral('${esc(r.id)}','${esc(referrer.uid)}','${esc(r.referredUid || '')}','${esc(r.courseId || '')}')" class="btn-buy-green w-full h-10 rounded-xl text-xs">${esc(tr.refApproveBtn)} + ₹6 Cash</button>` : ''}
+                  </div>`;
+              }).join('') : `<div class="glow-card p-6 rounded-2xl text-center text-xs text-slate-500">No approved paid referrals yet. Sign-up-only accounts never show pending rewards.</div>`;
+            })()}
           </div>
 
           <div class="space-y-2.5">
@@ -4874,6 +5056,7 @@ function renderAdmin() {
               <form onsubmit="event.preventDefault();adminUpdateWalletPoints('${esc(usr.uid)}',this.pts.value);" class="glow-card p-3.5 rounded-2xl flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <p class="text-xs font-bold truncate">${esc(usr.name || 'User')}</p>
+                  <p class="text-[10px] font-mono font-bold text-gold truncate">${esc(usr.displayUserId || generateDisplayUserId(usr.name, usr.uid))}</p>
                   <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(usr.referralCode || '')} • Cash: ₹${Number(usr.cashBalance || 0)}</p>
                 </div>
                 <input name="pts" type="number" min="0" value="${Number(usr.walletPoints || 0)}" class="w-20 h-9 px-2 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs font-bold text-center" />
@@ -4936,21 +5119,48 @@ function renderFounderAbout() {
       </div>
 
       <!-- Student Help & Support WhatsApp Card -->
-      <div class="glow-card glow-emerald p-5 rounded-2xl space-y-3 text-center">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#25D366]/15 border border-[#25D366]/45 flex items-center justify-center text-2xl">
-          💬
-        </div>
-        <h3 class="text-base font-bold">${esc(tr.helpSupportTitle)}</h3>
-        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.helpSupportBody)}</p>
-        <a href="${WHATSAPP_SUPPORT_URL}" target="_blank" rel="noopener noreferrer"
-           class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-sm flex items-center justify-center gap-2.5 glow-whatsapp transition active:scale-[0.99]">
-          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
-          </svg>
-          <span>${esc(tr.helpSupportBtn)}</span>
-        </a>
-        <p class="text-[11px] font-mono text-emerald-500 dark:text-emerald-300">+91 7361904475</p>
-      </div>
+      ${(() => {
+        const sl = state.socialLinks || {};
+        const waHref = resolveWhatsAppHref(sl.whatsapp);
+        const safeEmail = normalizeEmailAddress(sl.email);
+        const socialEntries = [
+          { key: 'youtube', label: 'YouTube', icon: '▶️', href: sanitizeExternalUrl(sl.youtube), cls: 'border-red-500/45 text-red-500 dark:text-red-400 bg-red-500/10' },
+          { key: 'instagram', label: 'Instagram', icon: '📸', href: sanitizeExternalUrl(sl.instagram), cls: 'border-pink-500/45 text-pink-500 dark:text-pink-400 bg-pink-500/10' },
+          { key: 'facebook', label: 'Facebook', icon: '📘', href: sanitizeExternalUrl(sl.facebook), cls: 'border-blue-500/45 text-blue-500 dark:text-blue-400 bg-blue-500/10' },
+          { key: 'telegram', label: 'Telegram', icon: '✈️', href: sanitizeExternalUrl(sl.telegram), cls: 'border-sky-500/45 text-sky-500 dark:text-sky-400 bg-sky-500/10' },
+          { key: 'whatsapp', label: 'WhatsApp', icon: '💬', href: waHref, cls: 'border-[#22c55e]/55 text-[#16a34a] dark:text-[#22c55e] bg-[#16a34a]/10' },
+          { key: 'twitter', label: 'X / Twitter', icon: '𝕏', href: sanitizeExternalUrl(sl.twitter), cls: 'border-slate-400/50 text-slate-700 dark:text-slate-200 bg-slate-500/10' },
+          { key: 'email', label: 'Email', icon: '✉️', href: safeEmail ? `mailto:${safeEmail}` : '', cls: 'border-gold/55 text-gold bg-gold/10' }
+        ].filter(item => Boolean(item.href));
+        const customWaDisplay = String(sl.whatsapp || '').trim();
+        return `
+        <div class="glow-card glow-emerald p-5 rounded-2xl space-y-3 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-[#25D366]/15 border border-[#25D366]/45 flex items-center justify-center text-2xl">
+            💬
+          </div>
+          <h3 class="text-base font-bold">${esc(tr.helpSupportTitle)}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(tr.helpSupportBody)}</p>
+          <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer"
+             class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052E16] font-extrabold text-sm flex items-center justify-center gap-2.5 glow-whatsapp transition active:scale-[0.99]">
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+            </svg>
+            <span>${esc(tr.helpSupportBtn)}</span>
+          </a>
+          <p class="text-[11px] font-mono text-emerald-500 dark:text-emerald-300">${esc(customWaDisplay && !/^https?:\/\//i.test(customWaDisplay) ? customWaDisplay : '+91 7361904475')}</p>
+          ${socialEntries.length ? `
+            <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Connect With Us</p>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                ${socialEntries.map(s => `
+                  <a href="${esc(s.href)}" ${s.key === 'email' ? '' : 'target="_blank" rel="noopener noreferrer"'}
+                     class="min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${s.cls}">
+                    <span>${s.icon}</span><span>${esc(s.label)}</span>
+                  </a>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>`;
+      })()}
 
       <!-- Compact Expandable FAQ Section (Hindi/English/Urdu/Arabic matched) -->
       <div class="glow-card p-4 rounded-2xl space-y-2.5">
@@ -5186,13 +5396,13 @@ function renderPaymentScreen() {
   const freeCourse = isCourseFree(c);
   const baseAmt = typeof c.priceAmount === 'number' ? c.priceAmount : (parseInt(String(priceWa).replace(/[^0-9]/g, ''), 10) || 0);
   const u = state.sessionUser;
-  const hasRefCode = Boolean(u && u.referredBy);
   const walletPts = Number(u?.walletPoints || 0);
-  const refDisc = (!freeCourse && hasRefCode && checkoutApplyRefDiscount) ? Math.min(15, baseAmt) : 0;
-  const walletDisc = (!freeCourse && walletPts > 0 && checkoutUseWalletPoints) ? Math.min(walletPts, Math.max(0, baseAmt - refDisc)) : 0;
-  const finalAmt = Math.max(0, baseAmt - refDisc - walletDisc);
+  // Strict Rule: NO discount / wallet points allowed on ₹12 Dua Section or any course priced < ₹100
+  const discountEligible = !freeCourse && c.id !== 'course_dua_section' && baseAmt >= 100;
+  const refDisc = 0;
+  const walletDisc = (discountEligible && walletPts > 0 && checkoutUseWalletPoints) ? Math.min(walletPts, Math.max(0, baseAmt)) : 0;
+  const finalAmt = Math.max(0, baseAmt - walletDisc);
   const discountNotes = [];
-  if (refDisc > 0) discountNotes.push(`Referral Code: ${u.referredBy} (-₹${refDisc})`);
   if (walletDisc > 0) discountNotes.push(`Wallet Redeemed: ${walletDisc} pts (-₹${walletDisc})`);
   const finalPriceWa = freeCourse ? priceWa : (discountNotes.length ? `₹${finalAmt}` : priceWa);
   const waHref = buildPaymentWhatsAppUrl(c.title, finalPriceWa, discountNotes.length ? `[${discountNotes.join(', ')}]` : '');
@@ -5228,24 +5438,21 @@ function renderPaymentScreen() {
         </div>
       </div>
 
-      ${!freeCourse && (hasRefCode || walletPts > 0) ? `
+      ${!freeCourse && !discountEligible ? `
+        <div class="glow-card glow-emerald p-3.5 rounded-2xl text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <strong class="text-[#16a34a] dark:text-[#22c55e]">Full Payment Required (${esc(priceDisplay)}):</strong> No discount or wallet points can be applied on courses priced below ₹100.
+          ${c.id === 'course_dua_section' ? ' After Admin verifies your ₹12 purchase, you automatically earn <strong>15 Points (₹15)</strong> discount usable on your next course priced ₹100 or above!' : ''}
+        </div>` : ''}
+
+      ${discountEligible && walletPts > 0 ? `
         <div class="glow-card glow-emerald p-4 rounded-2xl space-y-2.5">
-          ${hasRefCode ? `
-            <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
-              <span class="flex items-center gap-2">
-                <input type="checkbox" ${checkoutApplyRefDiscount ? 'checked' : ''} onchange="checkoutApplyRefDiscount=this.checked;render();" class="w-4 h-4 accent-[#16a34a]" />
-                <span>${esc(tr.applyRefDiscount)}</span>
-              </span>
-              <span class="text-[#16a34a] dark:text-[#22c55e]">-₹15</span>
-            </label>` : ''}
-          ${walletPts > 0 ? `
-            <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
-              <span class="flex items-center gap-2">
-                <input type="checkbox" ${checkoutUseWalletPoints ? 'checked' : ''} onchange="checkoutUseWalletPoints=this.checked;render();" class="w-4 h-4 accent-[#16a34a]" />
-                <span>${esc(tr.useWalletPoints)} (${walletPts} pts)</span>
-              </span>
-              <span class="text-[#16a34a] dark:text-[#22c55e]">-₹${Math.min(walletPts, Math.max(0, baseAmt - refDisc))}</span>
-            </label>` : ''}
+          <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" ${checkoutUseWalletPoints ? 'checked' : ''} onchange="checkoutUseWalletPoints=this.checked;render();" class="w-4 h-4 accent-[#16a34a]" />
+              <span>${esc(tr.useWalletPoints)} (${walletPts} pts)</span>
+            </span>
+            <span class="text-[#16a34a] dark:text-[#22c55e]">-₹${Math.min(walletPts, Math.max(0, baseAmt))}</span>
+          </label>
           ${discountNotes.length ? `
             <div class="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs font-extrabold">
               <span>${esc(tr.finalPayableLabel)}</span>
@@ -5365,7 +5572,7 @@ function renderPaymentScreen() {
 function renderProfile() {
   const tr = t();
   const u = state.sessionUser;
-  const uid = u?.uid || 'GUEST';
+  const uid = u?.displayUserId || (u ? generateDisplayUserId(u.name, u.uid) : 'GUEST');
   const name = u?.name || tr.guestName;
   const email = u?.email || tr.demoAccountSavedNote;
   const displayRole = roleLabel(isTeacherApproved(u) && !isAdmin() ? 'teacher' : (u?.role || 'guest'));
@@ -5899,6 +6106,42 @@ async function adminSaveCourseDetails(courseId, form) {
   notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
+async function adminAssignCourseVideo(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const courseId = String(form.courseId?.value || '').trim();
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return toast('Please select a valid course.', true);
+  const rawUrl = String(form.videoUrl?.value || '').trim();
+  const videoId = rawUrl ? extractYouTubeId(rawUrl) : '';
+  const directOk = rawUrl ? isDirectVideoUrl(rawUrl) : false;
+  if (!rawUrl || (!videoId && !directOk)) {
+    return toast('Enter a valid Unlisted YouTube or direct .mp4 URL.', true);
+  }
+  const catId = String(form.categoryId?.value || '').trim() || c.categoryId;
+  const cat = state.categories.find(x => x.id === catId);
+  const teacherName = String(form.teacherName?.value || '').trim() || c.teacher || 'Ragib Rehan';
+  const patch = {
+    categoryId: catId,
+    categoryName: cat ? cat.name : (c.categoryName || ''),
+    teacher: teacherName,
+    videoUrl: rawUrl,
+    youtubeUrl: videoId ? rawUrl : '',
+    youtubeVideoId: videoId || '',
+    thumbnailUrl: videoId ? ytThumbUrl(videoId) : (c.thumbnailUrl || ''),
+    status: 'PUBLISHED',
+    halalApproved: true,
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('courses', courseId, patch);
+  if (res.ok) {
+    Object.assign(c, patch);
+    addAudit('ADMIN_VIDEO_ASSIGNED', `${c.title} • ${teacherName}`);
+    form.videoUrl.value = '';
+    render();
+  }
+  notifyCloudSaveResult(res, 'Video link published to Cloud successfully');
+}
+
 async function seedCoreCoursesToCloud() {
   if (!isAdmin()) return toast('Admin access required.', true);
   const starter = [...DEFAULT_COURSES, ...STARTER_EXTRA_COURSES];
@@ -6035,6 +6278,39 @@ async function saveLiveClass(form) {
   notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
+async function saveSocialLinks(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const rawEmail = String(form.email?.value || '').trim();
+  if (rawEmail && !normalizeEmailAddress(rawEmail)) {
+    return toast('Please enter a valid email address.', true);
+  }
+  const payload = {
+    youtube: sanitizeExternalUrl(form.youtube?.value || ''),
+    instagram: sanitizeExternalUrl(form.instagram?.value || ''),
+    facebook: sanitizeExternalUrl(form.facebook?.value || ''),
+    telegram: sanitizeExternalUrl(form.telegram?.value || ''),
+    whatsapp: String(form.whatsapp?.value || '').trim(),
+    twitter: sanitizeExternalUrl(form.twitter?.value || ''),
+    email: normalizeEmailAddress(rawEmail),
+    updatedBy: state.sessionUser?.uid || ''
+  };
+  const res = await writeCloudDoc('settings', 'socialLinks', payload);
+  if (res.ok) {
+    state.socialLinks = {
+      youtube: payload.youtube,
+      instagram: payload.instagram,
+      facebook: payload.facebook,
+      telegram: payload.telegram,
+      whatsapp: payload.whatsapp,
+      twitter: payload.twitter,
+      email: payload.email
+    };
+    addAudit('SOCIAL_LINKS_UPDATED', 'Updated social & help center links');
+    render();
+  }
+  notifyCloudSaveResult(res, 'Social & Help links saved to Cloud');
+}
+
 async function saveTopBanner(form) {
   if (!isAdmin()) return toast('Admin access required.', true);
   const banner = {
@@ -6112,7 +6388,7 @@ async function saveTopLearner(form) {
   notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
-async function approveReferral(referralId, referrerUid) {
+async function approveReferral(referralId, referrerUid, buyerUid = '', purchasedCourseId = '') {
   if (!isAdmin()) return toast('Admin access required.', true);
   if (!referrerUid) return toast('Referrer not found.', true);
   const fb = await getFirebaseBundle();
@@ -6120,7 +6396,7 @@ async function approveReferral(referralId, referrerUid) {
   try {
     const refRef = fb.fsMod.doc(fb.db, 'referrals', referralId);
     const refSnap = await fb.fsMod.getDoc(refRef);
-    if (!refSnap.exists() || refSnap.data()?.status === 'APPROVED') {
+    if (refSnap.exists() && refSnap.data()?.status === 'APPROVED') {
       return toast('Referral already approved.');
     }
     await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', referrerUid), {
@@ -6128,15 +6404,86 @@ async function approveReferral(referralId, referrerUid) {
       cashBalance: fb.fsMod.increment(6),
       updatedAt: new Date().toISOString()
     });
+    // Strict Dua Section Bonus: credit Buyer +15 pts (usable on next course priced ₹100+) after ₹12 purchase
+    if (buyerUid && purchasedCourseId === 'course_dua_section') {
+      await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', buyerUid), {
+        walletPoints: fb.fsMod.increment(15),
+        updatedAt: new Date().toISOString()
+      });
+    }
     await fb.fsMod.setDoc(refRef, {
       status: 'APPROVED',
+      paidPurchaseConfirmed: true,
+      courseId: purchasedCourseId || '',
+      referredUid: buyerUid || '',
       approvedBy: state.sessionUser?.uid || '',
       approvedAt: fb.fsMod.serverTimestamp()
     }, { merge: true });
     addAudit('REFERRAL_APPROVED', `+15 pts & +₹6 cash to ${referrerUid}`);
-    toast('Approved! +15 pts & +₹6 cash balance added.');
+    toast('Approved! +15 pts & +₹6 cash added to referrer' + (buyerUid && purchasedCourseId === 'course_dua_section' ? ' (+15 pts bonus to buyer).' : '.'));
   } catch (err) {
     toast(`Cloud save failed: ${err?.message || 'Failed to approve referral.'}`, true);
+  }
+}
+
+async function adminApprovePaidPurchaseReferral(form) {
+  if (!isAdmin()) return toast('Admin access required.', true);
+  const buyerUid = String(form.buyerUid?.value || '').trim();
+  const courseId = String(form.courseId?.value || '').trim();
+  const buyer = (state.allUsersAdmin || []).find(usr => usr.uid === buyerUid);
+  if (!buyer) return toast('Buyer not found.', true);
+  const fb = await getFirebaseBundle();
+  if (!fb) return toast('Firebase unavailable.', true);
+  try {
+    const isDuaBonus = courseId === 'course_dua_section';
+    const referrer = buyer.referredBy
+      ? (state.allUsersAdmin || []).find(usr => usr.referralCode && usr.referralCode.toUpperCase() === String(buyer.referredBy).toUpperCase())
+      : null;
+
+    let unlockedParts = [];
+    if (referrer && referrer.uid !== buyer.uid) {
+      const refRef = fb.fsMod.doc(fb.db, 'referrals', buyer.uid);
+      const refSnap = await fb.fsMod.getDoc(refRef);
+      if (!refSnap.exists() || refSnap.data()?.status !== 'APPROVED') {
+        await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', referrer.uid), {
+          walletPoints: fb.fsMod.increment(15),
+          cashBalance: fb.fsMod.increment(6),
+          updatedAt: new Date().toISOString()
+        });
+        await fb.fsMod.setDoc(refRef, {
+          referredUid: buyer.uid,
+          referredName: buyer.name || 'Student',
+          referralCode: buyer.referredBy,
+          courseId,
+          paidPurchaseConfirmed: true,
+          status: 'APPROVED',
+          rewardPoints: 15,
+          rewardCash: 6,
+          approvedBy: state.sessionUser?.uid || '',
+          approvedAt: fb.fsMod.serverTimestamp()
+        }, { merge: true });
+        unlockedParts.push(`Referrer ${referrer.name || ''} (+₹6 cash & +15 pts)`);
+      }
+    }
+    if (isDuaBonus) {
+      const bonusRef = fb.fsMod.doc(fb.db, 'users', buyer.uid);
+      const buyerSnap = await fb.fsMod.getDoc(bonusRef);
+      if (!buyerSnap.exists() || !buyerSnap.data()?.duaPurchaseBonusCredited) {
+        await fb.fsMod.updateDoc(bonusRef, {
+          walletPoints: fb.fsMod.increment(15),
+          duaPurchaseBonusCredited: true,
+          updatedAt: new Date().toISOString()
+        });
+        unlockedParts.push(`Buyer ${buyer.name || ''} (+15 pts Dua bonus)`);
+      }
+    }
+    if (!unlockedParts.length) {
+      return toast('Purchase already credited or no referrer/Dua bonus applies.');
+    }
+    addAudit('PAID_PURCHASE_APPROVED', unlockedParts.join(' • '));
+    toast(`Unlocked: ${unlockedParts.join(' • ')}`);
+  } catch (err) {
+    toast(`Cloud save failed: ${err?.message || 'Failed to approve purchase.'}`, true);
   }
 }
 
@@ -6241,12 +6588,14 @@ async function deleteCloudMessage(id) {
 async function updateUserProfile(form) {
   if (!state.sessionUser) return;
   state.sessionUser.name = form.name.value.trim() || state.sessionUser.name;
+  state.sessionUser.displayUserId = generateDisplayUserId(state.sessionUser.name, state.sessionUser.uid);
   state.sessionUser.phone = form.phone.value.trim();
   state.sessionUser.bio = form.bio.value.trim();
   saveState();
-  // Sync basic profile fields ONLY (never overwrite role from client)
+  // Sync basic profile fields + clean displayUserId (never overwrite role from client)
   await syncDocToFirestore('users', state.sessionUser.uid, {
     uid: state.sessionUser.uid,
+    displayUserId: state.sessionUser.displayUserId,
     name: state.sessionUser.name,
     phone: state.sessionUser.phone,
     bio: state.sessionUser.bio
@@ -6295,10 +6644,12 @@ function render() {
   const navItems = [
     ['home', '🏠', tr.navHome],
     ['learn', '📚', tr.navLearn],
-    ['kids', '🧸', tr.navKids],
     ['founder', '✨', tr.navAbout],
     ['profile', '👤', tr.navProfile],
   ];
+  if (isAdmin()) {
+    navItems.push(['admin', '🛡️', tr.adminRole]);
+  }
 
   root.innerHTML = `
     <div class="w-full min-h-[100dvh] flex flex-col max-w-lg mx-auto relative app-shell-bg shadow-2xl">
@@ -6325,11 +6676,11 @@ function render() {
       <!-- Main Scrolling Content -->
       <main class="flex-1 w-full main-scroll-pad">${pageHtml}</main>
 
-      <!-- Fixed Bottom Glass Navigation -->
+      <!-- Fixed Bottom Glass Navigation (4 tabs for Students/Guests/Teachers, 5th Admin tab for Admin ONLY) -->
       <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 safe-bottom ${state.darkMode ? 'glass-dark border-white/10' : 'glass-light border-slate-200/80'} border-t">
-        <div class="grid grid-cols-5 px-1 pt-1.5">
+        <div class="grid ${navItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} px-1 pt-1.5">
           ${navItems.map(([id, icon, lbl]) => {
-            const active = route === id || (id==='home' && route==='ai') || (id==='learn' && (route==='course' || route==='payment')) || (id==='profile' && ['become_teacher','teacher','admin'].includes(route));
+            const active = route === id || (id==='home' && route==='ai') || (id==='learn' && (route==='course' || route==='payment')) || (id==='profile' && ['become_teacher','teacher'].includes(route));
             return `
               <button onclick="navigate('${id}')" class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'text-gold' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-lg leading-none ${active ? 'drop-shadow-[0_0_8px_rgba(212,175,55,0.75)]' : ''}">${icon}</span>
