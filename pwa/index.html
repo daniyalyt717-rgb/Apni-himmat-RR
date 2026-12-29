@@ -693,7 +693,15 @@ const I18N = {
     welcome: 'Welcome Back',
     guestName: 'Learner',
     navHome: 'Home',
-    navLearn: 'Courses',
+    navLearn: 'My Courses',
+    myCoursesEmptyMsg: 'You have not purchased any course yet',
+    exploreCoursesBtn: 'Explore Courses',
+    allCoursesGridTitle: 'All Courses & Combos',
+    allCoursesGridSub: 'Tap any course to open or buy directly — combos & single courses',
+    openCourseBtn: 'Open Course',
+    lessonsEditorLabel: 'Lessons / Video Links (Unlimited)',
+    addLessonBtn: '+ Add Lesson / Video Link',
+    priceAskLabel: 'Set Price',
     navStudy: 'My Study',
     navAbout: 'About',
     navProfile: 'Profile',
@@ -992,7 +1000,15 @@ const I18N = {
     welcome: 'स्वागत है',
     guestName: 'शिक्षार्थी',
     navHome: 'होम',
-    navLearn: 'कोर्स',
+    navLearn: 'मेरे कोर्स',
+    myCoursesEmptyMsg: 'आपने अभी कोई कोर्स नहीं लिया है',
+    exploreCoursesBtn: 'कोर्स देखें',
+    allCoursesGridTitle: 'सभी कोर्स और कॉम्बो',
+    allCoursesGridSub: 'किसी भी कोर्स पर टैप करें — तुरंत खोलें या खरीदें',
+    openCourseBtn: 'कोर्स खोलें',
+    lessonsEditorLabel: 'लेसन / वीडियो लिंक (असीमित)',
+    addLessonBtn: '+ नया लेसन / वीडियो लिंक जोड़ें',
+    priceAskLabel: 'कीमत देखें',
     navStudy: 'मेरी पढ़ाई',
     navAbout: 'परिचय',
     navProfile: 'प्रोफ़ाइल',
@@ -1291,7 +1307,15 @@ const I18N = {
     welcome: 'خوش آمدید',
     guestName: 'طالب علم',
     navHome: 'ہوم',
-    navLearn: 'کورسز',
+    navLearn: 'میرے کورسز',
+    myCoursesEmptyMsg: 'آپ نے ابھی تک کوئی کورس نہیں لیا ہے',
+    exploreCoursesBtn: 'کورسز دیکھیں',
+    allCoursesGridTitle: 'تمام کورسز اور کومبو',
+    allCoursesGridSub: 'کسی بھی کورس پر ٹیپ کریں — کھولیں یا خریدیں',
+    openCourseBtn: 'کورس کھولیں',
+    lessonsEditorLabel: 'لیسنز / ویڈیو لنکس (لامحدود)',
+    addLessonBtn: '+ نیا لیسن / ویڈیو لنک شامل کریں',
+    priceAskLabel: 'قیمت دیکھیں',
     navStudy: 'میری تعلیم',
     navAbout: 'تعارف',
     navProfile: 'پروفائل',
@@ -1590,7 +1614,15 @@ const I18N = {
     welcome: 'أهلاً بعودتك',
     guestName: 'متعلّم',
     navHome: 'الرئيسية',
-    navLearn: 'الدورات',
+    navLearn: 'دوراتي',
+    myCoursesEmptyMsg: 'لم تشترِ أي دورة بعد',
+    exploreCoursesBtn: 'استكشاف الدورات',
+    allCoursesGridTitle: 'جميع الدورات والباقات',
+    allCoursesGridSub: 'اضغط على أي دورة للفتح أو الشراء المباشر',
+    openCourseBtn: 'فتح الدورة',
+    lessonsEditorLabel: 'الدروس / روابط الفيديو (غير محدودة)',
+    addLessonBtn: '+ إضافة درس / رابط فيديو',
+    priceAskLabel: 'عرض السعر',
     navStudy: 'دراستي',
     navAbout: 'حول التطبيق',
     navProfile: 'حسابي',
@@ -2127,9 +2159,7 @@ const DEFAULT_STATE = () => ({
   showAuthModalPage: false,
   categories: DEFAULT_CATEGORIES,
   courses: DEFAULT_COURSES,
-  enrollments: {
-    course_ai_flagship: { courseId: 'course_ai_flagship', completed: ['l_ai_1'], total: 3, pct: 33, cert: false },
-  },
+  enrollments: {},
   bookmarks: ['course_thumbnails'],
   notifications: [
     { id: 'n1', title: 'Welcome to Apni Himmat RR', body: 'Explore Hindi, Urdu, AI Master Class, Video Editing, and Thumbnail Editors.', type: 'SYSTEM', read: false },
@@ -2717,19 +2747,30 @@ function stopPlayer() {
   if (playTimer) { clearInterval(playTimer); playTimer = null; }
 }
 
+function scrollToHomeStorefront() {
+  if (route !== 'home') {
+    route = 'home';
+    render();
+    setTimeout(() => {
+      document.getElementById('homeStorefrontSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return;
+  }
+  document.getElementById('homeStorefrontSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function openCategorySection(catId) {
   const matches = state.courses.filter(c => c.status === 'PUBLISHED' && (catId === 'ALL' || c.categoryId === catId));
-  if (catId !== 'ALL' && matches.length === 1) {
+  if (catId !== 'ALL' && matches.length >= 1) {
     navigate('course', { courseId: matches[0].id });
     return;
   }
-  selectedCategory = catId;
-  route = 'learn';
-  render();
-  window.scrollTo(0, 0);
-  if (catId !== 'ALL' && matches.length === 0) {
-    toast(t().comingSoonMsg);
+  const anyMatch = state.courses.find(c => c.categoryId === catId);
+  if (anyMatch) {
+    navigate('course', { courseId: anyMatch.id });
+    return;
   }
+  scrollToHomeStorefront();
 }
 
 function openVideoModal(courseId) {
@@ -3308,6 +3349,10 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
       const firestoreRole = String(d.role || 'student').toLowerCase();
       const safeRole = firestoreRole === 'admin' ? 'admin' : (firestoreRole === 'teacher' ? 'teacher' : 'student');
       const resolvedName = d.name || desiredName;
+      const rawUnlocked = Array.isArray(d.unlockedCourses) ? d.unlockedCourses : [];
+      const rawPurchased = Array.isArray(d.purchasedCourses)
+        ? d.purchasedCourses
+        : (d.purchasedCourses && typeof d.purchasedCourses === 'object' ? Object.keys(d.purchasedCourses) : []);
       state.sessionUser = {
         uid: fbUser.uid,
         displayUserId: d.displayUserId || generateDisplayUserId(resolvedName, fbUser.uid),
@@ -3319,6 +3364,7 @@ async function syncSignedInUserProfile(fb, fbUser, fallbackName = '') {
         walletPoints: Number(d.walletPoints || 0),
         cashBalance: Number(d.cashBalance || 0),
         referredBy: String(d.referredBy || ''),
+        unlockedCourses: Array.from(new Set([...rawUnlocked, ...rawPurchased].filter(Boolean).map(String))),
         phone: d.phone || '',
         bio: d.bio || '',
         provider: fbUser.providerData?.[0]?.providerId || 'firebase'
@@ -3919,6 +3965,24 @@ function renderHome() {
         })()}
       </section>
 
+      <!-- Full Course Storefront Grid on Home (ALL Combos + Single Courses, Zero Dead/Coming-Soon Cards) -->
+      ${(() => {
+        const allItems = getOrderedStorefrontCourses();
+        return `
+        <section id="homeStorefrontSection" class="space-y-3">
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <h3 class="text-lg cinematic-title text-[#16a34a] dark:text-[#22c55e]">${esc(tr.allCoursesGridTitle)}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(tr.allCoursesGridSub)}</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#16a34a]/15 border border-[#22c55e]/40 text-[10px] font-extrabold text-[#16a34a] dark:text-[#22c55e] shrink-0">${allItems.length}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${allItems.map(c => storefrontCardHtml(c)).join('')}
+          </div>
+        </section>`;
+      })()}
+
       <!-- All-Access Combo Subscription Plans -->
       <section class="space-y-3">
         <div>
@@ -3967,7 +4031,7 @@ function renderHome() {
       <section class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-lg cinematic-title">${esc(tr.coreCategories)}</h3>
-          <button onclick="navigate('learn',{category:'ALL'})" class="text-xs font-bold text-gold">${esc(tr.seeAll)}</button>
+          <button onclick="scrollToHomeStorefront()" class="text-xs font-bold text-gold">${esc(tr.seeAll)}</button>
         </div>
         <div class="grid grid-cols-2 gap-3">
           ${coreCats.map(cat => `
@@ -3983,15 +4047,17 @@ function renderHome() {
       </section>
 
       <!-- Continue Learning -->
-      ${enrolledList.length ? `
+      ${(() => {
+        const myCourses = getUnlockedCoursesForUser();
+        if (!myCourses.length) return '';
+        return `
         <section class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">${esc(tr.continueLearning)}</h3>
-            <button onclick="navigate('my_learning')" class="text-xs font-bold text-gold">${esc(tr.viewAll)}</button>
+            <button onclick="navigate('learn')" class="text-xs font-bold text-gold">${esc(tr.viewAll)}</button>
           </div>
-          ${enrolledList.slice(0,2).map(enr => {
-            const c = state.courses.find(x => x.id === enr.courseId);
-            if (!c) return '';
+          ${myCourses.slice(0,2).map(c => {
+            const prog = getCourseProgress(c);
             return `
               <div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="app-card glow-card glow-emerald p-4 rounded-2xl cursor-pointer">
                 <div class="flex items-start justify-between gap-2">
@@ -3999,20 +4065,21 @@ function renderHome() {
                     <p class="text-[11px] font-bold text-gold">${esc(localizedCatNameById(c.categoryId, c.categoryName))}</p>
                     <h4 class="text-sm font-bold mt-0.5 truncate">${esc(c.title)}</h4>
                   </div>
-                  <span class="text-xs font-extrabold ${enr.pct>=100?'text-emerald-400':'text-gold'}">${enr.pct}%</span>
+                  <span class="text-xs font-extrabold ${prog.pct>=100?'text-emerald-400':'text-gold'}">${prog.pct}%</span>
                 </div>
                 <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                  <div class="h-full rounded-full bg-gradient-to-r from-royal-emerald to-emerald-400" style="width:${enr.pct}%"></div>
+                  <div class="h-full rounded-full bg-gradient-to-r from-royal-emerald to-emerald-400" style="width:${prog.pct}%"></div>
                 </div>
               </div>`;
           }).join('')}
-        </section>` : ''}
+        </section>`;
+      })()}
 
       <!-- Featured Courses -->
       <section class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-bold">${esc(tr.featuredCourses)}</h3>
-          <button onclick="navigate('learn',{category:'ALL'})" class="text-xs font-bold text-gold">${esc(tr.seeAll)}</button>
+          <button onclick="scrollToHomeStorefront()" class="text-xs font-bold text-gold">${esc(tr.seeAll)}</button>
         </div>
         ${pubCourses.slice(0,4).map(c => courseCardHtml(c)).join('')}
       </section>
@@ -4151,38 +4218,147 @@ function buildCoursesListMarkup(pub, tr) {
   return filtered.map(c => courseCardHtml(c)).join('');
 }
 
-function renderCourses() {
-  const tr = t();
-  const pub = state.courses.filter(c => c.status === 'PUBLISHED');
+function getCategoryIconForCourse(c) {
+  if (!c) return '📚';
+  if (c.id === 'course_all_access_1y' || c.id === 'course_all_access_4m') return '👑';
+  if (c.id === 'course_editing_creator_combo') return '🎬';
+  const cat = state.categories.find(x => x.id === c.categoryId);
+  return (cat && cat.icon) ? cat.icon : '📚';
+}
 
+function getOrderedStorefrontCourses() {
+  const all = Array.isArray(state.courses) ? [...state.courses] : [];
+  const order = [...COMBO_ORDER_IDS, ...INDIVIDUAL_COURSE_ORDER_IDS];
+  all.sort((a, b) => {
+    const ia = order.indexOf(a.id);
+    const ib = order.indexOf(b.id);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return String(a.title || '').localeCompare(String(b.title || ''));
+  });
+  return all;
+}
+
+function storefrontCardHtml(c) {
+  const tr = t();
+  const icon = getCategoryIconForCourse(c);
+  const hasPrice = typeof c.priceAmount === 'number' && c.priceAmount > 0;
+  const isFree = isCourseFree(c) && c.priceAmount === 0;
+  const priceTxt = hasPrice ? `₹${c.priceAmount}` : (isFree ? tr.freeLabel : (c.priceLabel && c.priceLabel !== 'Coming Soon / Admin Managed' ? c.priceLabel : tr.priceAskLabel));
+  const isCombo = COMBO_ORDER_IDS.includes(c.id);
+  const glowCls = isCombo ? 'glow-gold' : 'glow-emerald';
   return `
-    <div class="p-4 space-y-4 fade-in">
-      <div>
-        <h2 class="text-2xl font-serif font-bold">${esc(tr.navLearn)}</h2>
-        <p class="text-xs text-gold font-semibold">${esc(tr.halalApproved)}</p>
+    <div onclick="navigate('course',{courseId:'${esc(c.id)}'})"
+      class="app-card glow-card ${glowCls} p-3 rounded-2xl flex flex-col justify-between gap-2.5 cursor-pointer h-full">
+      <div class="space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="w-10 h-10 rounded-xl bg-[#16a34a]/15 border border-[#22c55e]/40 flex items-center justify-center text-xl shrink-0">
+            ${icon}
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-[#16a34a]/15 border border-[#22c55e]/45 text-[11px] font-extrabold font-cinematic text-[#16a34a] dark:text-[#22c55e] shrink-0">
+            ${esc(priceTxt)}
+          </span>
+        </div>
+        <h4 class="text-xs font-bold leading-snug line-clamp-2 min-h-[2.4em]">${esc(c.title)}</h4>
       </div>
-      <input type="search" value="${esc(courseSearch)}" oninput="courseSearch=this.value;updateCoursesListOnly();"
-        placeholder="${esc(tr.searchPlaceholder)}"
-        class="w-full h-12 px-4 rounded-2xl glow-card text-sm focus:outline-none focus:border-gold" />
-      <div class="flex gap-2 h-scroll-row pb-1">
-        <button onclick="selectedCategory='ALL';render();" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${selectedCategory==='ALL'?'bg-gold text-navy border-gold shadow-md':'glow-card'}">${esc(tr.all)}</button>
-        ${state.categories.filter(c=>c.enabled).map(cat => `
-          <button onclick="openCategorySection('${esc(cat.id)}')" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${selectedCategory===cat.id?'bg-gold text-navy border-gold shadow-md':'glow-card'}">
-            ${cat.icon} ${esc(catLabel(cat))}
-          </button>`).join('')}
-      </div>
-      <div id="coursesListMount" class="space-y-4">
-        ${buildCoursesListMarkup(pub, tr)}
-      </div>
+      <button type="button" onclick="event.stopPropagation();openPaymentPage('${esc(c.id)}');"
+        class="btn-buy-green w-full min-h-[38px] rounded-xl text-[11px] font-cinematic active:scale-95">
+        ${esc(tr.buyNow)}
+      </button>
     </div>`;
 }
 
-function updateCoursesListOnly() {
-  const mount = document.getElementById('coursesListMount');
-  if (!mount) return render();
+function getUnlockedCourseIds() {
+  const u = state.sessionUser;
+  if (!u || !u.uid) return [];
+  const raw = Array.isArray(u.unlockedCourses) ? u.unlockedCourses : [];
+  if (!raw.length) return [];
+  const set = new Set(raw);
+  // Combo pass expansion
+  if (set.has('course_all_access_1y') || set.has('course_all_access_4m')) {
+    (state.courses || []).forEach(c => set.add(c.id));
+  }
+  if (set.has('course_deeni_urdu_combo')) {
+    ['course_noorani_qaida', 'course_nazra', 'course_tariqa_namaz', 'course_urdu_adab', 'course_dua_section'].forEach(id => set.add(id));
+  }
+  if (set.has('course_editing_creator_combo')) {
+    ['course_video_editing', 'course_thumbnails'].forEach(id => set.add(id));
+  }
+  return Array.from(set);
+}
+
+function getUnlockedCoursesForUser() {
+  const ids = new Set(getUnlockedCourseIds());
+  if (!ids.size) return [];
+  return getOrderedStorefrontCourses().filter(c => ids.has(c.id));
+}
+
+function renderMyCourses() {
   const tr = t();
-  const pub = state.courses.filter(c => c.status === 'PUBLISHED');
-  mount.innerHTML = buildCoursesListMarkup(pub, tr);
+  const myCourses = getUnlockedCoursesForUser();
+
+  return `
+    <div class="p-4 space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-serif font-bold">${esc(tr.navLearn)}</h2>
+          <p class="text-xs text-gold font-semibold">${esc(tr.halalApproved)}</p>
+        </div>
+        ${myCourses.length ? `<span class="px-2.5 py-1 rounded-full bg-[#16a34a]/15 border border-[#22c55e]/45 text-[11px] font-extrabold text-[#16a34a] dark:text-[#22c55e]">${myCourses.length}</span>` : ''}
+      </div>
+
+      ${myCourses.length ? `
+        <div class="space-y-3.5">
+          ${myCourses.map(c => {
+            const prog = getCourseProgress(c);
+            const icon = getCategoryIconForCourse(c);
+            const lessonCount = Array.isArray(c.lessons) ? c.lessons.length : 0;
+            return `
+              <div onclick="navigate('course',{courseId:'${esc(c.id)}'})" class="app-card glow-card glow-emerald p-4 rounded-2xl space-y-3 cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-[#16a34a]/15 border border-[#22c55e]/45 flex items-center justify-center text-2xl shrink-0">${icon}</div>
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-flex px-2 py-0.5 rounded-full bg-[#16a34a]/15 text-[#16a34a] dark:text-[#22c55e] text-[9px] font-extrabold uppercase">Unlocked</span>
+                    <h4 class="text-sm font-bold leading-snug mt-0.5">${esc(c.title)}</h4>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(c.teacher || 'Ragib Rehan')}${lessonCount ? ` • ${lessonCount} ${esc(tr.allLessons)}` : ''}</p>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[10px] font-bold">
+                    <span class="text-[#16a34a] dark:text-[#22c55e]">${prog.pct}% ${esc(tr.completedPctSuffix)}</span>
+                    <span class="text-slate-400">${prog.doneCount}/${prog.total}</span>
+                  </div>
+                  <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${prog.pct}%;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
+                  </div>
+                </div>
+                <button type="button" onclick="event.stopPropagation();navigate('course',{courseId:'${esc(c.id)}'});"
+                  class="btn-buy-green w-full h-10 rounded-xl text-xs font-cinematic active:scale-[0.99]">
+                  ▶ ${esc(tr.openCourseBtn)}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="glow-card glow-emerald p-8 rounded-3xl text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-[#16a34a]/15 border border-[#22c55e]/45 flex items-center justify-center text-3xl">📚</div>
+          <p class="text-base font-bold leading-snug">${esc(tr.myCoursesEmptyMsg)}</p>
+          <button type="button" onclick="navigate('home')"
+            class="btn-buy-green w-full h-12 rounded-2xl text-sm font-cinematic active:scale-[0.99]">
+            ${esc(tr.exploreCoursesBtn)}
+          </button>
+        </div>
+      `}
+    </div>`;
+}
+
+function renderCourses() {
+  return renderMyCourses();
+}
+
+function updateCoursesListOnly() {
+  return render();
 }
 
 function renderCourseDetail() {
@@ -4191,19 +4367,19 @@ function renderCourseDetail() {
   if (!c) return '';
   const lessons = c.lessons || [];
   const lesson = lessons[selectedLessonIdx] || lessons[0];
-  const enr = state.enrollments[c.id];
+  const enr = getUnlockedCourseIds().includes(c.id) || Boolean(state.enrollments[c.id]);
   const prog = getCourseProgress(c);
   const completed = prog.completedIds;
   const qaList = state.qa[c.id] || [];
-  const rawCourseVideo = c.videoUrl || c.youtubeUrl || c.youtubeVideoId || '';
-  const coursePlayerHtml = renderCleanVideoPlayerHtml(rawCourseVideo, c.title, false);
+  const rawCourseVideo = (lesson && (lesson.videoUrl || lesson.youtubeUrl || lesson.youtubeVideoId)) || c.videoUrl || c.youtubeUrl || c.youtubeVideoId || '';
+  const coursePlayerHtml = renderCleanVideoPlayerHtml(rawCourseVideo, (lesson && lesson.title) ? lesson.title : c.title, false);
   const activeLessonId = lesson ? lesson.id : 'video_main';
   const activeDone = completed.includes(activeLessonId);
 
   return `
     <div class="p-4 space-y-4 fade-in">
       <div class="flex items-center justify-between">
-        <button onclick="stopPlayer();navigate('learn');" class="text-sm font-bold text-gold">← ${esc(tr.back)}</button>
+        <button onclick="stopPlayer();navigate('home');" class="text-sm font-bold text-gold">← ${esc(tr.back)}</button>
         <button onclick="toggleBookmark('${esc(c.id)}')" class="text-xs font-bold px-3.5 py-2 rounded-xl glow-card border border-gold/40">
           ${state.bookmarks.includes(c.id) ? `★ ${esc(tr.saved)}` : `☆ ${esc(tr.save)}`}
         </button>
@@ -4783,7 +4959,34 @@ function renderAdmin() {
                   <input name="isFree" type="checkbox" ${isCourseFree(c) ? 'checked' : ''} class="w-4 h-4 accent-[#16a34a]" />
                   <span>${esc(tr.freeToggleLabel)}</span>
                 </label>
-                <input name="videoUrl" value="${esc(c.videoUrl || c.youtubeUrl || '')}" placeholder="Unlisted YouTube or direct .mp4 URL" class="w-full h-9 px-2.5 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+                <input name="videoUrl" value="${esc(c.videoUrl || c.youtubeUrl || '')}" placeholder="Main / Intro Video URL (YouTube or .mp4)" class="w-full h-9 px-2.5 rounded-lg bg-slate-100 dark:bg-navy border border-slate-300 dark:border-white/15 text-xs" />
+
+                <!-- Unlimited Lessons / Video Links Array Editor (lessons: [{ title, videoUrl }]) -->
+                <div class="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-bold text-gold uppercase tracking-wider">🎥 ${esc(tr.lessonsEditorLabel)} (${(c.lessons || []).length})</p>
+                  </div>
+                  <div id="lessonsEditor_${esc(c.id)}" class="space-y-2">
+                    ${(c.lessons || []).map((l, idx) => `
+                      <div data-lesson-row class="p-2 rounded-xl bg-slate-100/80 dark:bg-navy/80 border border-slate-200 dark:border-white/15 space-y-1.5">
+                        <input type="hidden" data-lesson-id value="${esc(l.id || `les_${idx + 1}`)}" />
+                        <input type="hidden" data-lesson-dur value="${esc(l.dur || '')}" />
+                        <input type="hidden" data-lesson-notes value="${esc(l.notes || '')}" />
+                        <input type="hidden" data-lesson-pdf value="${esc(l.pdf || '')}" />
+                        <div class="flex items-center gap-1.5">
+                          <input data-lesson-title value="${esc(l.title || '')}" placeholder="Lesson ${idx + 1} Title" class="flex-1 h-8 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/15 text-xs font-semibold" />
+                          <button type="button" onclick="this.closest('[data-lesson-row]').remove()" aria-label="Remove lesson"
+                            class="w-8 h-8 rounded-lg bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold shrink-0">✕</button>
+                        </div>
+                        <input data-lesson-url value="${esc(l.videoUrl || l.youtubeUrl || '')}" placeholder="Unlisted YouTube or direct .mp4 URL" class="w-full h-8 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/15 text-[11px]" />
+                      </div>`).join('')}
+                  </div>
+                  <button type="button" onclick="addLessonEditorRow('${esc(c.id)}')"
+                    class="w-full h-9 rounded-lg border border-dashed border-[#22c55e]/70 bg-[#16a34a]/10 text-[#16a34a] dark:text-[#22c55e] text-[11px] font-extrabold hover:bg-[#16a34a]/20 transition">
+                    ${esc(tr.addLessonBtn)}
+                  </button>
+                </div>
+
                 <button type="submit" class="btn-buy-green w-full h-9 rounded-lg text-[11px] font-cinematic">${esc(tr.saveCourseBtn)}</button>
               </form>
 
@@ -6071,6 +6274,30 @@ async function adminCreateCourse(form) {
   notifyCloudSaveResult(res, t().savedToCloudMsg);
 }
 
+function addLessonEditorRow(courseId) {
+  const container = document.getElementById(`lessonsEditor_${courseId}`);
+  if (!container) return;
+  const count = container.querySelectorAll('[data-lesson-row]').length + 1;
+  const row = document.createElement('div');
+  row.setAttribute('data-lesson-row', '');
+  row.className = 'p-2 rounded-xl bg-slate-100/80 dark:bg-navy/80 border border-slate-200 dark:border-white/15 space-y-1.5';
+  const genLessonId = 'les_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  row.innerHTML = `
+    <input type="hidden" data-lesson-id value="${esc(genLessonId)}" />
+    <input type="hidden" data-lesson-dur value="" />
+    <input type="hidden" data-lesson-notes value="" />
+    <input type="hidden" data-lesson-pdf value="" />
+    <div class="flex items-center gap-1.5">
+      <input data-lesson-title value="" placeholder="Lesson ${count} Title" class="flex-1 h-8 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/15 text-xs font-semibold" />
+      <button type="button" onclick="this.closest('[data-lesson-row]').remove()" aria-label="Remove lesson"
+        class="w-8 h-8 rounded-lg bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold shrink-0">✕</button>
+    </div>
+    <input data-lesson-url value="" placeholder="Unlisted YouTube or direct .mp4 URL" class="w-full h-8 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/15 text-[11px]" />
+  `;
+  container.appendChild(row);
+  row.querySelector('[data-lesson-title]')?.focus();
+}
+
 async function adminSaveCourseDetails(courseId, form) {
   if (!isAdmin()) return toast('Admin access required.', true);
   const c = state.courses.find(x => x.id === courseId);
@@ -6086,6 +6313,32 @@ async function adminSaveCourseDetails(courseId, form) {
   const priceAmount = freeFlag ? 0 : Math.max(0, Math.floor(Number(form.priceAmount?.value) || 0));
   const finalFree = freeFlag || priceAmount === 0;
   const duration = String(form.duration?.value || '').trim() || c.duration || '6 Months Access';
+
+  // Collect unlimited lessons array from DOM rows inside this course editor
+  const lessonRows = Array.from(form.querySelectorAll('[data-lesson-row]'));
+  const lessons = [];
+  for (let i = 0; i < lessonRows.length; i++) {
+    const r = lessonRows[i];
+    const lTitle = String(r.querySelector('[data-lesson-title]')?.value || '').trim();
+    const lUrl = String(r.querySelector('[data-lesson-url]')?.value || '').trim();
+    if (!lTitle && !lUrl) continue;
+    if (lUrl && !extractYouTubeId(lUrl) && !isDirectVideoUrl(lUrl)) {
+      return toast(`Invalid video link in Lesson ${i + 1}. Use Unlisted YouTube or direct .mp4 URL.`, true);
+    }
+    const item = {
+      id: String(r.querySelector('[data-lesson-id]')?.value || '').trim() || (`les_${i + 1}_${Date.now().toString(36)}`),
+      title: lTitle || `Lesson ${i + 1}`,
+      videoUrl: lUrl
+    };
+    const lDur = String(r.querySelector('[data-lesson-dur]')?.value || '').trim();
+    const lNotes = String(r.querySelector('[data-lesson-notes]')?.value || '').trim();
+    const lPdf = String(r.querySelector('[data-lesson-pdf]')?.value || '').trim();
+    if (lDur) item.dur = lDur;
+    if (lNotes) item.notes = lNotes;
+    if (lPdf) item.pdf = lPdf;
+    lessons.push(item);
+  }
+
   const patch = {
     title,
     priceAmount,
@@ -6095,12 +6348,15 @@ async function adminSaveCourseDetails(courseId, form) {
     videoUrl: rawUrl,
     youtubeUrl: videoId ? rawUrl : '',
     youtubeVideoId: videoId || '',
-    thumbnailUrl: videoId ? ytThumbUrl(videoId) : (c.thumbnailUrl || '')
+    thumbnailUrl: videoId ? ytThumbUrl(videoId) : (c.thumbnailUrl || ''),
+    lessons,
+    status: 'PUBLISHED',
+    halalApproved: true
   };
   const res = await writeCloudDoc('courses', courseId, patch);
   if (res.ok) {
     Object.assign(c, patch);
-    addAudit('COURSE_UPDATED', `${title} (${patch.priceLabel})`);
+    addAudit('COURSE_UPDATED', `${title} (${patch.priceLabel}) • ${lessons.length} lessons`);
     render();
   }
   notifyCloudSaveResult(res, t().savedToCloudMsg);
@@ -6441,6 +6697,14 @@ async function adminApprovePaidPurchaseReferral(form) {
       : null;
 
     let unlockedParts = [];
+    // Always unlock the approved paid course inside buyer's My Courses (users/{buyerUid}.unlockedCourses)
+    if (courseId) {
+      await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', buyer.uid), {
+        unlockedCourses: fb.fsMod.arrayUnion(courseId),
+        updatedAt: new Date().toISOString()
+      });
+      unlockedParts.push(`Course unlocked for ${buyer.name || 'buyer'}`);
+    }
     if (referrer && referrer.uid !== buyer.uid) {
       const refRef = fb.fsMod.doc(fb.db, 'referrals', buyer.uid);
       const refSnap = await fb.fsMod.getDoc(refRef);
